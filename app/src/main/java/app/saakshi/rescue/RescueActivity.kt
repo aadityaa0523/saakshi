@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -17,22 +16,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -43,28 +49,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.saakshi.SaakshiApp
 import app.saakshi.core.AppLanguage
 import app.saakshi.core.RescueState
+import app.saakshi.core.RescueSubState
+import app.saakshi.core.ScriptLine
+import app.saakshi.core.ScriptLineKind
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueSnapshot
 import app.saakshi.ui.theme.SaakshiBlack
 import app.saakshi.ui.theme.SaakshiRed
+import app.saakshi.ui.theme.SaakshiSuccessGreen
 import app.saakshi.ui.theme.SaakshiSurface
 import app.saakshi.ui.theme.SaakshiTheme
 import app.saakshi.ui.theme.SaakshiWhite
 import app.saakshi.ui.theme.SaakshiYellow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import java.util.Locale
 
 /**
  * Lock-screen takeover Activity for COUNTDOWN and RESCUE.
  * Does not dismiss keyguard or expose any other part of the phone.
  */
-class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
+class RescueActivity : ComponentActivity() {
 
     private var vibrator: Vibrator? = null
-    private var tts: TextToSpeech? = null
-    private var ttsReady = false
-    private var preferredLang: AppLanguage = AppLanguage.ENGLISH
+    private var vibrating = false
     private var lastSpokenSecond = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,20 +83,22 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         enableEdgeToEdge()
 
         val app = application as SaakshiApp
-        preferredLang = runCatching {
-            runBlocking { app.settingsRepository.settings.first().profile.preferredLanguage }
-        }.getOrDefault(AppLanguage.ENGLISH)
-
         initVibrator()
-        tts = runCatching { TextToSpeech(this, this) }.getOrNull()
 
         setContent {
             SaakshiTheme {
                 val snapshot by app.rescueController.snapshot.collectAsStateWithLifecycle()
                 val isRedPhase by app.beaconController.isRedPhase.collectAsStateWithLifecycle()
                 val isSirenPaused by app.beaconController.isSirenPaused.collectAsStateWithLifecycle()
+                val guideLang by app.guideLanguage.collectAsStateWithLifecycle()
+                val fallbackNotice by app.audioGuide.voiceFallbackNotice.collectAsStateWithLifecycle()
+                val cprRunning by app.cprAudioPlayer.isRunning.collectAsStateWithLifecycle()
+                val cprBeat by app.cprAudioPlayer.beatCount.collectAsStateWithLifecycle()
+                val cprCycle by app.cprAudioPlayer.cycleNumber.collectAsStateWithLifecycle()
+                val cprBreaths by app.cprAudioPlayer.includeRescueBreaths.collectAsStateWithLifecycle()
 
-                // Keep user locked inside rescue screen during countdown/rescue.
+                var currentLine by remember { mutableStateOf(app.scriptEngine.currentLine()) }
+
                 BackHandler(enabled = true) {}
 
                 LaunchedEffect(snapshot.state, snapshot.countdownSecondsRemaining) {
@@ -101,12 +108,13 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                             val sec = snapshot.countdownSecondsRemaining
                             if (sec > 0 && sec % 5 == 0 && sec != lastSpokenSecond) {
                                 lastSpokenSecond = sec
-                                speakCountdownPrompt(sec)
+                                speakCountdownPrompt(app, guideLang, sec)
                             }
                         }
                         RescueState.RESCUE -> {
                             stopVibration()
                             NotificationHelper.cancelCountdownNotification(this@RescueActivity)
+                            currentLine = app.scriptEngine.currentLine()
                         }
                         else -> {
                             stopVibration()
@@ -125,42 +133,71 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                             app.rescueController.cancelRescue()
                         },
                     )
-                    RescueState.RESCUE -> RescueBeaconScreen(
-                        snapshot = snapshot,
-                        isRedPhase = isRedPhase,
-                        isSirenPaused = isSirenPaused,
-                        onTogglePauseSiren = { app.beaconController.toggleSirenPaused() },
-                        onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
-                    )
+                    RescueState.RESCUE -> {
+                        fun speakLine(line: ScriptLine, lang: AppLanguage = guideLang) {
+                            currentLine = line
+                            app.audioGuide.playScriptLine(line, lang)
+                        }
+
+                        RescueGuideScreen(
+                            snapshot = snapshot,
+                            isRedPhase = isRedPhase,
+                            isSirenPaused = isSirenPaused,
+                            language = guideLang,
+                            currentLine = currentLine,
+                            disclaimer = app.scriptEngine.disclaimer,
+                            voiceFallbackNotice = fallbackNotice,
+                            cprRunning = cprRunning,
+                            cprBeat = cprBeat,
+                            cprCycle = cprCycle,
+                            includeBreaths = cprBreaths,
+                            onSelectLanguage = { lang ->
+                                app.setGuideLanguage(lang)
+                                if (!cprRunning) {
+                                    app.audioGuide.playScriptLine(currentLine, lang)
+                                }
+                            },
+                            onTogglePauseSiren = { app.beaconController.toggleSirenPaused() },
+                            onRepeat = { speakLine(currentLine) },
+                            onNext = {
+                                val next = app.scriptEngine.next()
+                                speakLine(next)
+                            },
+                            onYes = {
+                                val next = app.scriptEngine.answerYes()
+                                speakLine(next)
+                            },
+                            onNo = {
+                                val next = app.scriptEngine.answerNo()
+                                speakLine(next)
+                                if (next.kind == ScriptLineKind.CPR) {
+                                    app.rescueController.setRescueSubState(
+                                        RescueSubState.CPR,
+                                        "bystander_reported_not_breathing",
+                                    )
+                                    app.cprAudioPlayer.start { app.guideLanguage.value }
+                                }
+                            },
+                            onStartCpr = {
+                                app.rescueController.setRescueSubState(RescueSubState.CPR, "manual_cpr_start")
+                                app.cprAudioPlayer.start { app.guideLanguage.value }
+                            },
+                            onStopCpr = {
+                                app.cprAudioPlayer.stop()
+                                app.rescueController.setRescueSubState(RescueSubState.GUIDE, "cpr_paused_to_guide")
+                            },
+                            onToggleBreaths = { app.cprAudioPlayer.setIncludeRescueBreaths(it) },
+                            onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
+                        )
+                    }
                     else -> Unit
                 }
             }
         }
     }
 
-    override fun onInit(status: Int) {
-        if (status != TextToSpeech.SUCCESS) return
-        ttsReady = true
-        val locale = when (preferredLang) {
-            AppLanguage.ENGLISH -> Locale.ENGLISH
-            AppLanguage.HINDI -> Locale.forLanguageTag("hi-IN")
-            AppLanguage.TELUGU -> Locale.forLanguageTag("te-IN")
-        }
-        val engine = tts ?: return
-        val availability = engine.isLanguageAvailable(locale)
-        if (availability >= TextToSpeech.LANG_AVAILABLE) {
-            engine.language = locale
-        } else {
-            engine.language = Locale.ENGLISH
-        }
-    }
-
     override fun onDestroy() {
         stopVibration()
-        runCatching {
-            tts?.stop()
-            tts?.shutdown()
-        }
         super.onDestroy()
     }
 
@@ -174,8 +211,6 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
         }.getOrNull()
     }
-
-    private var vibrating = false
 
     private fun startCountdownVibration() {
         if (vibrating) return
@@ -192,16 +227,13 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         runCatching { vibrator?.cancel() }
     }
 
-    private fun speakCountdownPrompt(secondsRemaining: Int) {
-        if (!ttsReady) return
-        val text = when (preferredLang) {
+    private fun speakCountdownPrompt(app: SaakshiApp, lang: AppLanguage, secondsRemaining: Int) {
+        val text = when (lang) {
             AppLanguage.HINDI -> "दुर्घटना का संदेह है। क्या आप ठीक हैं? $secondsRemaining सेकंड में मदद शुरू होगी।"
             AppLanguage.TELUGU -> "ప్రమాదం జరిగినట్లు ఉంది. మీరు క్షేమంగా ఉన్నారా? $secondsRemaining సెకన్లలో సహాయం ప్రారంభమవుతుంది."
             AppLanguage.ENGLISH -> "Crash detected. Are you okay? Tap I am okay within $secondsRemaining seconds."
         }
-        runCatching {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "countdown_$secondsRemaining")
-        }
+        app.audioGuide.speakRaw(text, lang, utteranceId = "countdown_$secondsRemaining")
     }
 }
 
@@ -282,11 +314,27 @@ private fun CountdownScreen(
 }
 
 @Composable
-private fun RescueBeaconScreen(
+private fun RescueGuideScreen(
     snapshot: RescueSnapshot,
     isRedPhase: Boolean,
     isSirenPaused: Boolean,
+    language: AppLanguage,
+    currentLine: ScriptLine,
+    disclaimer: String,
+    voiceFallbackNotice: String?,
+    cprRunning: Boolean,
+    cprBeat: Int,
+    cprCycle: Int,
+    includeBreaths: Boolean,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onTogglePauseSiren: () -> Unit,
+    onRepeat: () -> Unit,
+    onNext: () -> Unit,
+    onYes: () -> Unit,
+    onNo: () -> Unit,
+    onStartCpr: () -> Unit,
+    onStopCpr: () -> Unit,
+    onToggleBreaths: (Boolean) -> Unit,
     onCancel: () -> Unit,
 ) {
     val strobeColor = if (isRedPhase) SaakshiRed else SaakshiWhite
@@ -296,13 +344,10 @@ private fun RescueBeaconScreen(
             .fillMaxSize()
             .background(strobeColor)
             .systemBarsPadding()
-            .padding(16.dp),
+            .padding(10.dp),
     ) {
-        // High-contrast (>= 7:1) dark control card over the 2 Hz strobe perimeter.
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
+            modifier = Modifier.fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
             color = SaakshiBlack,
             border = BorderStroke(4.dp, SaakshiYellow),
@@ -310,78 +355,246 @@ private fun RescueBeaconScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = "EMERGENCY RESCUE",
-                    fontSize = 34.sp,
-                    lineHeight = 40.sp,
-                    fontWeight = FontWeight.Black,
-                    color = SaakshiYellow,
-                    textAlign = TextAlign.Center,
-                )
+                // Top language switch + siren pause button
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AppLanguage.entries.forEach { lang ->
+                                FilterChip(
+                                    selected = lang == language,
+                                    onClick = { onSelectLanguage(lang) },
+                                    label = {
+                                        Text(
+                                            text = lang.shortLabel,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = SaakshiYellow,
+                                        selectedLabelColor = SaakshiBlack,
+                                        containerColor = SaakshiSurface,
+                                        labelColor = SaakshiWhite,
+                                    ),
+                                )
+                            }
+                        }
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                        Button(
+                            onClick = onTogglePauseSiren,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isSirenPaused) SaakshiSuccessGreen else SaakshiYellow,
+                                contentColor = SaakshiBlack,
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Text(
+                                text = if (isSirenPaused) "SIREN ON" else "PAUSE SIREN",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Black,
+                            )
+                        }
+                    }
+
                     Text(
-                        text = if (isSirenPaused) "SIREN PAUSED" else "BEACON & SIREN ACTIVE",
-                        fontSize = 32.sp,
-                        lineHeight = 38.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = SaakshiWhite,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = "Torch & screen strobing at 2 Hz.\nState: ${snapshot.subState.name}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = SaakshiWhite,
-                        textAlign = TextAlign.Center,
+                        text = disclaimer,
+                        fontSize = 16.sp,
+                        color = SaakshiYellow,
                     )
                 }
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Button(
-                        onClick = onTogglePauseSiren,
+                if (cprRunning || snapshot.subState == RescueSubState.CPR) {
+                    CprPacerPanel(
+                        beatCount = cprBeat,
+                        cycleNumber = cprCycle,
+                        includeBreaths = includeBreaths,
+                        onToggleBreaths = onToggleBreaths,
+                        onBackToGuide = onStopCpr,
+                    )
+                } else {
+                    // 36sp single instruction card
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(92.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = SaakshiYellow,
-                            contentColor = SaakshiBlack,
-                        ),
+                            .padding(vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Text(
-                            text = if (isSirenPaused) "RESUME SIREN" else "PAUSE SIREN",
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Black,
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = onCancel,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(68.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(2.dp, SaakshiWhite),
-                    ) {
-                        Text(
-                            text = "I'M OKAY (STOP)",
-                            fontSize = 24.sp,
+                            text = currentLine.textFor(language),
+                            fontSize = 36.sp,
+                            lineHeight = 44.sp,
                             fontWeight = FontWeight.Bold,
                             color = SaakshiWhite,
                         )
+
+                        if (voiceFallbackNotice != null) {
+                            Text(
+                                text = voiceFallbackNotice,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SaakshiYellow,
+                            )
+                        }
+
+                        if (currentLine.kind == ScriptLineKind.QUESTION) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Button(
+                                    onClick = onYes,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(84.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = SaakshiSuccessGreen,
+                                        contentColor = SaakshiBlack,
+                                    ),
+                                ) {
+                                    Text("YES", fontSize = 32.sp, fontWeight = FontWeight.Black)
+                                }
+                                Button(
+                                    onClick = onNo,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(84.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = SaakshiYellow,
+                                        contentColor = SaakshiBlack,
+                                    ),
+                                ) {
+                                    Text("NO", fontSize = 32.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        } else {
+                            Button(
+                                onClick = onNext,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(84.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SaakshiYellow,
+                                    contentColor = SaakshiBlack,
+                                ),
+                            ) {
+                                Text("NEXT", fontSize = 32.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = onRepeat,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(60.dp),
+                                border = BorderStroke(2.dp, SaakshiWhite),
+                            ) {
+                                Text("REPEAT", fontSize = 20.sp, color = SaakshiWhite)
+                            }
+                            OutlinedButton(
+                                onClick = onStartCpr,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(60.dp),
+                                border = BorderStroke(2.dp, SaakshiYellow),
+                            ) {
+                                Text("CPR PACER", fontSize = 20.sp, color = SaakshiYellow)
+                            }
+                        }
                     }
                 }
+
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(2.dp, SaakshiWhite),
+                ) {
+                    Text(
+                        text = "I'M OKAY (STOP RESCUE)",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SaakshiWhite,
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun CprPacerPanel(
+    beatCount: Int,
+    cycleNumber: Int,
+    includeBreaths: Boolean,
+    onToggleBreaths: (Boolean) -> Unit,
+    onBackToGuide: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            text = "110 BPM • HANDS-ONLY CPR",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Black,
+            color = SaakshiYellow,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = if (beatCount > 0) "$beatCount / 30" else "READY",
+            fontSize = 72.sp,
+            lineHeight = 76.sp,
+            fontWeight = FontWeight.Black,
+            color = SaakshiWhite,
+        )
+        Text(
+            text = "Cycle $cycleNumber • Push hard & fast in center of chest.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = SaakshiWhite,
+            textAlign = TextAlign.Center,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Include 2 rescue breaths at 30",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiWhite,
+            )
+            Switch(checked = includeBreaths, onCheckedChange = onToggleBreaths)
+        }
+        Button(
+            onClick = onBackToGuide,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiYellow,
+                contentColor = SaakshiBlack,
+            ),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text("BACK TO GUIDE", fontSize = 26.sp, fontWeight = FontWeight.Black)
         }
     }
 }

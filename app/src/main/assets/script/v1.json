@@ -1,0 +1,158 @@
+{
+  "version": "v1",
+  "disclaimer": "MEDICAL CONTENT – must be reviewed by a doctor before real use.",
+  "flow": [
+    "approach_safely",
+    "check_traffic",
+    "keep_helmet",
+    "dont_move_neck",
+    "check_breathing",
+    "breathing_yes_recovery",
+    "cpr_start",
+    "ambulance_coming",
+    "good_samaritan_law"
+  ],
+  "lines": [
+    {
+      "id": "approach_safely",
+      "kind": "STEP",
+      "nextId": "check_traffic",
+      "text": {
+        "en": "Approach safely. Turn on your hazard lights and turn off the crashed bike's ignition if safe.",
+        "hi": "सावधानी से पास जाएँ। अपनी गाड़ी की हैज़र्ड लाइट जलाएँ और सुरक्षित हो तो दुर्घटनाग्रस्त बाइक की चाबी बंद करें।",
+        "te": "జాగ్రత్తగా దగ్గరకు వెళ్ళండి. మీ వాహనం హజార్డ్ లైట్లు వేసి, సురక్షితమైతే పడిపోయిన బైక్ ఇగ్నిషన్ ఆఫ్ చేయండి."
+      }
+    },
+    {
+      "id": "check_traffic",
+      "kind": "STEP",
+      "nextId": "keep_helmet",
+      "text": {
+        "en": "Check oncoming traffic before stepping onto the road. Stay visible.",
+        "hi": "सड़क पर जाने से पहले सामने से आते ट्रैफ़िक को देखें। खुद को सुरक्षित और दिखाई देने योग्य रखें।",
+        "te": "రోడ్డుపైకి వెళ్ళే ముందు వస్తున్న ట్రాఫిక్‌ను గమనించండి. వాహనాలకు కనిపించేలా ఉండండి."
+      }
+    },
+    {
+      "id": "keep_helmet",
+      "kind": "STEP",
+      "nextId": "dont_move_neck",
+      "text": {
+        "en": "Don't remove the helmet unless the rider is vomiting or cannot breathe with it on.",
+        "hi": "हेलमेट न उतारें, जब तक कि घायल को उल्टी न हो रही हो या सांस लेने में रुकावट न हो।",
+        "te": "వాంతులు అవుతుంటే లేదా శ్వాస ఆడుతుంటే తప్ప హెల్మెట్ తీయకండి."
+      }
+    },
+    {
+      "id": "dont_move_neck",
+      "kind": "STEP",
+      "nextId": "check_breathing",
+      "text": {
+        "en": "Don't move the neck or spine unless there is immediate fire or traffic danger.",
+        "hi": "गर्दन या रीढ़ को न हिलाएँ, जब तक कि आग या ट्रैफ़िक का तुरंत खतरा न हो।",
+        "te": "అగ్నిప్రమాదం లేదా ట్రాఫిక్ ప్రమాదం వెంటనే లేకపోతే మెడ లేదా వెన్నెముకను కదపకండి."
+      }
+    },
+    {
+      "id": "check_breathing",
+      "kind": "QUESTION",
+      "yesId": "breathing_yes_recovery",
+      "noId": "cpr_start",
+      "text": {
+        "en": "Is the rider breathing? Tap YES or NO.",
+        "hi": "क्या घायल सांस ले रहा है? हाँ या नहीं दबाएँ।",
+        "te": "గాయపడిన వ్యక్తి శ్వాస తీసుకుంటున్నారా? అవును లేదా కాదు నొక్కండి."
+      }
+    },
+    {
+      "id": "breathing_yes_recovery",
+      "kind": "STEP",
+      "nextId": "ambulance_coming",
+      "text": {
+        "en": "Good. Keep the airway clear, do not give food or water, and stay beside the rider.",
+        "hi": "अच्छा है। सांस की नली खुली रखें, खाने या पीने को पानी न दें, और घायल के पास रहें।",
+        "te": "మంచిది. శ్వాస మార్గాన్ని స్పష్టంగా ఉంచండి, ఆహారం లేదా నీరు ఇవ్వకండి, మరియు వారి పక్కనే ఉండండి."
+      }
+    },
+    {
+      "id": "cpr_start",
+      "kind": "CPR",
+      "nextId": "ambulance_coming",
+      "text": {
+        "en": "Start hands-only CPR now: push hard and fast in the center of the chest to the beat.",
+        "hi": "अभी केवल हाथों से सीपीआर शुरू करें: बीट के साथ छाती के बीच में ज़ोर से और तेज़ दबाएँ।",
+        "te": "ఇప్పుడే చేతులతో మాత్రమే సీపీఆర్ ప్రారంభించండి: బీట్‌కు అనుగుణంగా ఛాతీ మధ్యలో గట్టిగా మరియు వేగంగా నొక్కండి."
+      }
+    },
+    {
+      "id": "ambulance_coming",
+      "kind": "STEP",
+      "nextId": "good_samaritan_law",
+      "text": {
+        "en": "Tap Call 112 and play the spoken summary for the operator. An ambulance is being arranged.",
+        "hi": "112 पर कॉल करें दबाएँ और ऑपरेटर को बोला गया सारांश सुनाएँ। एम्बुलेंस की व्यवस्था हो रही है।",
+        "te": "112 కు కాల్ చేయండి నొక్కి, ఆపరేటర్‌కు వాయిస్ సారాంశం వినిపించండి. అంబులెన్స్ వస్తోంది."
+      }
+    },
+    {
+      "id": "good_samaritan_law",
+      "kind": "STEP",
+      "nextId": "approach_safely",
+      "text": {
+        "en": "Section 134A of the Motor Vehicles Act protects you. Good Samaritans face no civil or criminal liability.",
+        "hi": "मोटर वाहन अधिनियम की धारा 134A आपकी रक्षा करती है। मदद करने वाले गुड सेमेरिटन पर कोई कानूनी देनदारी नहीं होती।",
+        "te": "మోటారు వాహనాల చట్టం సెక్షన్ 134A మిమ్మల్ని రక్షిస్తుంది. సహాయం చేసిన వారికి ఎలాంటి చట్టపరమైన బాధ్యత ఉండదు."
+      }
+    },
+    {
+      "id": "intent_give_water",
+      "kind": "ANSWER",
+      "nextId": "check_breathing",
+      "text": {
+        "en": "Do not give water or food to an injured or unconscious crash victim.",
+        "hi": "घायल या बेहोश व्यक्ति को पानी या खाना बिल्कुल न दें।",
+        "te": "గాయపడిన లేదా స్పృహ కోల్పోయిన వ్యక్తికి నీరు లేదా ఆహారం అస్సలు ఇవ్వకండి."
+      }
+    },
+    {
+      "id": "intent_is_alive",
+      "kind": "ANSWER",
+      "nextId": "check_breathing",
+      "text": {
+        "en": "Check if the chest rises and falls for 10 seconds. If not breathing normally, start CPR.",
+        "hi": "10 सेकंड तक देखें कि छाती ऊपर-नीचे हो रही है या नहीं। सामान्य सांस न हो तो सीपीआर शुरू करें।",
+        "te": "10 సెకన్ల పాటు ఛాతీ కదులుతుందో లేదో చూడండి. సాధారణ శ్వాస లేకపోతే సీపీఆర్ ప్రారంభించండి."
+      }
+    },
+    {
+      "id": "intent_remove_helmet",
+      "kind": "ANSWER",
+      "nextId": "dont_move_neck",
+      "text": {
+        "en": "Keep the helmet on to protect the neck, unless it blocks breathing or the rider is vomiting.",
+        "hi": "गर्दन की सुरक्षा के लिए हेलमेट पहने रहने दें, जब तक कि सांस न रुके या उल्टी न हो।",
+        "te": "మెడ రక్షణ కోసం హెల్మెట్ అలాగే ఉంచండి, శ్వాస ఆగిపోతే లేదా వాంతులు అయితేనే తీయండి."
+      }
+    },
+    {
+      "id": "intent_call_ambulance",
+      "kind": "ANSWER",
+      "nextId": "ambulance_coming",
+      "text": {
+        "en": "Open the Handoff tab, tap Call 112, and press Play Summary near the phone mic.",
+        "hi": "हैंडऑफ टैब खोलें, कॉल 112 दबाएँ, और कॉल जुड़ने पर प्ले समरी दबाएँ।",
+        "te": "హ్యాండాఫ్ ట్యాబ్ తెరిచి, 112 కు కాల్ చేయండి నొక్కి, కాల్‌లో ప్లే సమ్మరీ నొక్కండి."
+      }
+    },
+    {
+      "id": "intent_which_hospital",
+      "kind": "ANSWER",
+      "nextId": "ambulance_coming",
+      "text": {
+        "en": "Check the Transport tab for the nearest trauma hospital and show the Trauma QR at the hospital desk.",
+        "hi": "नज़दीकी अस्पताल देखने के लिए ट्रांसपोर्ट टैब देखें और अस्पताल डेस्क पर ट्रॉमा क्यूआर दिखाएँ।",
+        "te": "సమీప ఆసుపత్రిని చూడటానికి ట్రాన్స్‌పోర్ట్ ట్యాబ్ తెరిచి, ఆసుపత్రి డెస్క్ వద్ద ట్రామా క్యూఆర్ చూపించండి."
+      }
+    }
+  ]
+}
