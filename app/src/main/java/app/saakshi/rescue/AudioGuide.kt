@@ -90,6 +90,7 @@ class AudioGuide(private val context: Context) : TextToSpeech.OnInitListener {
         if (maxMediaVolume) {
             runCatching {
                 val am = context.getSystemService(AudioManager::class.java) ?: return@runCatching
+                @Suppress("DEPRECATION")
                 am.isSpeakerphoneOn = true
                 am.setStreamVolume(
                     AudioManager.STREAM_MUSIC,

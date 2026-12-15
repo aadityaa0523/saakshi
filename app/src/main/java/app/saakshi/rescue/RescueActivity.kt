@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,8 +54,12 @@ import app.saakshi.SaakshiApp
 import app.saakshi.core.AppLanguage
 import app.saakshi.core.RescueState
 import app.saakshi.core.RescueSubState
+import app.saakshi.core.RiderProfile
 import app.saakshi.core.ScriptLine
 import app.saakshi.core.ScriptLineKind
+import app.saakshi.core.SummaryBuilder
+import app.saakshi.handoff.DialerLauncher
+import app.saakshi.handoff.TraumaQr
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueSnapshot
 import app.saakshi.ui.theme.SaakshiBlack
@@ -98,6 +106,7 @@ class RescueActivity : ComponentActivity() {
                 val cprBreaths by app.cprAudioPlayer.includeRescueBreaths.collectAsStateWithLifecycle()
 
                 var currentLine by remember { mutableStateOf(app.scriptEngine.currentLine()) }
+                var activeTab by remember { mutableStateOf("GUIDE") }
 
                 BackHandler(enabled = true) {}
 
@@ -141,6 +150,22 @@ class RescueActivity : ComponentActivity() {
 
                         RescueGuideScreen(
                             snapshot = snapshot,
+                            profile = app.latestProfile,
+                            activeTab = activeTab,
+                            onSelectTab = { tab ->
+                                activeTab = tab
+                                if (tab == "HANDOFF") {
+                                    app.rescueController.setRescueSubState(
+                                        RescueSubState.HANDOFF,
+                                        "opened_trauma_handoff",
+                                    )
+                                } else if (tab == "GUIDE" && !cprRunning) {
+                                    app.rescueController.setRescueSubState(
+                                        RescueSubState.GUIDE,
+                                        "opened_bystander_guide",
+                                    )
+                                }
+                            },
                             isRedPhase = isRedPhase,
                             isSirenPaused = isSirenPaused,
                             language = guideLang,
@@ -153,7 +178,7 @@ class RescueActivity : ComponentActivity() {
                             includeBreaths = cprBreaths,
                             onSelectLanguage = { lang ->
                                 app.setGuideLanguage(lang)
-                                if (!cprRunning) {
+                                if (!cprRunning && activeTab == "GUIDE") {
                                     app.audioGuide.playScriptLine(currentLine, lang)
                                 }
                             },
@@ -179,6 +204,7 @@ class RescueActivity : ComponentActivity() {
                                 }
                             },
                             onStartCpr = {
+                                activeTab = "GUIDE"
                                 app.rescueController.setRescueSubState(RescueSubState.CPR, "manual_cpr_start")
                                 app.cprAudioPlayer.start { app.guideLanguage.value }
                             },
@@ -187,6 +213,29 @@ class RescueActivity : ComponentActivity() {
                                 app.rescueController.setRescueSubState(RescueSubState.GUIDE, "cpr_paused_to_guide")
                             },
                             onToggleBreaths = { app.cprAudioPlayer.setIncludeRescueBreaths(it) },
+                            onCall112 = { DialerLauncher.open112Dialer(this@RescueActivity) },
+                            onPlaySummary = {
+                                app.beaconController.pauseSirenTemporarily(18_000L)
+                                val elapsedMins = if (snapshot.crashTimestampMs > 0L) {
+                                    ((System.currentTimeMillis() - snapshot.crashTimestampMs) / 60_000L).coerceAtLeast(0L)
+                                } else 0L
+                                val summary = SummaryBuilder.buildSpokenSummary(
+                                    language = guideLang,
+                                    profile = app.latestProfile,
+                                    lat = snapshot.crashLat ?: snapshot.currentLat,
+                                    lon = snapshot.crashLon ?: snapshot.currentLon,
+                                    placeLabel = null,
+                                    minutesSinceCrash = elapsedMins,
+                                    severity = snapshot.severityReport,
+                                )
+                                app.audioGuide.speakRaw(
+                                    text = summary,
+                                    language = guideLang,
+                                    maxMediaVolume = true,
+                                    utteranceId = "trauma_summary",
+                                )
+                            },
+                            onSmsFamily = { app.dispatchEmergencySmsOnce(forceManual = true) },
                             onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
                         )
                     }
@@ -316,6 +365,9 @@ private fun CountdownScreen(
 @Composable
 private fun RescueGuideScreen(
     snapshot: RescueSnapshot,
+    profile: RiderProfile,
+    activeTab: String,
+    onSelectTab: (String) -> Unit,
     isRedPhase: Boolean,
     isSirenPaused: Boolean,
     language: AppLanguage,
@@ -335,6 +387,9 @@ private fun RescueGuideScreen(
     onStartCpr: () -> Unit,
     onStopCpr: () -> Unit,
     onToggleBreaths: (Boolean) -> Unit,
+    onCall112: () -> Unit,
+    onPlaySummary: () -> Unit,
+    onSmsFamily: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val strobeColor = if (isRedPhase) SaakshiRed else SaakshiWhite
@@ -409,9 +464,40 @@ private fun RescueGuideScreen(
                         fontSize = 16.sp,
                         color = SaakshiYellow,
                     )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf("GUIDE" to "FIRST AID", "HANDOFF" to "112 & QR").forEach { (tabId, label) ->
+                            val selected = activeTab == tabId
+                            Button(
+                                onClick = { onSelectTab(tabId) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(54.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (selected) SaakshiYellow else SaakshiSurface,
+                                    contentColor = if (selected) SaakshiBlack else SaakshiWhite,
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text(label, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
                 }
 
-                if (cprRunning || snapshot.subState == RescueSubState.CPR) {
+                if (activeTab == "HANDOFF") {
+                    TraumaHandoffPanel(
+                        snapshot = snapshot,
+                        profile = profile,
+                        language = language,
+                        onCall112 = onCall112,
+                        onPlaySummary = onPlaySummary,
+                        onSmsFamily = onSmsFamily,
+                    )
+                } else if (cprRunning || snapshot.subState == RescueSubState.CPR) {
                     CprPacerPanel(
                         beatCount = cprBeat,
                         cycleNumber = cprCycle,
@@ -595,6 +681,137 @@ private fun CprPacerPanel(
             shape = RoundedCornerShape(14.dp),
         ) {
             Text("BACK TO GUIDE", fontSize = 26.sp, fontWeight = FontWeight.Black)
+        }
+    }
+}
+
+@Composable
+private fun TraumaHandoffPanel(
+    snapshot: RescueSnapshot,
+    profile: RiderProfile,
+    language: AppLanguage,
+    onCall112: () -> Unit,
+    onPlaySummary: () -> Unit,
+    onSmsFamily: () -> Unit,
+) {
+    val context = LocalContext.current
+    val isLocked = remember { DialerLauncher.isDeviceLocked(context) }
+    val lat = snapshot.crashLat ?: snapshot.currentLat
+    val lon = snapshot.crashLon ?: snapshot.currentLon
+    val elapsedMins = if (snapshot.crashTimestampMs > 0L) {
+        ((System.currentTimeMillis() - snapshot.crashTimestampMs) / 60_000L).coerceAtLeast(0L)
+    } else 0L
+
+    val summaryText = remember(snapshot, profile, language) {
+        SummaryBuilder.buildSpokenSummary(
+            language = language,
+            profile = profile,
+            lat = lat,
+            lon = lon,
+            placeLabel = null,
+            minutesSinceCrash = elapsedMins,
+            severity = snapshot.severityReport,
+        )
+    }
+
+    val qrPayload = remember(snapshot.proofHeadHash, profile, lat, lon) {
+        SummaryBuilder.buildTraumaQrJson(
+            profile = profile,
+            crashTimestampMs = snapshot.crashTimestampMs,
+            lat = lat,
+            lon = lon,
+            severity = snapshot.severityReport,
+            proofHeadHash = snapshot.proofHeadHash,
+        )
+    }
+    val qrBitmap = remember(qrPayload) { TraumaQr.encodeBitmap(qrPayload, 440) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Button(
+            onClick = onCall112,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(76.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiRed,
+                contentColor = SaakshiWhite,
+            ),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text("CALL 112 (PRE-DIALLED)", fontSize = 26.sp, fontWeight = FontWeight.Black)
+        }
+
+        if (isLocked) {
+            Text(
+                text = "Phone is locked: if dialer asks for PIN, tap Emergency on lock screen and dial 112.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiYellow,
+            )
+        }
+
+        Button(
+            onClick = onPlaySummary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(68.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiYellow,
+                contentColor = SaakshiBlack,
+            ),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text("PLAY SUMMARY (MAX SPEAKER)", fontSize = 22.sp, fontWeight = FontWeight.Black)
+        }
+
+        Text(
+            text = summaryText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = SaakshiWhite,
+        )
+
+        OutlinedButton(
+            onClick = onSmsFamily,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            border = BorderStroke(2.dp, SaakshiYellow),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            Text("SMS FAMILY", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = SaakshiYellow)
+        }
+        Text(
+            text = snapshot.smsStatusText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = SaakshiSuccessGreen,
+            textAlign = TextAlign.Center,
+        )
+
+        Text(
+            text = "Show this at the hospital desk (PM-RAHAT cashless treatment)",
+            style = MaterialTheme.typography.titleMedium,
+            color = SaakshiYellow,
+            textAlign = TextAlign.Center,
+        )
+
+        if (qrBitmap != null) {
+            Surface(
+                color = SaakshiWhite,
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Image(
+                    bitmap = qrBitmap.asImageBitmap(),
+                    contentDescription = "Trauma QR code for hospital desk",
+                    modifier = Modifier
+                        .padding(12.dp)
+                        .size(220.dp),
+                )
+            }
         }
     }
 }

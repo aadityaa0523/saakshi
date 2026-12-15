@@ -30,6 +30,8 @@ data class RescueSnapshot(
     val currentSpeedMps: Double = 0.0,
     val currentAccelG: Double = 1.0,
     val severityReport: SeverityReport? = null,
+    val proofHeadHash: String = ProofChain.GENESIS_HASH,
+    val smsStatusText: String = "Not sent yet",
     val logEntries: List<ProofRecord> = emptyList(),
 ) {
     companion object {
@@ -209,6 +211,11 @@ class RescueController(
     }
 
     @Synchronized
+    fun updateSmsStatus(statusText: String) {
+        _snapshot.update { it.copy(smsStatusText = statusText) }
+    }
+
+    @Synchronized
     fun cancelRescue(reason: String = "false_alarm_rider_cancelled") {
         crashDetector.reset()
         transitionTo(RescueState.CANCELLED, RescueSubState.NONE, reason)
@@ -242,6 +249,7 @@ class RescueController(
                 state = nextState,
                 subState = nextSubState,
                 lastTransitionMs = now,
+                proofHeadHash = proofChain.headHash,
                 logEntries = proofChain.records,
             )
         }

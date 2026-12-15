@@ -4,8 +4,11 @@ import android.app.Application
 import app.saakshi.core.AppLanguage
 import app.saakshi.core.RescueState
 import app.saakshi.core.RescueSubState
+import app.saakshi.core.RiderProfile
 import app.saakshi.core.ScriptEngine
+import app.saakshi.core.SummaryBuilder
 import app.saakshi.data.SettingsRepository
+import app.saakshi.handoff.SmsSender
 import app.saakshi.rescue.AudioGuide
 import app.saakshi.rescue.BeaconController
 import app.saakshi.rescue.CprAudioPlayer
@@ -19,7 +22,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -52,6 +54,12 @@ class SaakshiApp : Application() {
     private val _guideLanguage = MutableStateFlow(AppLanguage.ENGLISH)
     val guideLanguage: StateFlow<AppLanguage> = _guideLanguage.asStateFlow()
 
+    @Volatile
+    var latestProfile: RiderProfile = RiderProfile()
+        private set
+
+    private var smsSentForCurrentCrash = false
+
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(applicationContext)
@@ -64,13 +72,16 @@ class SaakshiApp : Application() {
         scriptEngine = ScriptEngine.fromJson(scriptJson)
 
         appScope.launch {
-            val saved = runCatching { settingsRepository.settings.first() }.getOrNull()
-            if (saved != null) {
-                _guideLanguage.value = saved.profile.preferredLanguage
+            settingsRepository.settings.collect { saved ->
+                latestProfile = saved.profile
+                if (rescueController.snapshot.value.state == RescueState.IDLE) {
+                    _guideLanguage.value = saved.profile.preferredLanguage
+                }
             }
         }
 
         rescueController.onCountdownRequested = {
+            smsSentForCurrentCrash = false
             NotificationHelper.showCountdownFullScreenIntent(
                 applicationContext,
                 rescueController.snapshot.value.countdownSecondsRemaining,
@@ -82,6 +93,7 @@ class SaakshiApp : Application() {
             beaconController.start()
             rescueController.setRescueSubState(RescueSubState.GUIDE, "bystander_guide_started")
             audioGuide.playScriptLine(scriptEngine.currentLine(), _guideLanguage.value)
+            dispatchEmergencySmsOnce()
         }
         rescueController.onRescueStoppedOrCancelled = {
             countdownJob?.cancel()
@@ -95,6 +107,29 @@ class SaakshiApp : Application() {
 
     fun setGuideLanguage(language: AppLanguage) {
         _guideLanguage.value = language
+    }
+
+    fun dispatchEmergencySmsOnce(forceManual: Boolean = false) {
+        if (!forceManual && smsSentForCurrentCrash) return
+        smsSentForCurrentCrash = true
+        val snap = rescueController.snapshot.value
+        val msg = SummaryBuilder.buildFamilySms(
+            profile = latestProfile,
+            lat = snap.crashLat ?: snap.currentLat,
+            lon = snap.crashLon ?: snap.currentLon,
+            severity = snap.severityReport,
+        )
+        val result = SmsSender.sendEmergencySms(
+            context = applicationContext,
+            contacts = latestProfile.validContacts(),
+            message = msg,
+        )
+        val status = if (result.dispatchedContacts > 0) {
+            "SMS dispatched to ${result.dispatchedContacts}/${result.attemptedContacts} contact(s)"
+        } else {
+            "SMS not sent: ${result.error ?: "no signal / permission"}"
+        }
+        rescueController.updateSmsStatus(status)
     }
 
     private fun startCountdownTicker() {
