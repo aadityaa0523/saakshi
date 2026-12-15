@@ -49,6 +49,7 @@ data class RescueSnapshot(
     val nearestHospital: HospitalProximity? = null,
     val hospitalArrival: HospitalArrival? = null,
     val aiSceneDescription: String? = null,
+    val debugLogs: List<String> = emptyList(),
     val logEntries: List<ProofRecord> = emptyList(),
 ) {
     companion object {
@@ -270,6 +271,14 @@ class RescueController(
     @Synchronized
     fun updateAiSceneDescription(description: String) {
         _snapshot.update { it.copy(aiSceneDescription = description) }
+    }
+
+    @Synchronized
+    fun appendDebugLog(message: String) {
+        _snapshot.update { snap ->
+            val updated = (snap.debugLogs + message).takeLast(50)
+            snap.copy(debugLogs = updated)
+        }
     }
 
     @Synchronized
