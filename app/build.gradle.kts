@@ -17,6 +17,8 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
+        // iQOO 16 and nearly all current phones are arm64; other ABIs tripled the APK size.
+        ndk { abiFilters += "arm64-v8a" }
         applicationId = "app.saakshi"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()

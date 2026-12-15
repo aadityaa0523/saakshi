@@ -20,16 +20,13 @@ Offline-first two-wheeler crash beacon, bystander first-aid guide, trauma handof
    ```powershell
    adb install -r app\build\outputs\apk\release\app-release.apk
    ```
-4. **Optional offline AI model push** (app works without them; push to app external storage if testing M7/M8 on device):
+4. **Speech models (one-time download).** Open Settings -> "Offline speech AI" -> "Download speech models" (about 103 MB, Wi-Fi recommended). Every file is checked against a pinned SHA-256 hash and discarded if it doesn't match. After that, speech AI runs with no internet. The app works without them (fixed script, buttons and beacon), and the INTERNET permission is used only for this download.
+5. **Optional Gemma 4 E2B (M8, high-RAM phones only).** Push the model once:
    ```powershell
    adb shell mkdir -p /sdcard/Android/data/app.saakshi/files/models
-   adb push silero_vad.onnx /sdcard/Android/data/app.saakshi/files/models/
-   adb push tiny-encoder.int8.onnx /sdcard/Android/data/app.saakshi/files/models/
-   adb push tiny-decoder.int8.onnx /sdcard/Android/data/app.saakshi/files/models/
-   adb push tiny-tokens.txt /sdcard/Android/data/app.saakshi/files/models/
-   # Optional M8 (high-RAM devices only):
    adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/app.saakshi/files/models/
    ```
+   Gemma runs on the GPU and falls back to the CPU. There is no NPU backend yet (it needs a chip-specific compiled model).
 
 ## Open-Source Models, Libraries & Licences
 | Component | Artifact / Model | Approx. Size | Licence |
@@ -42,7 +39,7 @@ Offline-first two-wheeler crash beacon, bystander first-aid guide, trauma handof
 | ZXing Core | `com.google.zxing:core:3.5.4` | JAR | Apache-2.0 |
 | ML Kit Barcode Scanning | `com.google.mlkit:barcode-scanning:17.3.0` | AAR | Google APIs Terms / Apache-2.0 |
 | AndroidX / Jetpack Compose / CameraX / DataStore | AndroidX libraries | AARs | Apache-2.0 |
-| Hyderabad Hospital List | `assets/hospitals/hyderabad.json` (OSM `amenity=hospital`) | ~2 KB | ODbL |
+| Hyderabad Hospital List | `assets/hospitals/hyderabad.json` (OSM `amenity=hospital`, (c) OpenStreetMap contributors) | ~90 KB | ODbL |
 
 ## Honest Limitations
 - `112` is pre-dialled (`Intent.ACTION_DIAL`), not called automatically (Android blocks third-party emergency calls). Built into the OS, this could change.
@@ -50,4 +47,7 @@ Offline-first two-wheeler crash beacon, bystander first-aid guide, trauma handof
 - Crash detection thresholds are tuned on test traces, not on real two-wheeler crashes.
 - Proof of Rescue is supporting evidence; Rah-Veer awards still require police and hospital verification.
 - Aggressive OEM battery managers can stop background services; onboarding guides the user to exempt the app.
+- The proof verifier checks that a record is unchanged since signing. It does not yet verify the Keystore attestation chain, so it does not prove which phone signed it.
+- The bundled hospital list is ~1,000 OpenStreetMap entries for the Hyderabad area (ODbL), not a verified trauma-capability list.
+- APK is built for arm64-v8a only.
 - Standard Airplane mode disables the cellular radio, so offline SMS and `112` dialling must be tested with cellular radio ON and mobile data OFF.

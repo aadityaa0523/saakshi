@@ -47,7 +47,15 @@ import app.saakshi.ui.theme.SaakshiSuccessGreen
 import app.saakshi.ui.theme.SaakshiSurface
 import app.saakshi.ui.theme.SaakshiWhite
 import app.saakshi.ui.theme.SaakshiYellow
+import app.saakshi.speech.ModelDownloader
+import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 
 @Composable
 fun SettingsScreen(
@@ -239,6 +247,8 @@ fun SettingsScreen(
             }
         }
 
+        SpeechModelCard()
+
         OutlinedButton(
             onClick = onEditProfileAndContacts,
             modifier = Modifier
@@ -276,5 +286,71 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+
+/** One-time, hash-verified download of the offline speech models (VAD + Whisper-tiny). */
+@Composable
+private fun SpeechModelCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val modelsDir = remember { File(context.filesDir, "models") }
+    var missingCount by remember { mutableStateOf(ModelDownloader.missing(modelsDir).size) }
+    var doneBytes by remember { mutableLongStateOf(0L) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val totalMb = ModelDownloader.totalBytes / 1_000_000
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = SaakshiSurface,
+        border = BorderStroke(1.dp, SaakshiBorder),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("OFFLINE SPEECH AI", style = MaterialTheme.typography.titleMedium, color = SaakshiYellow)
+            Text(
+                text = if (missingCount == 0) {
+                    "Installed. Voice detection, language ID and spoken questions work fully offline."
+                } else {
+                    "Download once (about $totalMb MB, Wi-Fi recommended). After that it works with no internet."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (missingCount == 0) SaakshiSuccessGreen else SaakshiWhite,
+            )
+            if (busy) {
+                LinearProgressIndicator(
+                    progress = { (doneBytes.toFloat() / ModelDownloader.totalBytes).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = SaakshiYellow,
+                )
+            }
+            error?.let { Text(it, color = SaakshiRed, style = MaterialTheme.typography.bodyMedium) }
+            if (missingCount > 0) {
+                Button(
+                    onClick = {
+                        busy = true
+                        error = null
+                        scope.launch {
+                            val result = withContext(Dispatchers.IO) {
+                                runCatching { ModelDownloader.downloadAll(modelsDir) { doneBytes = it } }
+                            }
+                            busy = false
+                            missingCount = ModelDownloader.missing(modelsDir).size
+                            error = result.exceptionOrNull()?.let { "Download failed: ${it.message}. Try again." }
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SaakshiYellow, contentColor = SaakshiBlack),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(if (busy) "DOWNLOADING..." else "DOWNLOAD SPEECH MODELS", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }

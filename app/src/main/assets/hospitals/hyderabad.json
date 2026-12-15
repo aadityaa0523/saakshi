@@ -1,20 +1,5322 @@
 [
-  {"name": "NIMS (Nizam's Institute of Medical Sciences), Punjagutta", "lat": 17.4227, "lon": 78.4526},
-  {"name": "Osmania General Hospital, Afzal Gunj", "lat": 17.3754, "lon": 78.4744},
-  {"name": "Gandhi Hospital, Musheerabad", "lat": 17.4239, "lon": 78.5030},
-  {"name": "Yashoda Hospital, Somajiguda", "lat": 17.4257, "lon": 78.4567},
-  {"name": "Apollo Hospitals, Jubilee Hills", "lat": 17.4156, "lon": 78.4126},
-  {"name": "KIMS Hospitals, Secunderabad", "lat": 17.4357, "lon": 78.4839},
-  {"name": "CARE Hospitals, Banjara Hills", "lat": 17.4143, "lon": 78.4488},
-  {"name": "AIG Hospitals, Gachibowli", "lat": 17.4426, "lon": 78.3665},
-  {"name": "Continental Hospitals, Gachibowli", "lat": 17.4177, "lon": 78.3396},
-  {"name": "KIMS Sunshine Hospital, Gachibowli", "lat": 17.4446, "lon": 78.3608},
-  {"name": "KIMS Hospitals, Kondapur", "lat": 17.4659, "lon": 78.3676},
-  {"name": "Citizens Specialty Hospital, Nallagandla", "lat": 17.4694, "lon": 78.3168},
-  {"name": "PACE Hospitals, Madinaguda", "lat": 17.4936, "lon": 78.3401},
-  {"name": "Yashoda Hospital, Secunderabad", "lat": 17.4442, "lon": 78.5015},
-  {"name": "Apollo DRDO Hospital, Kanchanbagh", "lat": 17.3438, "lon": 78.5144},
-  {"name": "Star Hospitals, Banjara Hills", "lat": 17.4184, "lon": 78.4427},
-  {"name": "Medicover Hospitals, Madhapur", "lat": 17.4484, "lon": 78.3812},
-  {"name": "Care Hospitals, Hitec City", "lat": 17.4418, "lon": 78.3772}
+{
+"name": "NIMS (Nizam's Institute of Medical Sciences), Punjagutta",
+"lat": 17.4227,
+"lon": 78.4526
+},
+{
+"name": "Osmania General Hospital, Afzal Gunj",
+"lat": 17.3754,
+"lon": 78.4744
+},
+{
+"name": "Gandhi Hospital, Musheerabad",
+"lat": 17.4239,
+"lon": 78.503
+},
+{
+"name": "Yashoda Hospital, Somajiguda",
+"lat": 17.4257,
+"lon": 78.4567
+},
+{
+"name": "Apollo Hospitals, Jubilee Hills",
+"lat": 17.4156,
+"lon": 78.4126
+},
+{
+"name": "KIMS Hospitals, Secunderabad",
+"lat": 17.4357,
+"lon": 78.4839
+},
+{
+"name": "CARE Hospitals, Banjara Hills",
+"lat": 17.4143,
+"lon": 78.4488
+},
+{
+"name": "AIG Hospitals, Gachibowli",
+"lat": 17.4426,
+"lon": 78.3665
+},
+{
+"name": "Continental Hospitals, Gachibowli",
+"lat": 17.4177,
+"lon": 78.3396
+},
+{
+"name": "KIMS Sunshine Hospital, Gachibowli",
+"lat": 17.4446,
+"lon": 78.3608
+},
+{
+"name": "KIMS Hospitals, Kondapur",
+"lat": 17.4659,
+"lon": 78.3676
+},
+{
+"name": "Citizens Specialty Hospital, Nallagandla",
+"lat": 17.4694,
+"lon": 78.3168
+},
+{
+"name": "PACE Hospitals, Madinaguda",
+"lat": 17.4936,
+"lon": 78.3401
+},
+{
+"name": "Yashoda Hospital, Secunderabad",
+"lat": 17.4442,
+"lon": 78.5015
+},
+{
+"name": "Apollo DRDO Hospital, Kanchanbagh",
+"lat": 17.3438,
+"lon": 78.5144
+},
+{
+"name": "Star Hospitals, Banjara Hills",
+"lat": 17.4184,
+"lon": 78.4427
+},
+{
+"name": "Medicover Hospitals, Madhapur",
+"lat": 17.4484,
+"lon": 78.3812
+},
+{
+"name": "Care Hospitals, Hitec City",
+"lat": 17.4418,
+"lon": 78.3772
+},
+{
+"name": "Vikram Hospitals",
+"lat": 17.44069,
+"lon": 78.39166
+},
+{
+"name": "Image Hospitals",
+"lat": 17.44443,
+"lon": 78.38607
+},
+{
+"name": "Ameerpet Government Hospital",
+"lat": 17.44171,
+"lon": 78.44788
+},
+{
+"name": "Sri Vijaya Hospitals",
+"lat": 17.44228,
+"lon": 78.44803
+},
+{
+"name": "Sree Priya Multi Speciality Hospital",
+"lat": 17.44154,
+"lon": 78.44613
+},
+{
+"name": "Rahmat Ali hospital",
+"lat": 17.36723,
+"lon": 78.48599
+},
+{
+"name": "Satya Hospital",
+"lat": 17.40757,
+"lon": 78.51217
+},
+{
+"name": "Innova Children's Heart Hospital",
+"lat": 17.42932,
+"lon": 78.53345
+},
+{
+"name": "Apollo Clinic",
+"lat": 17.4291,
+"lon": 78.53334
+},
+{
+"name": "Vasavi ENT Hospital",
+"lat": 17.40681,
+"lon": 78.4645
+},
+{
+"name": "Mahavir Hospital and Research Centre",
+"lat": 17.40366,
+"lon": 78.45706
+},
+{
+"name": "Old Apollo Hospital",
+"lat": 17.39856,
+"lon": 78.48141
+},
+{
+"name": "Krishna Children's Hospital",
+"lat": 17.40213,
+"lon": 78.46253
+},
+{
+"name": "Arogyasree Health care trust",
+"lat": 17.43017,
+"lon": 78.39373
+},
+{
+"name": "Surojini Devi Eye Hospital",
+"lat": 17.39904,
+"lon": 78.4448
+},
+{
+"name": "Star Hospital",
+"lat": 17.41569,
+"lon": 78.44546
+},
+{
+"name": "Rainbow Hospitals",
+"lat": 17.41481,
+"lon": 78.44757
+},
+{
+"name": "Fernandez Hospital",
+"lat": 17.39215,
+"lon": 78.47937
+},
+{
+"name": "Oxygen Hospital",
+"lat": 17.4557,
+"lon": 78.4984
+},
+{
+"name": "Remedy Hospitals",
+"lat": 17.46362,
+"lon": 78.45674
+},
+{
+"name": "LEAF HOSPITAL",
+"lat": 17.46296,
+"lon": 78.36739
+},
+{
+"name": "Ambicare Hospital",
+"lat": 17.45352,
+"lon": 78.36408
+},
+{
+"name": "L.K. Diagnostic",
+"lat": 17.45129,
+"lon": 78.53549
+},
+{
+"name": "L.K. Hospitals",
+"lat": 17.45139,
+"lon": 78.53525
+},
+{
+"name": "Dental Hospital",
+"lat": 17.45144,
+"lon": 78.5312
+},
+{
+"name": "Lakshmi Childrens Hospital",
+"lat": 17.36883,
+"lon": 78.53019
+},
+{
+"name": "Apollo Emergency Hospital",
+"lat": 17.3994,
+"lon": 78.4792
+},
+{
+"name": "Omni Hospital",
+"lat": 17.36848,
+"lon": 78.53875
+},
+{
+"name": "haritha hospitals",
+"lat": 17.4696,
+"lon": 78.36606
+},
+{
+"name": "Care Clinic",
+"lat": 17.42066,
+"lon": 78.44816
+},
+{
+"name": "Anupama Hospital",
+"lat": 17.4856,
+"lon": 78.39033
+},
+{
+"name": "Anu Test Tube Centre",
+"lat": 17.42178,
+"lon": 78.46021
+},
+{
+"name": "Hope Children's Hospital",
+"lat": 17.40643,
+"lon": 78.47388
+},
+{
+"name": "Swapna Health Care",
+"lat": 17.42916,
+"lon": 78.45674
+},
+{
+"name": "OZONE HOSPITALS",
+"lat": 17.35943,
+"lon": 78.54507
+},
+{
+"name": "Asian Institute of Gastroenterology",
+"lat": 17.42114,
+"lon": 78.45666
+},
+{
+"name": "Matpathy Clinic",
+"lat": 17.40685,
+"lon": 78.3922
+},
+{
+"name": "Lucid Clinic",
+"lat": 17.4979,
+"lon": 78.39116
+},
+{
+"name": "Yashoda Super Speciality Hospital",
+"lat": 17.37466,
+"lon": 78.49987
+},
+{
+"name": "Tarnaka Flyover;TGSRTC Hospital",
+"lat": 17.42554,
+"lon": 78.53068
+},
+{
+"name": "Nova ENT Hospital",
+"lat": 17.41844,
+"lon": 78.45726
+},
+{
+"name": "Mamata Nursing Home",
+"lat": 17.48886,
+"lon": 78.39599
+},
+{
+"name": "Kirloskar Hospital",
+"lat": 17.40361,
+"lon": 78.47536
+},
+{
+"name": "ramesh eye care",
+"lat": 17.40891,
+"lon": 78.4895
+},
+{
+"name": "Tapadia Medical Centre's Eashwar Lakshmi Hospital",
+"lat": 17.41188,
+"lon": 78.48886
+},
+{
+"name": "K Prakash Rao (eye specialist)",
+"lat": 17.4073,
+"lon": 78.48164
+},
+{
+"name": "Radha Rani Nursing Home",
+"lat": 17.40696,
+"lon": 78.48211
+},
+{
+"name": "Dental Care",
+"lat": 17.41039,
+"lon": 78.48528
+},
+{
+"name": "Sri Bhargavi Hospital",
+"lat": 17.45119,
+"lon": 78.42087
+},
+{
+"name": "Jaiswal Multi Speciality Hospitals",
+"lat": 17.4511,
+"lon": 78.42249
+},
+{
+"name": "Government Ayurvedic Hospital",
+"lat": 17.44807,
+"lon": 78.43373
+},
+{
+"name": "Raghava Multi Speciality Hospital",
+"lat": 17.43882,
+"lon": 78.44209
+},
+{
+"name": "VCARE Hospitals",
+"lat": 17.43851,
+"lon": 78.44256
+},
+{
+"name": "Deepthi Diagnostics",
+"lat": 17.43901,
+"lon": 78.44064
+},
+{
+"name": "Healthcare Hospitals",
+"lat": 17.3457,
+"lon": 78.54976
+},
+{
+"name": "Cygnus Institute of Gastroenterology Centre",
+"lat": 17.49766,
+"lon": 78.3901
+},
+{
+"name": "hospital",
+"lat": 17.35268,
+"lon": 78.55426
+},
+{
+"name": "Carewell Diabetes and General Hospital",
+"lat": 17.51134,
+"lon": 78.44695
+},
+{
+"name": "Sigma Hospitals",
+"lat": 17.52208,
+"lon": 78.44318
+},
+{
+"name": "Meena Hospital",
+"lat": 17.44165,
+"lon": 78.52185
+},
+{
+"name": "Life Spring Hospitals",
+"lat": 17.42899,
+"lon": 78.51207
+},
+{
+"name": "Malla Reddy Narayana Multispeciality Hospital",
+"lat": 17.54399,
+"lon": 78.43338
+},
+{
+"name": "Saraswathi Nursing Home",
+"lat": 17.41602,
+"lon": 78.39161
+},
+{
+"name": "Janapareddy Hospital",
+"lat": 17.46317,
+"lon": 78.49048
+},
+{
+"name": "Apoolo Clinic",
+"lat": 17.45993,
+"lon": 78.36608
+},
+{
+"name": "Childrens Hospital",
+"lat": 17.51612,
+"lon": 78.4389
+},
+{
+"name": "ayurvedic clinic",
+"lat": 17.39877,
+"lon": 78.44859
+},
+{
+"name": "The crescent hospital",
+"lat": 17.39852,
+"lon": 78.44581
+},
+{
+"name": "South Central Railway Central Hospital Lallaguda",
+"lat": 17.43772,
+"lon": 78.52198
+},
+{
+"name": "RELIEF HOSPITAL",
+"lat": 17.39838,
+"lon": 78.41616
+},
+{
+"name": "Jagadamba Hospitals",
+"lat": 17.41154,
+"lon": 78.49046
+},
+{
+"name": "med plus",
+"lat": 17.40458,
+"lon": 78.48934
+},
+{
+"name": "Century hospital",
+"lat": 17.40727,
+"lon": 78.44426
+},
+{
+"name": "Blood Bank",
+"lat": 17.42492,
+"lon": 78.41399
+},
+{
+"name": "Med plus",
+"lat": 17.40448,
+"lon": 78.48931
+},
+{
+"name": "CENTURY SUPER SPECIALITY HOSPITAL",
+"lat": 17.40725,
+"lon": 78.44473
+},
+{
+"name": "Vasan Healthcare Private Limited, Himayath Nagar",
+"lat": 17.4009,
+"lon": 78.48757
+},
+{
+"name": "Asian Institute of Nephrology and Urology",
+"lat": 17.41665,
+"lon": 78.45348
+},
+{
+"name": "Challa Hospital",
+"lat": 17.43962,
+"lon": 78.45079
+},
+{
+"name": "Shresta Orange Hospitals",
+"lat": 17.34511,
+"lon": 78.55378
+},
+{
+"name": "AMMA EYE CARE HOSPITAL",
+"lat": 17.34123,
+"lon": 78.55816
+},
+{
+"name": "OXYGEN AND Medicity Hospital",
+"lat": 17.34167,
+"lon": 78.55764
+},
+{
+"name": "Pace Hospital",
+"lat": 17.44448,
+"lon": 78.4695
+},
+{
+"name": "Rainbow children Hospital",
+"lat": 17.34182,
+"lon": 78.55881
+},
+{
+"name": "Vasan Eye Care Hospital",
+"lat": 17.49553,
+"lon": 78.33223
+},
+{
+"name": "KIMS HOSPITAL",
+"lat": 17.46615,
+"lon": 78.36774
+},
+{
+"name": "Happy Children's Hospital",
+"lat": 17.49286,
+"lon": 78.32798
+},
+{
+"name": "Vanaja Hospital",
+"lat": 17.49219,
+"lon": 78.32758
+},
+{
+"name": "SUDHA Hospital",
+"lat": 17.48993,
+"lon": 78.60183
+},
+{
+"name": "Area Hospital, Vanasthalipuram",
+"lat": 17.32891,
+"lon": 78.5639
+},
+{
+"name": "Pushpagiri Eye Institute",
+"lat": 17.44391,
+"lon": 78.50434
+},
+{
+"name": "Archana Hospital",
+"lat": 17.49598,
+"lon": 78.33742
+},
+{
+"name": "Health Care Clinic",
+"lat": 17.34486,
+"lon": 78.45995
+},
+{
+"name": "Guru Nanak Care Hospital",
+"lat": 17.4154,
+"lon": 78.49799
+},
+{
+"name": "Tanvir Hospital",
+"lat": 17.42978,
+"lon": 78.43402
+},
+{
+"name": "Himagiri Hospital",
+"lat": 17.44223,
+"lon": 78.35871
+},
+{
+"name": "Spark Hospitals",
+"lat": 17.40275,
+"lon": 78.58265
+},
+{
+"name": "Surya Hospital, Hyderabad",
+"lat": 17.40575,
+"lon": 78.58717
+},
+{
+"name": "PANACEA MERIDIAN HOSPITAL",
+"lat": 17.50876,
+"lon": 78.30015
+},
+{
+"name": "S.V. Pooja Hospital",
+"lat": 17.49876,
+"lon": 78.38403
+},
+{
+"name": "APEX HOSPITAL",
+"lat": 17.40807,
+"lon": 78.59881
+},
+{
+"name": "Sri Devi Maternity & Nursing Home",
+"lat": 17.42279,
+"lon": 78.5166
+},
+{
+"name": "OM Sai Hospital",
+"lat": 17.3137,
+"lon": 78.50873
+},
+{
+"name": "Sri Srinivasa Hospital",
+"lat": 17.35067,
+"lon": 78.50786
+},
+{
+"name": "Sitara medical center",
+"lat": 17.34971,
+"lon": 78.47071
+},
+{
+"name": "Anukrushna Hospitals",
+"lat": 17.44616,
+"lon": 78.53835
+},
+{
+"name": "Raja Hospital",
+"lat": 17.49433,
+"lon": 78.34483
+},
+{
+"name": "NIRD heatlth centre",
+"lat": 17.31405,
+"lon": 78.4046
+},
+{
+"name": "Malla Reddy Health City (MRHC)",
+"lat": 17.54547,
+"lon": 78.43261
+},
+{
+"name": "Neelima - Sanath Nagar",
+"lat": 17.45643,
+"lon": 78.43887
+},
+{
+"name": "Poojitha Hospital",
+"lat": 17.45628,
+"lon": 78.43693
+},
+{
+"name": "Surekha Hospital",
+"lat": 17.53633,
+"lon": 78.48852
+},
+{
+"name": "Apollo Dental Clinic, Hitech City",
+"lat": 17.45038,
+"lon": 78.38256
+},
+{
+"name": "RAJUS DENTAL",
+"lat": 17.45711,
+"lon": 78.54657
+},
+{
+"name": "VINN Hospital",
+"lat": 17.43797,
+"lon": 78.45638
+},
+{
+"name": "Mahatma Sriramachandra Centenary Memorial Hospital",
+"lat": 17.39481,
+"lon": 78.45251
+},
+{
+"name": "Nice Hospital",
+"lat": 17.39724,
+"lon": 78.45621
+},
+{
+"name": "Red Cross Nature Cure Centre",
+"lat": 17.4258,
+"lon": 78.42076
+},
+{
+"name": "Goodwill Kidney and Surgical Centre",
+"lat": 17.4057,
+"lon": 78.45089
+},
+{
+"name": "Rohan Hospital",
+"lat": 17.39463,
+"lon": 78.45191
+},
+{
+"name": "Primary Veternary Hospital",
+"lat": 17.39796,
+"lon": 78.45434
+},
+{
+"name": "Sriven Hospital",
+"lat": 17.48589,
+"lon": 78.38753
+},
+{
+"name": "Vijaya Diagnostic Centre",
+"lat": 17.49452,
+"lon": 78.39876
+},
+{
+"name": "Vijaya Hospital",
+"lat": 17.48172,
+"lon": 78.59515
+},
+{
+"name": "Medical Store",
+"lat": 17.49492,
+"lon": 78.39695
+},
+{
+"name": "Ankura Hospital for Women & Children",
+"lat": 17.473,
+"lon": 78.38721
+},
+{
+"name": "Ankura Multispeciality clinic",
+"lat": 17.47319,
+"lon": 78.38726
+},
+{
+"name": "Aurobindo Nethralaya",
+"lat": 17.49169,
+"lon": 78.39582
+},
+{
+"name": "Sri Krishna",
+"lat": 17.41039,
+"lon": 78.48447
+},
+{
+"name": "Krishnaveni Hospitals",
+"lat": 17.32867,
+"lon": 78.59935
+},
+{
+"name": "sri sai womens hospital",
+"lat": 17.37098,
+"lon": 78.54257
+},
+{
+"name": "Siva Eye Hospital",
+"lat": 17.37031,
+"lon": 78.52761
+},
+{
+"name": "Centre For Sight Superspecialty Eye Hospital",
+"lat": 17.42481,
+"lon": 78.42256
+},
+{
+"name": "Vasan Eye Care Hospital",
+"lat": 17.34554,
+"lon": 78.52263
+},
+{
+"name": "Pragna Hospital",
+"lat": 17.42381,
+"lon": 78.44983
+},
+{
+"name": "Swarup Eye Centre",
+"lat": 17.42328,
+"lon": 78.45055
+},
+{
+"name": "Udai Omni Hospital",
+"lat": 17.39691,
+"lon": 78.47226
+},
+{
+"name": "Udbhava Children's Hospital",
+"lat": 17.49113,
+"lon": 78.40108
+},
+{
+"name": "Rainbow Hospital for Women and Children, Secunderabad",
+"lat": 17.45532,
+"lon": 78.50083
+},
+{
+"name": "Apoorva Hospital",
+"lat": 17.39139,
+"lon": 78.43699
+},
+{
+"name": "Ankith Multi Speciality Hospital",
+"lat": 17.35039,
+"lon": 78.51053
+},
+{
+"name": "Lions Club of Hyderabad Sadhuram Eye Hospital",
+"lat": 17.40771,
+"lon": 78.47816
+},
+{
+"name": "Al-Noor Hospital",
+"lat": 17.40336,
+"lon": 78.41728
+},
+{
+"name": "Lotus Children's Hospital, Lakdikapul",
+"lat": 17.40411,
+"lon": 78.46116
+},
+{
+"name": "Aruna Hospital",
+"lat": 17.47607,
+"lon": 78.56401
+},
+{
+"name": "Preeti Urology and Kidney Hospital",
+"lat": 17.49129,
+"lon": 78.39691
+},
+{
+"name": "Vasan Healthcare Private Limited",
+"lat": 17.44449,
+"lon": 78.46622
+},
+{
+"name": "ADR Hospital",
+"lat": 17.45837,
+"lon": 78.53788
+},
+{
+"name": "Bristlecone Hospital",
+"lat": 17.39202,
+"lon": 78.49616
+},
+{
+"name": "Abhaya Multi Speciality Hospital",
+"lat": 17.50072,
+"lon": 78.38258
+},
+{
+"name": "Care Hospital, Nampally",
+"lat": 17.38543,
+"lon": 78.47471
+},
+{
+"name": "Aarogya Hospital",
+"lat": 17.38511,
+"lon": 78.47541
+},
+{
+"name": "Arvind Eye Hospital",
+"lat": 17.39189,
+"lon": 78.4378
+},
+{
+"name": "Disha Children's Hospital",
+"lat": 17.35252,
+"lon": 78.55512
+},
+{
+"name": "Anvitha Hospital",
+"lat": 17.43113,
+"lon": 78.42661
+},
+{
+"name": "New Life Line Multi Specialty Hospital",
+"lat": 17.48785,
+"lon": 78.56473
+},
+{
+"name": "Homeocare International",
+"lat": 17.4432,
+"lon": 78.4797
+},
+{
+"name": "Konark Hospitals",
+"lat": 17.51236,
+"lon": 78.47546
+},
+{
+"name": "Sree Netralaya Eye Hospital and Laser Centre",
+"lat": 17.36764,
+"lon": 78.54045
+},
+{
+"name": "Leads Medical Centre",
+"lat": 17.42525,
+"lon": 78.45372
+},
+{
+"name": "Pranaam Hospitals",
+"lat": 17.49661,
+"lon": 78.33988
+},
+{
+"name": "Vignesh Nursing Home",
+"lat": 17.49253,
+"lon": 78.39749
+},
+{
+"name": "Sridhar Multi Speciality Hospital",
+"lat": 17.34492,
+"lon": 78.50876
+},
+{
+"name": "Geetha Multi Speciality Hospital",
+"lat": 17.44706,
+"lon": 78.50824
+},
+{
+"name": "Amar Maternity Nursing Home",
+"lat": 17.39875,
+"lon": 78.50698
+},
+{
+"name": "Sai Preethi Life Line Hospital",
+"lat": 17.39429,
+"lon": 78.44192
+},
+{
+"name": "Prasad Hospital",
+"lat": 17.49206,
+"lon": 78.40156
+},
+{
+"name": "Praanadah Hospital",
+"lat": 17.43725,
+"lon": 78.39427
+},
+{
+"name": "Dristi Netralaya Hospital",
+"lat": 17.46917,
+"lon": 78.47733
+},
+{
+"name": "Geeta Clinic And Maternity Home",
+"lat": 17.39195,
+"lon": 78.49696
+},
+{
+"name": "Vasavi Hospital",
+"lat": 17.40644,
+"lon": 78.46439
+},
+{
+"name": "Sankhya Hospital",
+"lat": 17.48765,
+"lon": 78.40008
+},
+{
+"name": "Kiran Hospital",
+"lat": 17.34528,
+"lon": 78.52825
+},
+{
+"name": "Smt. Bhagwan Devi Hospital",
+"lat": 17.36444,
+"lon": 78.4732
+},
+{
+"name": "Nest Children's Hospital",
+"lat": 17.45934,
+"lon": 78.50042
+},
+{
+"name": "V.M.R Hospital",
+"lat": 17.49189,
+"lon": 78.39723
+},
+{
+"name": "Mamata Fertility Hospital",
+"lat": 17.43965,
+"lon": 78.49917
+},
+{
+"name": "Kishorechand Chordia Eye Centre",
+"lat": 17.37294,
+"lon": 78.4673
+},
+{
+"name": "Praja Sai Hospital",
+"lat": 17.40733,
+"lon": 78.49286
+},
+{
+"name": "Ram Hospital",
+"lat": 17.51608,
+"lon": 78.44765
+},
+{
+"name": "Soorya Orthopaedic Hospital",
+"lat": 17.4738,
+"lon": 78.56926
+},
+{
+"name": "Smiline Dental Hospital",
+"lat": 17.4298,
+"lon": 78.44871
+},
+{
+"name": "Sushma Nursing Home",
+"lat": 17.4944,
+"lon": 78.40204
+},
+{
+"name": "Ratna Maternity and Nursing Home",
+"lat": 17.35349,
+"lon": 78.50686
+},
+{
+"name": "Kishan Rao Hospital",
+"lat": 17.3943,
+"lon": 78.50794
+},
+{
+"name": "Thatha Hospital",
+"lat": 17.47698,
+"lon": 78.56278
+},
+{
+"name": "Sudarshan Hospital",
+"lat": 17.4142,
+"lon": 78.50211
+},
+{
+"name": "Kid Care Children's Hospital",
+"lat": 17.48412,
+"lon": 78.44889
+},
+{
+"name": "Vijaya Nursing Home",
+"lat": 17.49567,
+"lon": 78.32506
+},
+{
+"name": "Dangoria Maternity and Nursing Home",
+"lat": 17.40778,
+"lon": 78.49751
+},
+{
+"name": "Sainath Hospital",
+"lat": 17.43909,
+"lon": 78.44067
+},
+{
+"name": "C.C. Shroff Memorial Hospital",
+"lat": 17.3908,
+"lon": 78.49653
+},
+{
+"name": "Hyderabad Kidney And Laparoscopic Centre",
+"lat": 17.37175,
+"lon": 78.50059
+},
+{
+"name": "Sadanand Nursing Home",
+"lat": 17.44063,
+"lon": 78.42424
+},
+{
+"name": "Tanvi Eye Center",
+"lat": 17.45006,
+"lon": 78.51153
+},
+{
+"name": "Kosaraju Hospitals Private Ltd.",
+"lat": 17.37554,
+"lon": 78.41903
+},
+{
+"name": "Dr. Laxman's Children Hospital",
+"lat": 17.51604,
+"lon": 78.44727
+},
+{
+"name": "Maternal Health and Research Trust",
+"lat": 17.42409,
+"lon": 78.43171
+},
+{
+"name": "Meda Hospital Pvt. Ltd",
+"lat": 17.4837,
+"lon": 78.53731
+},
+{
+"name": "Nisha Hospital",
+"lat": 17.39442,
+"lon": 78.46268
+},
+{
+"name": "Aditya Hospital, Uppal",
+"lat": 17.40172,
+"lon": 78.57566
+},
+{
+"name": "Medicare Hospital",
+"lat": 17.34033,
+"lon": 78.54956
+},
+{
+"name": "Dr.Agarwal's Eye Hospital",
+"lat": 17.42982,
+"lon": 78.45065
+},
+{
+"name": "Goshamahal Hospital",
+"lat": 17.38185,
+"lon": 78.47273
+},
+{
+"name": "Niyar Nursing Home",
+"lat": 17.3313,
+"lon": 78.488
+},
+{
+"name": "Shalini Hospitals",
+"lat": 17.39253,
+"lon": 78.49576
+},
+{
+"name": "Vivek Hospital",
+"lat": 17.35985,
+"lon": 78.50449
+},
+{
+"name": "Vijay Marie Hospital",
+"lat": 17.40739,
+"lon": 78.45597
+},
+{
+"name": "Madhava Nursing Home",
+"lat": 17.44096,
+"lon": 78.50209
+},
+{
+"name": "Deepa Hospital",
+"lat": 17.37639,
+"lon": 78.46764
+},
+{
+"name": "Vinciti Hospital",
+"lat": 17.47674,
+"lon": 78.47985
+},
+{
+"name": "Sandhya Nursing Home",
+"lat": 17.49322,
+"lon": 78.32716
+},
+{
+"name": "Premier Hospital",
+"lat": 17.39158,
+"lon": 78.42687
+},
+{
+"name": "Vasundhara Nursing Home",
+"lat": 17.42264,
+"lon": 78.49513
+},
+{
+"name": "L.V. Prasad Eye Institute",
+"lat": 17.43913,
+"lon": 78.39584
+},
+{
+"name": "Shamshad Children's Hospital",
+"lat": 17.39792,
+"lon": 78.41753
+},
+{
+"name": "Curewell Hospital",
+"lat": 17.40592,
+"lon": 78.46065
+},
+{
+"name": "Saluja Hospital",
+"lat": 17.43508,
+"lon": 78.50288
+},
+{
+"name": "Vijaya Krishna Nursing Home",
+"lat": 17.45257,
+"lon": 78.44447
+},
+{
+"name": "Vasu Hospital",
+"lat": 17.376,
+"lon": 78.419
+},
+{
+"name": "Jaferia Hospital",
+"lat": 17.37037,
+"lon": 78.48716
+},
+{
+"name": "Cure Hospitals",
+"lat": 17.45959,
+"lon": 78.47802
+},
+{
+"name": "Sravani Hospital",
+"lat": 17.35034,
+"lon": 78.49169
+},
+{
+"name": "Sun City Nursing Home",
+"lat": 17.3652,
+"lon": 78.39692
+},
+{
+"name": "Rishab Eye Centre",
+"lat": 17.481,
+"lon": 78.5334
+},
+{
+"name": "Raghavendra Orthopaedic and Diagnostic Centre",
+"lat": 17.45702,
+"lon": 78.4784
+},
+{
+"name": "Micro Care Ent Hospital and Research Institute",
+"lat": 17.49402,
+"lon": 78.39854
+},
+{
+"name": "Anand Vitreo Retina Institute Pvt Ltd",
+"lat": 17.42554,
+"lon": 78.53409
+},
+{
+"name": "Vanaja Hospitals",
+"lat": 17.47756,
+"lon": 78.55293
+},
+{
+"name": "Ankura Hospital, Boduppal",
+"lat": 17.40289,
+"lon": 78.5829
+},
+{
+"name": "Geetanjali Test Tube Baby Centre",
+"lat": 17.4813,
+"lon": 78.55631
+},
+{
+"name": "Princess Durru Shehvar Children's And General Hospital",
+"lat": 17.36731,
+"lon": 78.48266
+},
+{
+"name": "SRI LAXMI MULTI SPECIALITY HOSPITAL, LAPROSCOPIC AND RESEARCH CENTRE",
+"lat": 17.37605,
+"lon": 78.55691
+},
+{
+"name": "Thumbay Hospital New Life",
+"lat": 17.37687,
+"lon": 78.49034
+},
+{
+"name": "Srivision Super Speciality Eye Hospital",
+"lat": 17.4344,
+"lon": 78.41732
+},
+{
+"name": "Anantha Lakshmi Kidney and Multi Specialty Hospital",
+"lat": 17.39747,
+"lon": 78.53665
+},
+{
+"name": "Susheela Hospital",
+"lat": 17.4353,
+"lon": 78.43658
+},
+{
+"name": "Jaya Bhushan Hospitals Pvt. Ltd",
+"lat": 17.39462,
+"lon": 78.43865
+},
+{
+"name": "Asian E.N.T. Care Centre",
+"lat": 17.42162,
+"lon": 78.45568
+},
+{
+"name": "Ayodhya Nursing Home",
+"lat": 17.39134,
+"lon": 78.4348
+},
+{
+"name": "Sree Raghavendra Hospital",
+"lat": 17.3179,
+"lon": 78.44539
+},
+{
+"name": "NephroPlus Dialysis Centre",
+"lat": 17.45029,
+"lon": 78.50994
+},
+{
+"name": "Aware gleneagles Global Hospital;Aware Gleneagles Global Hospital's Blood Bank",
+"lat": 17.34596,
+"lon": 78.53991
+},
+{
+"name": "Sai Siva Children’s Hospital",
+"lat": 17.4942,
+"lon": 78.32402
+},
+{
+"name": "Sri Tirumala Maternity and Nursing Home",
+"lat": 17.42324,
+"lon": 78.51638
+},
+{
+"name": "Marvel Maternity and Nursing Home",
+"lat": 17.32925,
+"lon": 78.47876
+},
+{
+"name": "Akira Eye Surgical Annexe",
+"lat": 17.40349,
+"lon": 78.49244
+},
+{
+"name": "Kadimi Nursing Home",
+"lat": 17.49393,
+"lon": 78.32672
+},
+{
+"name": "Jayasai Hospital For Women",
+"lat": 17.48506,
+"lon": 78.44712
+},
+{
+"name": "Ragi Hospital",
+"lat": 17.49575,
+"lon": 78.34107
+},
+{
+"name": "SRESHTA SRI KAMALA HOSPITALS",
+"lat": 17.36829,
+"lon": 78.52203
+},
+{
+"name": "Bhavan's Sarada Devi Hospital",
+"lat": 17.48252,
+"lon": 78.55107
+},
+{
+"name": "Sree Maruthi Nursing Home",
+"lat": 17.45496,
+"lon": 78.50877
+},
+{
+"name": "Sulochana Eye Centre",
+"lat": 17.40194,
+"lon": 78.47763
+},
+{
+"name": "Parvathi Multispeciality Hospital",
+"lat": 17.45655,
+"lon": 78.50144
+},
+{
+"name": "Muslim Maternity and Children's Hospital",
+"lat": 17.37516,
+"lon": 78.48988
+},
+{
+"name": "Shashi Hospital",
+"lat": 17.36954,
+"lon": 78.52137
+},
+{
+"name": "Sundari Maternity and General Hospital",
+"lat": 17.50289,
+"lon": 78.51328
+},
+{
+"name": "Bhavya Hospital",
+"lat": 17.37716,
+"lon": 78.55701
+},
+{
+"name": "Fehmi Care Hospital",
+"lat": 17.43712,
+"lon": 78.4273
+},
+{
+"name": "Sriya Hospital",
+"lat": 17.47513,
+"lon": 78.53947
+},
+{
+"name": "Mirra Multi Specialty Hospital",
+"lat": 17.50447,
+"lon": 78.35647
+},
+{
+"name": "Jayaprada Hospital",
+"lat": 17.49515,
+"lon": 78.51303
+},
+{
+"name": "Pulse Hospitals",
+"lat": 17.42173,
+"lon": 78.50413
+},
+{
+"name": "S.V. Hospital",
+"lat": 17.44677,
+"lon": 78.45048
+},
+{
+"name": "Krishna Multi Speciality Hospital",
+"lat": 17.39734,
+"lon": 78.56034
+},
+{
+"name": "Sri Sai Kidney Centre",
+"lat": 17.43547,
+"lon": 78.45147
+},
+{
+"name": "Sunrise Superspeciality Children's Hospital",
+"lat": 17.39305,
+"lon": 78.48909
+},
+{
+"name": "Raghavendra Hospital",
+"lat": 17.47477,
+"lon": 78.56786
+},
+{
+"name": "GSN Hospital",
+"lat": 17.44184,
+"lon": 78.44525
+},
+{
+"name": "Challa Eye Care Centre",
+"lat": 17.42819,
+"lon": 78.43252
+},
+{
+"name": "Royal Hospital For Dentistry and Facial Surgery",
+"lat": 17.41215,
+"lon": 78.45698
+},
+{
+"name": "Matrix Hospital",
+"lat": 17.40024,
+"lon": 78.54051
+},
+{
+"name": "M S Reddy Lions Eye Hospital",
+"lat": 17.45714,
+"lon": 78.56311
+},
+{
+"name": "Santhigiri Auyrveda and Siddha Hospital",
+"lat": 17.42291,
+"lon": 78.4522
+},
+{
+"name": "Shree Jaya Krishna Hospital",
+"lat": 17.3971,
+"lon": 78.53191
+},
+{
+"name": "Allwin Hospital",
+"lat": 17.40913,
+"lon": 78.45921
+},
+{
+"name": "Sai Institute Of Arthroscopy And Sports Injury",
+"lat": 17.41862,
+"lon": 78.45242
+},
+{
+"name": "Sree Balaji Hospital",
+"lat": 17.51852,
+"lon": 78.4822
+},
+{
+"name": "Sathya Hospital",
+"lat": 17.40129,
+"lon": 78.56484
+},
+{
+"name": "Leela Hospital",
+"lat": 17.45542,
+"lon": 78.42381
+},
+{
+"name": "Anusha Hospital",
+"lat": 17.38797,
+"lon": 78.43972
+},
+{
+"name": "RR Orthopedic Hospital",
+"lat": 17.49542,
+"lon": 78.32268
+},
+{
+"name": "Partha Dental Clinic",
+"lat": 17.40592,
+"lon": 78.47934
+},
+{
+"name": "Susrutha Hospital",
+"lat": 17.37322,
+"lon": 78.50329
+},
+{
+"name": "Venkatesh Borgaonker Nursing Home",
+"lat": 17.39058,
+"lon": 78.49116
+},
+{
+"name": "Harsha Hospitals",
+"lat": 17.52092,
+"lon": 78.48453
+},
+{
+"name": "Sri Sai Srinivasa Speciality Hospitals Pvt. Ltd",
+"lat": 17.39793,
+"lon": 78.49206
+},
+{
+"name": "Sai Krishna Neuro Hospital",
+"lat": 17.38995,
+"lon": 78.49593
+},
+{
+"name": "Sagar Lal Memorial Hospital and Matadin Goel Research Center",
+"lat": 17.41567,
+"lon": 78.49885
+},
+{
+"name": "Matrika Hospital",
+"lat": 17.42742,
+"lon": 78.46071
+},
+{
+"name": "Dr. Mohan's Diabetes Specialities Centre",
+"lat": 17.41111,
+"lon": 78.48297
+},
+{
+"name": "Seha Hospital",
+"lat": 17.40414,
+"lon": 78.46229
+},
+{
+"name": "Krishna Maternity And Nursing Home",
+"lat": 17.4281,
+"lon": 78.51705
+},
+{
+"name": "Sri Srinivasa Nursing Home",
+"lat": 17.36469,
+"lon": 78.54416
+},
+{
+"name": "Global Eye Hospital",
+"lat": 17.49121,
+"lon": 78.40117
+},
+{
+"name": "People's Hospital",
+"lat": 17.5317,
+"lon": 78.26506
+},
+{
+"name": "Kerala Sanjeevani Ayurvedic Centre",
+"lat": 17.4174,
+"lon": 78.45777
+},
+{
+"name": "Rajagiri Hospitals",
+"lat": 17.41079,
+"lon": 78.54347
+},
+{
+"name": "Aravind Nursing Home",
+"lat": 17.43645,
+"lon": 78.49619
+},
+{
+"name": "G.N.R. Multispeciality Hospital",
+"lat": 17.49926,
+"lon": 78.51293
+},
+{
+"name": "Ramana Maternity Nursing Home",
+"lat": 17.39372,
+"lon": 78.50953
+},
+{
+"name": "Surakshaka Multi Speciality Hospital",
+"lat": 17.49328,
+"lon": 78.4017
+},
+{
+"name": "Aries Maternity Hospital",
+"lat": 17.39268,
+"lon": 78.44552
+},
+{
+"name": "Ragani Children's Hospital",
+"lat": 17.51418,
+"lon": 78.44701
+},
+{
+"name": "Sathya Kidney Centre and Super Speciality Hospital",
+"lat": 17.40478,
+"lon": 78.48212
+},
+{
+"name": "Chandana Hospitals",
+"lat": 17.45931,
+"lon": 78.47859
+},
+{
+"name": "Pratibha Maternity Home",
+"lat": 17.47117,
+"lon": 78.50509
+},
+{
+"name": "Vivekananda Hospital",
+"lat": 17.4312,
+"lon": 78.45535
+},
+{
+"name": "Ravi Hospital",
+"lat": 17.49363,
+"lon": 78.40006
+},
+{
+"name": "Nightingale Hospital",
+"lat": 17.3512,
+"lon": 78.50945
+},
+{
+"name": "Eva Care The Every Woman's Clinic",
+"lat": 17.40789,
+"lon": 78.44266
+},
+{
+"name": "Habsiguda Poly Clinic and Nursing Home",
+"lat": 17.41731,
+"lon": 78.5412
+},
+{
+"name": "Unity Centre For Orthopaedics And Trauma",
+"lat": 17.39622,
+"lon": 78.48899
+},
+{
+"name": "Merit Care Hospital",
+"lat": 17.49372,
+"lon": 78.39837
+},
+{
+"name": "SECUNDERABAD NURSING HOME",
+"lat": 17.44581,
+"lon": 78.505
+},
+{
+"name": "Ramantapur Hospital",
+"lat": 17.39749,
+"lon": 78.53395
+},
+{
+"name": "Sai Sanjeevini Hospital",
+"lat": 17.36089,
+"lon": 78.54322
+},
+{
+"name": "Harsha Hospitals",
+"lat": 17.49531,
+"lon": 78.41538
+},
+{
+"name": "Sowmya Hospital",
+"lat": 17.40973,
+"lon": 78.50843
+},
+{
+"name": "Meds Hospital",
+"lat": 17.3655,
+"lon": 78.46201
+},
+{
+"name": "Sarada Nursing Home",
+"lat": 17.49478,
+"lon": 78.34044
+},
+{
+"name": "Vasan Healthcare Private Limited, Secunderabad",
+"lat": 17.44049,
+"lon": 78.49787
+},
+{
+"name": "Devi Maternity Home",
+"lat": 17.49362,
+"lon": 78.51278
+},
+{
+"name": "Vatsalya Institute Of Pediatrics Hospital",
+"lat": 17.44059,
+"lon": 78.45032
+},
+{
+"name": "Sandeep Nursing Home",
+"lat": 17.48482,
+"lon": 78.38818
+},
+{
+"name": "Maa Ent Institute",
+"lat": 17.42608,
+"lon": 78.45737
+},
+{
+"name": "Sanjeevani Children and General Hospital",
+"lat": 17.49606,
+"lon": 78.45419
+},
+{
+"name": "Hyderabad Eye Centre",
+"lat": 17.39956,
+"lon": 78.48439
+},
+{
+"name": "Santoshi Maternity Hospital",
+"lat": 17.44662,
+"lon": 78.53603
+},
+{
+"name": "Vishnu Hospital",
+"lat": 17.49546,
+"lon": 78.3209
+},
+{
+"name": "Sai Sharan Hospital",
+"lat": 17.33939,
+"lon": 78.55729
+},
+{
+"name": "Clear Vision Eye Hospital",
+"lat": 17.39863,
+"lon": 78.48492
+},
+{
+"name": "Sai Nursing Home",
+"lat": 17.36019,
+"lon": 78.50473
+},
+{
+"name": "Neo Vision Eye Care and Laser Center",
+"lat": 17.41711,
+"lon": 78.54409
+},
+{
+"name": "Stopiles",
+"lat": 17.43011,
+"lon": 78.40619
+},
+{
+"name": "Centre For Sight - New Vision Laser Centers",
+"lat": 17.40665,
+"lon": 78.47591
+},
+{
+"name": "Life Spring Maternity Hospital",
+"lat": 17.45946,
+"lon": 78.55767
+},
+{
+"name": "Sri Rama Krishna Hospital",
+"lat": 17.38635,
+"lon": 78.49423
+},
+{
+"name": "Majestic Hospital",
+"lat": 17.37998,
+"lon": 78.42102
+},
+{
+"name": "Aruna Hospital",
+"lat": 17.34463,
+"lon": 78.55462
+},
+{
+"name": "Eswar Eye Hospital",
+"lat": 17.49173,
+"lon": 78.39701
+},
+{
+"name": "Dr.Shantabai Nursing Home",
+"lat": 17.39137,
+"lon": 78.47571
+},
+{
+"name": "Apollo Spectra Hospitals",
+"lat": 17.43764,
+"lon": 78.45247
+},
+{
+"name": "Manjary Multispeciality Hospital",
+"lat": 17.4349,
+"lon": 78.54299
+},
+{
+"name": "Taraporewalla Nursing Home",
+"lat": 17.44655,
+"lon": 78.51337
+},
+{
+"name": "Shenoy Nursing Home",
+"lat": 17.44781,
+"lon": 78.50892
+},
+{
+"name": "Kiran Swetha Children Clinic",
+"lat": 17.49474,
+"lon": 78.32257
+},
+{
+"name": "Dr. Zaibunnisa's Imtiyaz Hospital",
+"lat": 17.37378,
+"lon": 78.49589
+},
+{
+"name": "Alpha Super Speciality Hospital",
+"lat": 17.35866,
+"lon": 78.47808
+},
+{
+"name": "Mythri Multi Speciality Hospital",
+"lat": 17.49823,
+"lon": 78.31445
+},
+{
+"name": "Vasan Healthcare",
+"lat": 17.36922,
+"lon": 78.51899
+},
+{
+"name": "BSR ENT & Eye Nursing Home",
+"lat": 17.44166,
+"lon": 78.49087
+},
+{
+"name": "Siris Hospital",
+"lat": 17.40976,
+"lon": 78.54411
+},
+{
+"name": "Srinivasa Hospital",
+"lat": 17.49383,
+"lon": 78.53989
+},
+{
+"name": "ASTER PRIME HOSPITALS (SRI SAINATHA MULTISPECIALITY HOSPITAL PVT.LTD.)",
+"lat": 17.43735,
+"lon": 78.44626
+},
+{
+"name": "Janani Hospital",
+"lat": 17.39379,
+"lon": 78.5302
+},
+{
+"name": "Amrutha Diabetic Centre",
+"lat": 17.42925,
+"lon": 78.45313
+},
+{
+"name": "Azam Hospital",
+"lat": 17.36487,
+"lon": 78.46264
+},
+{
+"name": "Oarchid Hospital",
+"lat": 17.36885,
+"lon": 78.53437
+},
+{
+"name": "Sri Venkateswara Multi Speciality Hospital",
+"lat": 17.34465,
+"lon": 78.51679
+},
+{
+"name": "Sri Santosh Hospital",
+"lat": 17.43595,
+"lon": 78.5426
+},
+{
+"name": "Dr. Sreedhar's Kidney & Infertility Hospital",
+"lat": 17.39107,
+"lon": 78.42679
+},
+{
+"name": "G.M.C. Multi Speciality Dental Hospital",
+"lat": 17.36218,
+"lon": 78.48263
+},
+{
+"name": "Nikhil Hospital",
+"lat": 17.36821,
+"lon": 78.5204
+},
+{
+"name": "Dr. Saxena Integrative Medicine Private Ltd.",
+"lat": 17.40528,
+"lon": 78.47658
+},
+{
+"name": "Prerana Hospital",
+"lat": 17.48489,
+"lon": 78.40967
+},
+{
+"name": "Shubhodaya Nursing Home",
+"lat": 17.43811,
+"lon": 78.50497
+},
+{
+"name": "Shekars Ent Hospital",
+"lat": 17.4621,
+"lon": 78.50064
+},
+{
+"name": "Shreyas Hospital",
+"lat": 17.4779,
+"lon": 78.56269
+},
+{
+"name": "Mythri Hospital",
+"lat": 17.38366,
+"lon": 78.42924
+},
+{
+"name": "Rukkus Dental Hospital & Implant Center",
+"lat": 17.3948,
+"lon": 78.49903
+},
+{
+"name": "Hyderabad Eye Hospital",
+"lat": 17.39425,
+"lon": 78.49897
+},
+{
+"name": "Sai Anurag Hosptial",
+"lat": 17.49467,
+"lon": 78.32682
+},
+{
+"name": "Bloom Hospitals - Unit of Janapareddy Hospitals.",
+"lat": 17.4607,
+"lon": 78.49047
+},
+{
+"name": "Hedge Maternity and Nursing Home",
+"lat": 17.37097,
+"lon": 78.51475
+},
+{
+"name": "St.Theresa's Hospitals",
+"lat": 17.4518,
+"lon": 78.43777
+},
+{
+"name": "Sunita Children's Hospital",
+"lat": 17.35024,
+"lon": 78.51213
+},
+{
+"name": "Dr. Akbar Eye Hospital",
+"lat": 17.39355,
+"lon": 78.44353
+},
+{
+"name": "Medi Vision Eye Care Centre",
+"lat": 17.39885,
+"lon": 78.44795
+},
+{
+"name": "Sunrich Hospital",
+"lat": 17.44906,
+"lon": 78.43172
+},
+{
+"name": "Induss Hospitals",
+"lat": 17.36749,
+"lon": 78.53585
+},
+{
+"name": "J.J. Hospital",
+"lat": 17.44481,
+"lon": 78.43243
+},
+{
+"name": "Lifespring Hospital",
+"lat": 17.46607,
+"lon": 78.48328
+},
+{
+"name": "Ankura Children's Hospital",
+"lat": 17.48202,
+"lon": 78.5525
+},
+{
+"name": "SKM Multi Speciality Hospital",
+"lat": 17.47139,
+"lon": 78.485
+},
+{
+"name": "Ambaa Hospitals",
+"lat": 17.37635,
+"lon": 78.42031
+},
+{
+"name": "S.V.K. Hospital Private Ltd.",
+"lat": 17.51192,
+"lon": 78.44658
+},
+{
+"name": "Mansoor Maternity And Childrens Hospital",
+"lat": 17.39351,
+"lon": 78.45682
+},
+{
+"name": "Xenia Multi Speciality Hospital",
+"lat": 17.4727,
+"lon": 78.57136
+},
+{
+"name": "Avis Ankura Hospital for Women & Children",
+"lat": 17.41168,
+"lon": 78.4324
+},
+{
+"name": "Ammaji Childrens Hospital",
+"lat": 17.40025,
+"lon": 78.56654
+},
+{
+"name": "Tulasi Hospitals",
+"lat": 17.47488,
+"lon": 78.57094
+},
+{
+"name": "Ashok Kumar Hospital",
+"lat": 17.39205,
+"lon": 78.49616
+},
+{
+"name": "Banjara 12 Hospital",
+"lat": 17.40755,
+"lon": 78.44962
+},
+{
+"name": "Anitha Nursing Home",
+"lat": 17.49439,
+"lon": 78.32325
+},
+{
+"name": "Health Care Hospitals",
+"lat": 17.34534,
+"lon": 78.54928
+},
+{
+"name": "Sri Krishna Swathi Children's Hospital",
+"lat": 17.39461,
+"lon": 78.53049
+},
+{
+"name": "Manas Eye Hospital",
+"lat": 17.45148,
+"lon": 78.4244
+},
+{
+"name": "Pavithra Hospital",
+"lat": 17.46758,
+"lon": 78.48199
+},
+{
+"name": "Rainbow Childrens Hospital",
+"lat": 17.49979,
+"lon": 78.38415
+},
+{
+"name": "Shantilal Navodaya Multi Speciality Hospital",
+"lat": 17.39868,
+"lon": 78.51363
+},
+{
+"name": "Tilaknagar ABHAYA-BBC HOSPITAL",
+"lat": 17.39413,
+"lon": 78.50993
+},
+{
+"name": "Sumana Hospital",
+"lat": 17.492,
+"lon": 78.40934
+},
+{
+"name": "Bhavika Nursing Home",
+"lat": 17.44077,
+"lon": 78.44921
+},
+{
+"name": "Icon Hospital",
+"lat": 17.48532,
+"lon": 78.38993
+},
+{
+"name": "Sree Srinivasa ENT Care and Research Institute",
+"lat": 17.42515,
+"lon": 78.45105
+},
+{
+"name": "Kavya Nursing Home",
+"lat": 17.49415,
+"lon": 78.40535
+},
+{
+"name": "Peoples Health Centre",
+"lat": 17.45758,
+"lon": 78.4523
+},
+{
+"name": "Shiva Sai Hospital",
+"lat": 17.40047,
+"lon": 78.56665
+},
+{
+"name": "Shilpa Nursing Home",
+"lat": 17.49476,
+"lon": 78.36002
+},
+{
+"name": "Dr. P. Siva Reddy Eye Hospital",
+"lat": 17.39783,
+"lon": 78.48429
+},
+{
+"name": "KIMS BIBI Hospital",
+"lat": 17.37026,
+"lon": 78.50054
+},
+{
+"name": "K.G.H The Family Hospital",
+"lat": 17.37273,
+"lon": 78.50966
+},
+{
+"name": "Dr.Rao's ENT Super Speciality Hospital",
+"lat": 17.43057,
+"lon": 78.45033
+},
+{
+"name": "Pushpa Maternity and Nursing Home",
+"lat": 17.37104,
+"lon": 78.50082
+},
+{
+"name": "Ramya Nursing Home",
+"lat": 17.47596,
+"lon": 78.48378
+},
+{
+"name": "Care Well Hospital",
+"lat": 17.34529,
+"lon": 78.45679
+},
+{
+"name": "Raksha Multi Speciality Hospital",
+"lat": 17.33982,
+"lon": 78.55759
+},
+{
+"name": "Neo Retina Eye Care",
+"lat": 17.39679,
+"lon": 78.47284
+},
+{
+"name": "Spark Eye Care Hospital",
+"lat": 17.37243,
+"lon": 78.50773
+},
+{
+"name": "Ganga Orthopaedic and Maternity Hospital",
+"lat": 17.37195,
+"lon": 78.53588
+},
+{
+"name": "Varsha Hospital",
+"lat": 17.49482,
+"lon": 78.40166
+},
+{
+"name": "Vasan Eye Care",
+"lat": 17.47767,
+"lon": 78.56302
+},
+{
+"name": "Sagar Hospital",
+"lat": 17.48588,
+"lon": 78.38902
+},
+{
+"name": "Midas ENT Head and Neck Super Speciality Hospital",
+"lat": 17.3689,
+"lon": 78.51687
+},
+{
+"name": "Lions Patny Hospital",
+"lat": 17.45035,
+"lon": 78.50348
+},
+{
+"name": "Seethal Nursing Home",
+"lat": 17.42993,
+"lon": 78.42711
+},
+{
+"name": "Dharani Hospital",
+"lat": 17.38379,
+"lon": 78.43673
+},
+{
+"name": "Desai Nursing Home",
+"lat": 17.39822,
+"lon": 78.48437
+},
+{
+"name": "Prashamsha Hospital",
+"lat": 17.50325,
+"lon": 78.50957
+},
+{
+"name": "NEO BBC Childrens Hospital",
+"lat": 17.40305,
+"lon": 78.51006
+},
+{
+"name": "Soumya Multispeciality Hospital",
+"lat": 17.45913,
+"lon": 78.50078
+},
+{
+"name": "Sri Gayatri Hospital",
+"lat": 17.39009,
+"lon": 78.5314
+},
+{
+"name": "FMS Dental Hospital",
+"lat": 17.38553,
+"lon": 78.48019
+},
+{
+"name": "Suraksha Childrens Hospital",
+"lat": 17.42613,
+"lon": 78.53243
+},
+{
+"name": "Prema Eye Care Centre",
+"lat": 17.48113,
+"lon": 78.55413
+},
+{
+"name": "J S Mahaveer Hospital",
+"lat": 17.44865,
+"lon": 78.48491
+},
+{
+"name": "The Dental Venue Multi Speciality Hospital (unit of Dr.Gowd’s)",
+"lat": 17.44228,
+"lon": 78.50432
+},
+{
+"name": "Padmaavathi Netralaya",
+"lat": 17.49151,
+"lon": 78.40131
+},
+{
+"name": "Mahesh Hospital And Research Foundation",
+"lat": 17.40047,
+"lon": 78.4915
+},
+{
+"name": "Deccan College Of Medical Sciences",
+"lat": 17.34034,
+"lon": 78.50723
+},
+{
+"name": "CDR Hospitals",
+"lat": 17.39914,
+"lon": 78.48315
+},
+{
+"name": "Moosi Maternity and Genernal Hospital",
+"lat": 17.37589,
+"lon": 78.49716
+},
+{
+"name": "Hyma Children's Hospital",
+"lat": 17.36763,
+"lon": 78.55087
+},
+{
+"name": "Shree Hospital",
+"lat": 17.4306,
+"lon": 78.4389
+},
+{
+"name": "Sai Jyothi Eye Institute",
+"lat": 17.44669,
+"lon": 78.50272
+},
+{
+"name": "Little Star Children's Hospital (A Unit Of Thirumala Child Health Services Pvt. Ltd)",
+"lat": 17.42704,
+"lon": 78.45035
+},
+{
+"name": "Basant Sahney Hospitals",
+"lat": 17.45055,
+"lon": 78.50324
+},
+{
+"name": "RR Hospital",
+"lat": 17.52184,
+"lon": 78.48312
+},
+{
+"name": "Krishna Sai Multispeciality Hospital",
+"lat": 17.34508,
+"lon": 78.52889
+},
+{
+"name": "Lazarus Hospitals",
+"lat": 17.39953,
+"lon": 78.46303
+},
+{
+"name": "Sowmya Hospital",
+"lat": 17.44734,
+"lon": 78.43782
+},
+{
+"name": "Pulse Hospital",
+"lat": 17.49009,
+"lon": 78.4482
+},
+{
+"name": "Gupta Hospital",
+"lat": 17.36626,
+"lon": 78.47313
+},
+{
+"name": "Maruthi Hospital",
+"lat": 17.34973,
+"lon": 78.51518
+},
+{
+"name": "Himabindu Multi Speciality Hospital",
+"lat": 17.35127,
+"lon": 78.50929
+},
+{
+"name": "Tadla Eye Hospital",
+"lat": 17.49618,
+"lon": 78.40551
+},
+{
+"name": "Kailash Diagnostic and Rehabilitation Center",
+"lat": 17.38548,
+"lon": 78.47522
+},
+{
+"name": "Lions Dundoo Eye Institute",
+"lat": 17.45048,
+"lon": 78.50622
+},
+{
+"name": "Image Hospital",
+"lat": 17.43147,
+"lon": 78.44668
+},
+{
+"name": "Sri Balaji Hospital",
+"lat": 17.40166,
+"lon": 78.38487
+},
+{
+"name": "Lakshmi Maternity and Nursing Home",
+"lat": 17.40022,
+"lon": 78.484
+},
+{
+"name": "RBM Multi-Speciality Hospital",
+"lat": 17.41838,
+"lon": 78.58353
+},
+{
+"name": "AVI Clinic",
+"lat": 17.40901,
+"lon": 78.58641
+},
+{
+"name": "Disneys Medi-Kid Hospitals Pvt. Ltd",
+"lat": 17.43221,
+"lon": 78.44907
+},
+{
+"name": "Akshaya Care Multi Speciality Hospital",
+"lat": 17.41744,
+"lon": 78.51183
+},
+{
+"name": "Dr.Padmaja Fertility Centre and Nursing Home",
+"lat": 17.41501,
+"lon": 78.54525
+},
+{
+"name": "Focus Hospital",
+"lat": 17.34732,
+"lon": 78.51959
+},
+{
+"name": "Meenakshi Mother and Child Hospital",
+"lat": 17.5131,
+"lon": 78.55415
+},
+{
+"name": "Geeta Multispeciality Hospital",
+"lat": 17.37016,
+"lon": 78.53203
+},
+{
+"name": "SV Multispeciality Hospital",
+"lat": 17.32103,
+"lon": 78.52011
+},
+{
+"name": "Lakshmi Health Care Hospital",
+"lat": 17.33208,
+"lon": 78.57327
+},
+{
+"name": "Sri Sai Balaji Hospital",
+"lat": 17.36171,
+"lon": 78.56206
+},
+{
+"name": "Bapuji Maternity and Nursing Home",
+"lat": 17.42276,
+"lon": 78.54698
+},
+{
+"name": "Abinav Orthopedic Hospital",
+"lat": 17.37004,
+"lon": 78.52786
+},
+{
+"name": "Ganga Nursing Home",
+"lat": 17.36233,
+"lon": 78.46856
+},
+{
+"name": "Sujatha Nursing Home",
+"lat": 17.49513,
+"lon": 78.40248
+},
+{
+"name": "Suguna Sree Nursing Home",
+"lat": 17.54209,
+"lon": 78.43355
+},
+{
+"name": "SVS Hospitals",
+"lat": 17.38912,
+"lon": 78.49281
+},
+{
+"name": "Vishwa Medi Care and Diagnostic Centre",
+"lat": 17.38369,
+"lon": 78.48975
+},
+{
+"name": "Dhanunjaya Nursing Home",
+"lat": 17.45248,
+"lon": 78.56857
+},
+{
+"name": "Live Life Hospital",
+"lat": 17.4383,
+"lon": 78.3995
+},
+{
+"name": "Healing Touch Hospital",
+"lat": 17.39033,
+"lon": 78.45148
+},
+{
+"name": "Jain Multi Speciality Hospital",
+"lat": 17.5019,
+"lon": 78.54056
+},
+{
+"name": "Maxivision Eye Hospital",
+"lat": 17.44585,
+"lon": 78.46636
+},
+{
+"name": "Chandamama Hospital",
+"lat": 17.42737,
+"lon": 78.55177
+},
+{
+"name": "Avis Hospitals",
+"lat": 17.42939,
+"lon": 78.41783
+},
+{
+"name": "Jaya Hospital",
+"lat": 17.32086,
+"lon": 78.56133
+},
+{
+"name": "Bhagyalatha Hospital",
+"lat": 17.33125,
+"lon": 78.58826
+},
+{
+"name": "Anusha Maternity and Nursing Home",
+"lat": 17.33098,
+"lon": 78.57806
+},
+{
+"name": "Lakshmi Children's Hospital",
+"lat": 17.36961,
+"lon": 78.53024
+},
+{
+"name": "G.B.R. Hospital",
+"lat": 17.36927,
+"lon": 78.53468
+},
+{
+"name": "Sri Mahalaxmi Eye Hospital",
+"lat": 17.33691,
+"lon": 78.56995
+},
+{
+"name": "Chaithanya Multi Speciality Hospital",
+"lat": 17.3363,
+"lon": 78.56929
+},
+{
+"name": "Sri Pallavi Hospital",
+"lat": 17.50461,
+"lon": 78.30887
+},
+{
+"name": "Sri Rohini Hospital",
+"lat": 17.34951,
+"lon": 78.5129
+},
+{
+"name": "Manju Sudha Multispeciality Hospital",
+"lat": 17.3696,
+"lon": 78.52924
+},
+{
+"name": "Aruna Hospital",
+"lat": 17.32951,
+"lon": 78.52612
+},
+{
+"name": "Sai Venkateshwara Hospital",
+"lat": 17.34444,
+"lon": 78.52984
+},
+{
+"name": "TKR's IKON Hospital",
+"lat": 17.36938,
+"lon": 78.52093
+},
+{
+"name": "Sri JRD Hospital",
+"lat": 17.36655,
+"lon": 78.53537
+},
+{
+"name": "Sidhartha Nursing Home",
+"lat": 17.5022,
+"lon": 78.31299
+},
+{
+"name": "Raghava Hospital",
+"lat": 17.37164,
+"lon": 78.53401
+},
+{
+"name": "Harsha Neuro and General Hospital",
+"lat": 17.36817,
+"lon": 78.52674
+},
+{
+"name": "Padmaja Hospital",
+"lat": 17.3471,
+"lon": 78.52136
+},
+{
+"name": "Anurag Orthopedic and Multispecial Hospital",
+"lat": 17.36892,
+"lon": 78.52999
+},
+{
+"name": "Krishna Hospital",
+"lat": 17.33348,
+"lon": 78.5313
+},
+{
+"name": "Rajya Lakshmi Hospital",
+"lat": 17.33586,
+"lon": 78.57476
+},
+{
+"name": "Sigma Hospitals",
+"lat": 17.36803,
+"lon": 78.52062
+},
+{
+"name": "Sri Ramadevi Orthopaedic Hospital",
+"lat": 17.32861,
+"lon": 78.56852
+},
+{
+"name": "Goodlife Hospitals",
+"lat": 17.36944,
+"lon": 78.53142
+},
+{
+"name": "Aashritha Hospital",
+"lat": 17.4455,
+"lon": 78.56785
+},
+{
+"name": "American Oncology Institute",
+"lat": 17.4707,
+"lon": 78.31091
+},
+{
+"name": "Citizens Specialty Hospital",
+"lat": 17.47077,
+"lon": 78.31131
+},
+{
+"name": "Maruthi Hospital",
+"lat": 17.5057,
+"lon": 78.30721
+},
+{
+"name": "Usha Mohan Hospital",
+"lat": 17.36424,
+"lon": 78.42757
+},
+{
+"name": "Trident Hospital",
+"lat": 17.25995,
+"lon": 78.38403
+},
+{
+"name": "Sri Sai Orthopaedic and Multi Speciality Hospital",
+"lat": 17.33896,
+"lon": 78.52263
+},
+{
+"name": "Swapna Hospital Private Limited",
+"lat": 17.36971,
+"lon": 78.53198
+},
+{
+"name": "Ankura Kodali Hospital",
+"lat": 17.48406,
+"lon": 78.44873
+},
+{
+"name": "Sri Raghavendra Hospital",
+"lat": 17.27385,
+"lon": 78.53917
+},
+{
+"name": "Paramitha Children's Hospital",
+"lat": 17.35973,
+"lon": 78.54488
+},
+{
+"name": "Padmavathi Hospital",
+"lat": 17.34451,
+"lon": 78.52966
+},
+{
+"name": "Sai Nikith Speciality Hospital And Laproscopic Centre",
+"lat": 17.37406,
+"lon": 78.54099
+},
+{
+"name": "Jeevan Sai Hospitals",
+"lat": 17.33149,
+"lon": 78.57218
+},
+{
+"name": "MaxCare Multi Speciality Hospital",
+"lat": 17.53116,
+"lon": 78.26127
+},
+{
+"name": "Sunrise Hospitals",
+"lat": 17.32792,
+"lon": 78.60172
+},
+{
+"name": "Rajitha Hospital",
+"lat": 17.4507,
+"lon": 78.36403
+},
+{
+"name": "Sai Ganesh Multi Speciality Hospital",
+"lat": 17.529,
+"lon": 78.26467
+},
+{
+"name": "The Doctors Multi Speciality Hospital",
+"lat": 17.37077,
+"lon": 78.5275
+},
+{
+"name": "Medi Sight Eye Care centre",
+"lat": 17.3588,
+"lon": 78.52374
+},
+{
+"name": "Area Hospital, Nampally",
+"lat": 17.39226,
+"lon": 78.46317
+},
+{
+"name": "Community Health Centre, Jangammet",
+"lat": 17.33421,
+"lon": 78.46983
+},
+{
+"name": "Area Hospital, Golconda",
+"lat": 17.38526,
+"lon": 78.40261
+},
+{
+"name": "MEDISYS HOSPITALS (A UNIT OF OXYEN MEDICARE CANCER CARE PVT LTD )",
+"lat": 17.34115,
+"lon": 78.55776
+},
+{
+"name": "Sri Aurobindo Nethralaya",
+"lat": 17.49262,
+"lon": 78.39642
+},
+{
+"name": "MAXCURE SUYOSHA WOMAN & CHILD HOSPITAL",
+"lat": 17.44644,
+"lon": 78.37865
+},
+{
+"name": "CALCIUM HOSPITAL",
+"lat": 17.50663,
+"lon": 78.38424
+},
+{
+"name": "MAAX LIFE HOSPITALS",
+"lat": 17.34524,
+"lon": 78.52765
+},
+{
+"name": "KRUTI HOSPITAL ADVANCED EYE & DENTAL CARE",
+"lat": 17.46929,
+"lon": 78.48622
+},
+{
+"name": "DELTA HOSPITALS",
+"lat": 17.32537,
+"lon": 78.5576
+},
+{
+"name": "NETHRA EYE INSTITUE",
+"lat": 17.43918,
+"lon": 78.44257
+},
+{
+"name": "MAYFLOWER HOSPITAL FOR WOMEN & CHILDREN",
+"lat": 17.48327,
+"lon": 78.55238
+},
+{
+"name": "KASTURI MULTISPECIALITY HOSPITAL",
+"lat": 17.43893,
+"lon": 78.50609
+},
+{
+"name": "RISE CHILDRENS HOSPITAL (A UNIT OF RISE HOSPITALS PVT. LTD.)",
+"lat": 17.38023,
+"lon": 78.42971
+},
+{
+"name": "AVANI LASER EYE HOSPITAL",
+"lat": 17.36587,
+"lon": 78.55224
+},
+{
+"name": "SANJEEVANI HOSPITAL",
+"lat": 17.37392,
+"lon": 78.55212
+},
+{
+"name": "Kakatiya Hospital",
+"lat": 17.44973,
+"lon": 78.36724
+},
+{
+"name": "ARUNODAYA HOSPITAL",
+"lat": 17.52544,
+"lon": 78.37094
+},
+{
+"name": "SUNLIFES HOSPITAL",
+"lat": 17.49629,
+"lon": 78.59605
+},
+{
+"name": "LIMS HOSPITAL",
+"lat": 17.26026,
+"lon": 78.38463
+},
+{
+"name": "SOLIS EYE CARE HOSPITALS PVT LTD",
+"lat": 17.47369,
+"lon": 78.57144
+},
+{
+"name": "Shadow Hospitals",
+"lat": 17.32703,
+"lon": 78.6033
+},
+{
+"name": "SRISHTI EYE CENTRE",
+"lat": 17.39495,
+"lon": 78.45739
+},
+{
+"name": "LEGEND HOSPITAL",
+"lat": 17.33605,
+"lon": 78.57629
+},
+{
+"name": "SAI SURYA HOSPITAL",
+"lat": 17.36126,
+"lon": 78.42807
+},
+{
+"name": "Apple Multi Speciality Hospital",
+"lat": 17.39856,
+"lon": 78.41431
+},
+{
+"name": "SUDHA HOSPITAL",
+"lat": 17.46578,
+"lon": 78.53892
+},
+{
+"name": "Nakshatra Hospitals",
+"lat": 17.36239,
+"lon": 78.55704
+},
+{
+"name": "EVYA HOSPITALS AND DIABETIC RESERACH CENTER",
+"lat": 17.33922,
+"lon": 78.57082
+},
+{
+"name": "District Hospital, King Koti",
+"lat": 17.39322,
+"lon": 78.482
+},
+{
+"name": "Wellness Hospital",
+"lat": 17.4359,
+"lon": 78.44998
+},
+{
+"name": "Refracto Eye Hospital",
+"lat": 17.50727,
+"lon": 78.4788
+},
+{
+"name": "FATIMA HOSPITAL",
+"lat": 17.34484,
+"lon": 78.45904
+},
+{
+"name": "JANAPAREDDY HOSPITAL PVT LTD",
+"lat": 17.52461,
+"lon": 78.48279
+},
+{
+"name": "ENT CARE HOSPITAL",
+"lat": 17.49511,
+"lon": 78.37061
+},
+{
+"name": "NAIDU EYE HOSPITAL",
+"lat": 17.49443,
+"lon": 78.34157
+},
+{
+"name": "JEEVAN HOSPITAL",
+"lat": 17.34475,
+"lon": 78.52692
+},
+{
+"name": "Times Hospital",
+"lat": 17.42057,
+"lon": 78.44169
+},
+{
+"name": "MEDIVISION SUPER SPECIALTY HOSPITAL",
+"lat": 17.51623,
+"lon": 78.44724
+},
+{
+"name": "HEALIX HOSPITAL",
+"lat": 17.49432,
+"lon": 78.34615
+},
+{
+"name": "ZOI HOSPITALS",
+"lat": 17.36329,
+"lon": 78.4285
+},
+{
+"name": "SRI RADHIKA MULTI SPECIALITY HOSPITAL",
+"lat": 17.3204,
+"lon": 78.51738
+},
+{
+"name": "RAJA HOSPITAL",
+"lat": 17.43666,
+"lon": 78.43992
+},
+{
+"name": "THE BIRTHPLACE",
+"lat": 17.42468,
+"lon": 78.43309
+},
+{
+"name": "MANKINDD HOSPITAL",
+"lat": 17.40552,
+"lon": 78.48016
+},
+{
+"name": "PADMVATI MEDICAL CENTRE",
+"lat": 17.42623,
+"lon": 78.5322
+},
+{
+"name": "IRIS EYE HOSPITAL",
+"lat": 17.36962,
+"lon": 78.42734
+},
+{
+"name": "Lakshmi Sailaja Hospiatal",
+"lat": 17.50843,
+"lon": 78.46143
+},
+{
+"name": "Oakridge Hospitals",
+"lat": 17.44484,
+"lon": 78.38551
+},
+{
+"name": "RAMA EYE HOSPITAL",
+"lat": 17.39104,
+"lon": 78.47126
+},
+{
+"name": "Sri Vijaya Hospitals",
+"lat": 17.38931,
+"lon": 78.44223
+},
+{
+"name": "SRIKARA HOSPITALS",
+"lat": 17.49214,
+"lon": 78.34808
+},
+{
+"name": "Amrita ENT Head & Neck Hospital",
+"lat": 17.48856,
+"lon": 78.39152
+},
+{
+"name": "B.V.K. REDDY HOSPITAL",
+"lat": 17.41858,
+"lon": 78.51792
+},
+{
+"name": "Human Touch Hospital",
+"lat": 17.35292,
+"lon": 78.41807
+},
+{
+"name": "REFRACTO EYE HOSPITAL (A GROUP OF CREDIBLE HEALTH CARE PVT LTD )",
+"lat": 17.462,
+"lon": 78.36691
+},
+{
+"name": "GERMANTEN HOSPITALS",
+"lat": 17.36196,
+"lon": 78.42818
+},
+{
+"name": "SHYAM HOSPITAL",
+"lat": 17.32303,
+"lon": 78.55724
+},
+{
+"name": "STERLING HOSPITALS PVT LTD",
+"lat": 17.47012,
+"lon": 78.50866
+},
+{
+"name": "ANAND EYE INSITUTE",
+"lat": 17.41833,
+"lon": 78.54278
+},
+{
+"name": "SRI KARA HOSPITAL",
+"lat": 17.34451,
+"lon": 78.54846
+},
+{
+"name": "HIGH SIGHT SUPER SPECILAITY EYE HOSPITAL",
+"lat": 17.41603,
+"lon": 78.44735
+},
+{
+"name": "NAVJEEVAN HOSPITAL",
+"lat": 17.45558,
+"lon": 78.49817
+},
+{
+"name": "SMART VISION EYE SPECIALITIES PRIVATE LIMITED",
+"lat": 17.4289,
+"lon": 78.43988
+},
+{
+"name": "KS MULTISPECIALTY HOSPITAL",
+"lat": 17.46914,
+"lon": 78.47775
+},
+{
+"name": "RAMESH LASIK & LASER CENTRE",
+"lat": 17.39856,
+"lon": 78.48473
+},
+{
+"name": "VIJAYA SREE HOSPITAL",
+"lat": 17.49541,
+"lon": 78.32131
+},
+{
+"name": "ORIENT EYE HOSPITAL",
+"lat": 17.39426,
+"lon": 78.43073
+},
+{
+"name": "SHINE CHILDREN'S HOSPITAL",
+"lat": 17.34825,
+"lon": 78.55205
+},
+{
+"name": "Sri Sri Holistic Hospitals",
+"lat": 17.48874,
+"lon": 78.40055
+},
+{
+"name": "Saptagiri Hospital",
+"lat": 17.3691,
+"lon": 78.53016
+},
+{
+"name": "SAFE KIDS HOSPITALS PRIVATE LIMITED",
+"lat": 17.37531,
+"lon": 78.42954
+},
+{
+"name": "DR RAJASHEKAR REDDY LAPAROSCOPY HOSPITAL",
+"lat": 17.35429,
+"lon": 78.54704
+},
+{
+"name": "ADRM HOSPITAL",
+"lat": 17.3985,
+"lon": 78.53607
+},
+{
+"name": "SHRI ADITHYA HOSPITALS",
+"lat": 17.50157,
+"lon": 78.58931
+},
+{
+"name": "Smart Vision Eye Hospitals Pvt Ltd",
+"lat": 17.48938,
+"lon": 78.40082
+},
+{
+"name": "SOUTHERN GEM HOSPITAL",
+"lat": 17.40583,
+"lon": 78.47542
+},
+{
+"name": "ARC HOSPITAL",
+"lat": 17.47149,
+"lon": 78.56764
+},
+{
+"name": "Ozone Hospitals",
+"lat": 17.50644,
+"lon": 78.51601
+},
+{
+"name": "SHARADA EYE CARE",
+"lat": 17.33554,
+"lon": 78.57081
+},
+{
+"name": "SREE ROYAL HOSPITAL",
+"lat": 17.46353,
+"lon": 78.45621
+},
+{
+"name": "SRI SIDDESHWARA HOSPITAL",
+"lat": 17.34662,
+"lon": 78.52112
+},
+{
+"name": "NEPHROPLUS KIDNEY CARE HOSPITALS",
+"lat": 17.41615,
+"lon": 78.43386
+},
+{
+"name": "METRO CURE HOSPITAL",
+"lat": 17.37261,
+"lon": 78.501
+},
+{
+"name": "Green Leaf Health Centre",
+"lat": 17.49159,
+"lon": 78.40969
+},
+{
+"name": "RUSSH SUPER SPECIALITY HOSPITAL",
+"lat": 17.49977,
+"lon": 78.4775
+},
+{
+"name": "SHREE POOJA HOSPITAL",
+"lat": 17.42303,
+"lon": 78.54701
+},
+{
+"name": "Vascular Care Center",
+"lat": 17.4183,
+"lon": 78.45824
+},
+{
+"name": "MCS NEURO HOSPITAL",
+"lat": 17.49256,
+"lon": 78.39774
+},
+{
+"name": "HAPPY HOSPITAL",
+"lat": 17.49476,
+"lon": 78.34324
+},
+{
+"name": "Landmark Hospital",
+"lat": 17.49923,
+"lon": 78.388
+},
+{
+"name": "HIRANYAA MULTI SPECIALITY & CHILDREN'S HOSPITAL",
+"lat": 17.31982,
+"lon": 78.51984
+},
+{
+"name": "NETRA EYE AND MULTI SPECIALITY HOSPITAL",
+"lat": 17.49553,
+"lon": 78.45417
+},
+{
+"name": "SECUNDERABAD WOMENS HOSPITAL",
+"lat": 17.4392,
+"lon": 78.48038
+},
+{
+"name": "SBR Pulse Hospital",
+"lat": 17.36738,
+"lon": 78.53581
+},
+{
+"name": "CITI NEURO CENTER",
+"lat": 17.41373,
+"lon": 78.42449
+},
+{
+"name": "Magnas ENT Hospital",
+"lat": 17.36813,
+"lon": 78.53084
+},
+{
+"name": "EYE CARE HYDERABAD",
+"lat": 17.37398,
+"lon": 78.49858
+},
+{
+"name": "SREE SREYAS HOSPITAL",
+"lat": 17.34589,
+"lon": 78.52924
+},
+{
+"name": "SAI GURU RAGHAVENDRA ORTHOPEADIC & MULTISPECIALITY",
+"lat": 17.45665,
+"lon": 78.47863
+},
+{
+"name": "PACIFIC CLINICS (A Unit of Pacific Hospitals Pvt Ltd.)",
+"lat": 17.41948,
+"lon": 78.37151
+},
+{
+"name": "STORK HOME FERNANDEZ HOSPITAL",
+"lat": 17.40705,
+"lon": 78.44129
+},
+{
+"name": "Baabaji Nethralaya Eye Hospital",
+"lat": 17.49102,
+"lon": 78.39671
+},
+{
+"name": "MOTHERHOOD FERTILITY CENTRE",
+"lat": 17.49607,
+"lon": 78.34524
+},
+{
+"name": "SUMITHRA HOSPITALS",
+"lat": 17.39602,
+"lon": 78.5597
+},
+{
+"name": "MedWise Hospital (A unit of Chirayu Avigna Healthcare)",
+"lat": 17.49082,
+"lon": 78.39685
+},
+{
+"name": "SAI SIDDHARTHA HOSPITAL",
+"lat": 17.51714,
+"lon": 78.44499
+},
+{
+"name": "AREA HOSPITAL PATANCHERU",
+"lat": 17.53016,
+"lon": 78.26674
+},
+{
+"name": "Sai Bhavani Super Speciality Hospital",
+"lat": 17.51628,
+"lon": 78.4473
+},
+{
+"name": "Apollo Emergency Centre",
+"lat": 17.37225,
+"lon": 78.50085
+},
+{
+"name": "Amrutha Hospital For Health and Fitness",
+"lat": 17.39189,
+"lon": 78.44062
+},
+{
+"name": "Pavithra Nursing Home",
+"lat": 17.44012,
+"lon": 78.42369
+},
+{
+"name": "Military Hospital",
+"lat": 17.47228,
+"lon": 78.51703
+},
+{
+"name": "Osmania General Hospital's Blood Bank",
+"lat": 17.37284,
+"lon": 78.47403
+},
+{
+"name": "Neelima Hospital",
+"lat": 17.45622,
+"lon": 78.42565
+},
+{
+"name": "Princess Esra Hospital",
+"lat": 17.35684,
+"lon": 78.4738
+},
+{
+"name": "Nikhil Hospital",
+"lat": 17.43034,
+"lon": 78.43708
+},
+{
+"name": "Vijaya Nursing Home - Vanasthalipuram",
+"lat": 17.33499,
+"lon": 78.57066
+},
+{
+"name": "Vamshi Hospital - Trimulgherry",
+"lat": 17.47114,
+"lon": 78.50789
+},
+{
+"name": "Dr.Agarwal's Eye Hospital - Santhosh Nagar",
+"lat": 17.34551,
+"lon": 78.50818
+},
+{
+"name": "Happy Children Hospital - Chintal",
+"lat": 17.4964,
+"lon": 78.45239
+},
+{
+"name": "Vijaya Hospital - Ranga Reddy",
+"lat": 17.33167,
+"lon": 78.53367
+},
+{
+"name": "Vijaya Hospital",
+"lat": 17.49533,
+"lon": 78.34612
+},
+{
+"name": "Sri Venkateshwara Nursing Home - Narayanguda",
+"lat": 17.39447,
+"lon": 78.48892
+},
+{
+"name": "Kamineni Fertility Centre",
+"lat": 17.39293,
+"lon": 78.47976
+},
+{
+"name": "Asha Hospital",
+"lat": 17.48359,
+"lon": 78.55807
+},
+{
+"name": "Motherhood Clinic",
+"lat": 17.43003,
+"lon": 78.37423
+},
+{
+"name": "Life Spring Maternity Hospital",
+"lat": 17.50517,
+"lon": 78.50717
+},
+{
+"name": "Susheela Hospital - R.K Puram",
+"lat": 17.36781,
+"lon": 78.5496
+},
+{
+"name": "Omni Hospital - Banjara Hills",
+"lat": 17.40741,
+"lon": 78.44283
+},
+{
+"name": "Dr.Agarwal's Eye Hospital - Dilsukhnagar",
+"lat": 17.36909,
+"lon": 78.52249
+},
+{
+"name": "S.S Multi Speciality Hospital",
+"lat": 17.33695,
+"lon": 78.55078
+},
+{
+"name": "Jayanti Maternity and Nursing Home",
+"lat": 17.38935,
+"lon": 78.47347
+},
+{
+"name": "Whitus Hospital (A Unit Of Sri Shikhara Hospitals India Pvt Ltd)",
+"lat": 17.41864,
+"lon": 78.54209
+},
+{
+"name": "SAFE CHLIDRENS HOSPITAL",
+"lat": 17.36967,
+"lon": 78.51427
+},
+{
+"name": "Satya Multi Speciality Hospital",
+"lat": 17.41892,
+"lon": 78.56543
+},
+{
+"name": "Royal Ear, Nose and Throat (ENT) Hospital",
+"lat": 17.38513,
+"lon": 78.48228
+},
+{
+"name": "Dr.syed Ajaz hussain & Dr.syed mumtaz hussain",
+"lat": 17.37748,
+"lon": 78.49964
+},
+{
+"name": "Apex Hospital",
+"lat": 17.34292,
+"lon": 78.54148
+},
+{
+"name": "Shiva Homoeo Stores and clinic",
+"lat": 17.44203,
+"lon": 78.44073
+},
+{
+"name": "Srija Hospital",
+"lat": 17.42792,
+"lon": 78.32408
+},
+{
+"name": "Madhusudhan Hospital",
+"lat": 17.48839,
+"lon": 78.39696
+},
+{
+"name": "Lions Club Of Hyderabad Multi Speciality Hospital",
+"lat": 17.51982,
+"lon": 78.44279
+},
+{
+"name": "Pooja Hospital",
+"lat": 17.48982,
+"lon": 78.60181
+},
+{
+"name": "Vijaylaxmi Maternity Hospital",
+"lat": 17.46849,
+"lon": 78.45767
+},
+{
+"name": "Health Care General Hospital",
+"lat": 17.53915,
+"lon": 78.43375
+},
+{
+"name": "Shalivahana Multi Speciality Hospitals",
+"lat": 17.37249,
+"lon": 78.52299
+},
+{
+"name": "Cocoon Hospital",
+"lat": 17.36091,
+"lon": 78.38932
+},
+{
+"name": "Keerthi Hospital",
+"lat": 17.49322,
+"lon": 78.60457
+},
+{
+"name": "Saroornagar Hospital",
+"lat": 17.35489,
+"lon": 78.53241
+},
+{
+"name": "Srihitha Hospital",
+"lat": 17.36764,
+"lon": 78.52965
+},
+{
+"name": "Prolife Hospital",
+"lat": 17.40037,
+"lon": 78.38943
+},
+{
+"name": "Lifeline Hospital",
+"lat": 17.49347,
+"lon": 78.60482
+},
+{
+"name": "Hayatt Hospital",
+"lat": 17.40123,
+"lon": 78.41241
+},
+{
+"name": "Gutta Eye Clinic",
+"lat": 17.43296,
+"lon": 78.44614
+},
+{
+"name": "Apple Diagnostic & Medical Centre, Kukatpally",
+"lat": 17.49309,
+"lon": 78.4097
+},
+{
+"name": "Vajra Hospitals",
+"lat": 17.41767,
+"lon": 78.63229
+},
+{
+"name": "Janani Hospital for Women and Children",
+"lat": 17.48973,
+"lon": 78.60177
+},
+{
+"name": "RM Hospital",
+"lat": 17.51016,
+"lon": 78.29985
+},
+{
+"name": "Alavi Hospital",
+"lat": 17.49252,
+"lon": 78.45123
+},
+{
+"name": "Chaitanya Hospital",
+"lat": 17.46944,
+"lon": 78.42568
+},
+{
+"name": "ZOI Hospital",
+"lat": 17.42777,
+"lon": 78.45734
+},
+{
+"name": "Nadipathy Hospital",
+"lat": 17.32122,
+"lon": 78.56871
+},
+{
+"name": "Trichos Skin Care",
+"lat": 17.48894,
+"lon": 78.40067
+},
+{
+"name": "Harsha Dental Dantam Network Dental Hospitals",
+"lat": 17.4958,
+"lon": 78.45244
+},
+{
+"name": "Srikara Hospital",
+"lat": 17.53142,
+"lon": 78.4875
+},
+{
+"name": "JBI Hospital",
+"lat": 17.40924,
+"lon": 78.4007
+},
+{
+"name": "J.K. Hospital",
+"lat": 17.4934,
+"lon": 78.39797
+},
+{
+"name": "Bakoban Hospital",
+"lat": 17.32243,
+"lon": 78.4801
+},
+{
+"name": "Sri Sai Rama Clinic",
+"lat": 17.44523,
+"lon": 78.46175
+},
+{
+"name": "Medicare Hospital",
+"lat": 17.35547,
+"lon": 78.46361
+},
+{
+"name": "Sri Lakshmi Hospital",
+"lat": 17.32225,
+"lon": 78.43072
+},
+{
+"name": "Suraksha Women And Children Hospital",
+"lat": 17.51705,
+"lon": 78.48047
+},
+{
+"name": "Sujatha Hospital",
+"lat": 17.32231,
+"lon": 78.43056
+},
+{
+"name": "Eureka Hospital",
+"lat": 17.50987,
+"lon": 78.29937
+},
+{
+"name": "Vasundhara Hospital",
+"lat": 17.47348,
+"lon": 78.42167
+},
+{
+"name": "Salamah Hospital",
+"lat": 17.39218,
+"lon": 78.42645
+},
+{
+"name": "Aradhya Multi Speciality Hospital",
+"lat": 17.46917,
+"lon": 78.42753
+},
+{
+"name": "Raman Hospital",
+"lat": 17.49566,
+"lon": 78.45325
+},
+{
+"name": "Skorts Multi Speciality Clinics",
+"lat": 17.44362,
+"lon": 78.43462
+},
+{
+"name": "IBM Hospital",
+"lat": 17.39574,
+"lon": 78.41752
+},
+{
+"name": "Al Madina General Hospital",
+"lat": 17.30586,
+"lon": 78.46839
+},
+{
+"name": "Shreya Hospitals",
+"lat": 17.47951,
+"lon": 78.32025
+},
+{
+"name": "Lakshmi Priya Nursing",
+"lat": 17.40283,
+"lon": 78.57414
+},
+{
+"name": "Shobha Hospital",
+"lat": 17.40036,
+"lon": 78.38257
+},
+{
+"name": "SKIMS Hospital",
+"lat": 17.40234,
+"lon": 78.56702
+},
+{
+"name": "బిబిఆర్ సూపర్ స్పెషలిటీ హాస్పిటల్",
+"lat": 17.46425,
+"lon": 78.45711
+},
+{
+"name": "Sri Nitya Hospital",
+"lat": 17.32409,
+"lon": 78.55689
+},
+{
+"name": "Sri Balaji Nagar Nursing Home",
+"lat": 17.51237,
+"lon": 78.55771
+},
+{
+"name": "Aditya Hospital",
+"lat": 17.51336,
+"lon": 78.55661
+},
+{
+"name": "Sunray Hospital",
+"lat": 17.51603,
+"lon": 78.38193
+},
+{
+"name": "St Joseph's Hospital",
+"lat": 17.27435,
+"lon": 78.59534
+},
+{
+"name": "Sakhi Hospital",
+"lat": 17.3293,
+"lon": 78.56454
+},
+{
+"name": "Archana Multi Speciality Hospital",
+"lat": 17.4935,
+"lon": 78.32092
+},
+{
+"name": "SAI RAM MULTI SPECIALITY HOSPITAL (ARK HEALTH CARE PVT LTD)",
+"lat": 17.36594,
+"lon": 78.52553
+},
+{
+"name": "SRU Facture & Plastic Surgery",
+"lat": 17.49424,
+"lon": 78.39953
+},
+{
+"name": "Gangaram Community Hall Health Sub Center",
+"lat": 17.4945,
+"lon": 78.32969
+},
+{
+"name": "Community Health Centre, Panipura",
+"lat": 17.37324,
+"lon": 78.44645
+},
+{
+"name": "SHREYA HOSPITAL",
+"lat": 17.45095,
+"lon": 78.42356
+},
+{
+"name": "DR NAVEEN REDDYS GENERAL HOSPITAL",
+"lat": 17.45461,
+"lon": 78.42001
+},
+{
+"name": "Medicure Diagnostic and Research Center(Alekhya Scanning Center)",
+"lat": 17.39537,
+"lon": 78.45442
+},
+{
+"name": "KIMS Cruddle",
+"lat": 17.46597,
+"lon": 78.36781
+},
+{
+"name": "srisri holistic",
+"lat": 17.5029,
+"lon": 78.38875
+},
+{
+"name": "Durga prasad",
+"lat": 17.42346,
+"lon": 78.54781
+},
+{
+"name": "SHEKAR HOSPITAL",
+"lat": 17.47876,
+"lon": 78.48164
+},
+{
+"name": "Apollo",
+"lat": 17.45945,
+"lon": 78.36598
+},
+{
+"name": "Titan eye plus",
+"lat": 17.4948,
+"lon": 78.34025
+},
+{
+"name": "Mythri Clinic",
+"lat": 17.50352,
+"lon": 78.41565
+},
+{
+"name": "Srinivasa Hospital",
+"lat": 17.44069,
+"lon": 78.39436
+},
+{
+"name": "lifespan hospitals",
+"lat": 17.44582,
+"lon": 78.39242
+},
+{
+"name": "Samanta Homeopathy",
+"lat": 17.44138,
+"lon": 78.38809
+},
+{
+"name": "Shresta hospital",
+"lat": 17.43662,
+"lon": 78.44574
+},
+{
+"name": "Tirumala Hospital",
+"lat": 17.51331,
+"lon": 78.30221
+},
+{
+"name": "Ankura Children hospital",
+"lat": 17.49473,
+"lon": 78.34124
+},
+{
+"name": "Yousuf Memorial Hospital",
+"lat": 17.32635,
+"lon": 78.27505
+},
+{
+"name": "konark diagonistic center",
+"lat": 17.36859,
+"lon": 78.51874
+},
+{
+"name": "Dr.agarwals",
+"lat": 17.49394,
+"lon": 78.35163
+},
+{
+"name": "Dr. Moinuddin clinic",
+"lat": 17.39453,
+"lon": 78.43528
+},
+{
+"name": "Vijaya Diagnostic Centre",
+"lat": 17.39463,
+"lon": 78.43848
+},
+{
+"name": "Vijaya diagnostics",
+"lat": 17.33641,
+"lon": 78.5699
+},
+{
+"name": "saidatha homeo stores and clinic",
+"lat": 17.48665,
+"lon": 78.39127
+},
+{
+"name": "Govt Hospital",
+"lat": 17.39739,
+"lon": 78.42943
+},
+{
+"name": "Bhaskara Hospital",
+"lat": 17.51644,
+"lon": 78.44574
+},
+{
+"name": "Tirumala Nursing home",
+"lat": 17.49988,
+"lon": 78.35747
+},
+{
+"name": "FAITH HOSIPTAL",
+"lat": 17.35914,
+"lon": 78.49458
+},
+{
+"name": "Raaj Hospital",
+"lat": 17.40442,
+"lon": 78.48384
+},
+{
+"name": "Bharati Nursing Home",
+"lat": 17.44926,
+"lon": 78.44737
+},
+{
+"name": "Sri sanjeevini",
+"lat": 17.49397,
+"lon": 78.51304
+},
+{
+"name": "Osmania clinic",
+"lat": 17.37134,
+"lon": 78.50189
+},
+{
+"name": "Holistic Hospital",
+"lat": 17.51492,
+"lon": 78.39758
+},
+{
+"name": "People's Hospital",
+"lat": 17.51846,
+"lon": 78.39687
+},
+{
+"name": "People's health care",
+"lat": 17.53619,
+"lon": 78.43629
+},
+{
+"name": "VITAL'S Hospital",
+"lat": 17.50701,
+"lon": 78.39517
+},
+{
+"name": "yashoda",
+"lat": 17.39149,
+"lon": 78.51139
+},
+{
+"name": "TRR General Hospital",
+"lat": 17.58388,
+"lon": 78.26531
+},
+{
+"name": "Medicover Hospital ,Chandanagar",
+"lat": 17.49828,
+"lon": 78.31462
+},
+{
+"name": "Preeti Urology & Kidney Hospital ,BHEL, Lingampally",
+"lat": 17.49432,
+"lon": 78.31686
+},
+{
+"name": "AMVI Hospital",
+"lat": 17.39884,
+"lon": 78.36529
+},
+{
+"name": "Dr Shaivalini - Gynecologist",
+"lat": 17.39872,
+"lon": 78.3653
+},
+{
+"name": "Kamineni Hospital",
+"lat": 17.36143,
+"lon": 78.55395
+},
+{
+"name": "Aware Global Hospitals",
+"lat": 17.33474,
+"lon": 78.55305
+},
+{
+"name": "Archana Hospital",
+"lat": 17.49402,
+"lon": 78.32279
+},
+{
+"name": "Hegde Hospital",
+"lat": 17.44462,
+"lon": 78.38466
+},
+{
+"name": "Rainbow Children Hospital",
+"lat": 17.45546,
+"lon": 78.37201
+},
+{
+"name": "DIVA Multispeciality Clinics",
+"lat": 17.36414,
+"lon": 78.39471
+},
+{
+"name": "Pace Hospitals ,Madinaguda",
+"lat": 17.49402,
+"lon": 78.34707
+},
+{
+"name": "Uchvaas Hospital",
+"lat": 17.41211,
+"lon": 78.42299
+},
+{
+"name": "Bhrungi Hospitals",
+"lat": 17.31372,
+"lon": 78.56097
+},
+{
+"name": "Chavan Hospitals",
+"lat": 17.31385,
+"lon": 78.50846
+},
+{
+"name": "Health Valley Hospital",
+"lat": 17.46442,
+"lon": 78.36825
+},
+{
+"name": "Viswas Hospital",
+"lat": 17.34012,
+"lon": 78.52185
+},
+{
+"name": "Tricolour Hospital",
+"lat": 17.39387,
+"lon": 78.52264
+},
+{
+"name": "Prathima Hospitals",
+"lat": 17.39026,
+"lon": 78.49523
+},
+{
+"name": "Government ENT Hospital ,Koti",
+"lat": 17.38452,
+"lon": 78.48202
+},
+{
+"name": "SKS Hospital",
+"lat": 17.47531,
+"lon": 78.48578
+},
+{
+"name": "Navodaya Hospital",
+"lat": 17.44167,
+"lon": 78.48606
+},
+{
+"name": "Tapadia Diagnostics Centre",
+"lat": 17.40125,
+"lon": 78.56366
+},
+{
+"name": "Brinnova rehabilation centre",
+"lat": 17.41092,
+"lon": 78.43252
+},
+{
+"name": "Vijaya Diagnostic Centre, Himayatnagar",
+"lat": 17.40415,
+"lon": 78.47987
+},
+{
+"name": "Oasis Fertility Centre",
+"lat": 17.44195,
+"lon": 78.48993
+},
+{
+"name": "Basant Sahney Hospital",
+"lat": 17.44446,
+"lon": 78.50486
+},
+{
+"name": "Oasis Fertility Centre",
+"lat": 17.42639,
+"lon": 78.42043
+},
+{
+"name": "Vasavi Hospital",
+"lat": 17.36323,
+"lon": 78.54493
+},
+{
+"name": "Partha Dental Skin Hair Clinic",
+"lat": 17.43875,
+"lon": 78.4505
+},
+{
+"name": "S L Diagnostic Center",
+"lat": 17.41022,
+"lon": 78.46123
+},
+{
+"name": "Praba's VCare Health Clinic (P) Ltd, Gachibowli",
+"lat": 17.45071,
+"lon": 78.36315
+},
+{
+"name": "Government Hospital, Suraj Bhan",
+"lat": 17.35356,
+"lon": 78.47454
+},
+{
+"name": "Mina multi speciality Hospital",
+"lat": 17.37305,
+"lon": 78.48384
+},
+{
+"name": "Dr Naveen Reddy Hospital",
+"lat": 17.45354,
+"lon": 78.42065
+},
+{
+"name": "Railway Health Unit, Kachiguda",
+"lat": 17.38671,
+"lon": 78.49504
+},
+{
+"name": "Madhava Nursing Home",
+"lat": 17.44015,
+"lon": 78.49363
+},
+{
+"name": "MAA E.N.T. Hospitals",
+"lat": 17.42727,
+"lon": 78.41433
+},
+{
+"name": "Mamata Academy of Medical Sciences Hospital",
+"lat": 17.53855,
+"lon": 78.35747
+},
+{
+"name": "OMNI Hospitals",
+"lat": 17.48538,
+"lon": 78.41096
+},
+{
+"name": "Rainbow Children's Medicare Pvt Ltd",
+"lat": 17.45572,
+"lon": 78.49928
+},
+{
+"name": "Remedy Hospitals",
+"lat": 17.4855,
+"lon": 78.39081
+},
+{
+"name": "Prasad Hospitals ,Nacharam",
+"lat": 17.43841,
+"lon": 78.55513
+},
+{
+"name": "Sivananda Rehabilitation Home",
+"lat": 17.48884,
+"lon": 78.40839
+},
+{
+"name": "Cosmo Derma",
+"lat": 17.49087,
+"lon": 78.39702
+},
+{
+"name": "Padmaja Hospital",
+"lat": 17.48695,
+"lon": 78.39941
+},
+{
+"name": "Pathcare Labs Pvt Ltd",
+"lat": 17.44471,
+"lon": 78.46916
+},
+{
+"name": "Save Hospitals",
+"lat": 17.40584,
+"lon": 78.58754
+},
+{
+"name": "Srujana Hospitals",
+"lat": 17.5057,
+"lon": 78.46702
+},
+{
+"name": "Paramitha Children's Hospital",
+"lat": 17.3582,
+"lon": 78.54444
+},
+{
+"name": "Tesla Diagnostics",
+"lat": 17.49572,
+"lon": 78.45251
+},
+{
+"name": "K K Reddy Hospital",
+"lat": 17.492,
+"lon": 78.39724
+},
+{
+"name": "Goutam Neuro Care",
+"lat": 17.49281,
+"lon": 78.398
+},
+{
+"name": "Dr. Rao's ENT Super Speciality International Hospital",
+"lat": 17.48812,
+"lon": 78.39497
+},
+{
+"name": "Centre for DNA Fingerprinting and Diagnostics",
+"lat": 17.3931,
+"lon": 78.55754
+},
+{
+"name": "Sri Swastik Multispeciality Hospital",
+"lat": 17.5381,
+"lon": 78.3638
+},
+{
+"name": "Nandini Hospital",
+"lat": 17.48675,
+"lon": 78.55401
+},
+{
+"name": "Udbhava Hospital ,Miyapur",
+"lat": 17.49512,
+"lon": 78.35741
+},
+{
+"name": "Shri Wazra Multi Speciality Hospitals",
+"lat": 17.43658,
+"lon": 78.66434
+},
+{
+"name": "Sri Dharani Multispeciality Hospital",
+"lat": 17.48978,
+"lon": 78.60193
+},
+{
+"name": "Excel Hospitals",
+"lat": 17.508,
+"lon": 78.50221
+},
+{
+"name": "Shraddha Hospital",
+"lat": 17.45678,
+"lon": 78.65722
+},
+{
+"name": "Ananya Hospital",
+"lat": 17.48472,
+"lon": 78.41298
+},
+{
+"name": "People's Hospital",
+"lat": 17.4829,
+"lon": 78.41342
+},
+{
+"name": "SLG Hospitals",
+"lat": 17.52817,
+"lon": 78.36259
+},
+{
+"name": "Shree Healthcare Multi Specialty Hospital",
+"lat": 17.40099,
+"lon": 78.57947
+},
+{
+"name": "Ferticare IVF Asist",
+"lat": 17.42741,
+"lon": 78.43217
+},
+{
+"name": "DTC TB Unit Erragadda",
+"lat": 17.44522,
+"lon": 78.43241
+},
+{
+"name": "Dr.Vivek's Multispeciality Dental care",
+"lat": 17.44723,
+"lon": 78.43264
+},
+{
+"name": "Shakti Ayurvedic Clinic",
+"lat": 17.4476,
+"lon": 78.50894
+},
+{
+"name": "Rahul Meidials",
+"lat": 17.45274,
+"lon": 78.56488
+},
+{
+"name": "Nandini",
+"lat": 17.45274,
+"lon": 78.56473
+},
+{
+"name": "vijaya diagonistics",
+"lat": 17.46325,
+"lon": 78.56156
+},
+{
+"name": "Government uphc",
+"lat": 17.46223,
+"lon": 78.55875
+},
+{
+"name": "kamineni",
+"lat": 17.35329,
+"lon": 78.55897
+},
+{
+"name": "Chenna reddy hospital",
+"lat": 17.49406,
+"lon": 78.32122
+},
+{
+"name": "Rikshith medical",
+"lat": 17.43661,
+"lon": 78.60384
+},
+{
+"name": "balaji hospital",
+"lat": 17.50262,
+"lon": 78.42076
+},
+{
+"name": "PRAANAA PAIN CLINIC",
+"lat": 17.36464,
+"lon": 78.42861
+},
+{
+"name": "Vijaya Diagnostics Center",
+"lat": 17.4113,
+"lon": 78.58599
+},
+{
+"name": "sri sri holistic hospitals",
+"lat": 17.50204,
+"lon": 78.38894
+},
+{
+"name": "Railway hospital",
+"lat": 17.44345,
+"lon": 78.54613
+},
+{
+"name": "آئی کیئر حیدرآباد (سپر اسپیشلٹی آئی ہسپتال)",
+"lat": 17.37597,
+"lon": 78.49736
+},
+{
+"name": "Vinayaka Nethralaya Eye Hospital",
+"lat": 17.3933,
+"lon": 78.42612
+},
+{
+"name": "hs",
+"lat": 17.43594,
+"lon": 78.5427
+},
+{
+"name": "Avinash child hospital",
+"lat": 17.41462,
+"lon": 78.45392
+},
+{
+"name": "Dr Agarwals Eye Hospital",
+"lat": 17.43102,
+"lon": 78.3717
+},
+{
+"name": "Trinity Hospital",
+"lat": 17.49138,
+"lon": 78.59915
+},
+{
+"name": "Sri rama clinic",
+"lat": 17.4411,
+"lon": 78.57208
+},
+{
+"name": "Community Health Centre, Lalapet",
+"lat": 17.43883,
+"lon": 78.54187
+},
+{
+"name": "Community Health Centre, AMBERPET",
+"lat": 17.3922,
+"lon": 78.51782
+},
+{
+"name": "Area Hospital",
+"lat": 17.33147,
+"lon": 78.56521
+},
+{
+"name": "Community Health Centre, Seethaphalmandi",
+"lat": 17.42653,
+"lon": 78.5193
+},
+{
+"name": "Sarojini Devi EYE Hospital",
+"lat": 17.41372,
+"lon": 78.49119
+},
+{
+"name": "AREA HOSPITAL MALKAJGIRI",
+"lat": 17.45048,
+"lon": 78.53212
+},
+{
+"name": "DK Govt Homoeopathic Hospital, Ramanthapur, Hyd",
+"lat": 17.39791,
+"lon": 78.53102
+},
+{
+"name": "CHC KHAIRATABAD",
+"lat": 17.44481,
+"lon": 78.42191
+},
+{
+"name": "Community Health Centre, AMEERPET",
+"lat": 17.44855,
+"lon": 78.42489
+},
+{
+"name": "Shishira hospitals",
+"lat": 17.43177,
+"lon": 78.44557
+},
+{
+"name": "Medkid children's hospital",
+"lat": 17.43025,
+"lon": 78.44871
+},
+{
+"name": "Maholla Clinic",
+"lat": 17.45668,
+"lon": 78.41155
+},
+{
+"name": "Mohammadi Clinic",
+"lat": 17.45643,
+"lon": 78.41038
+},
+{
+"name": "Susheela Hospital",
+"lat": 17.39345,
+"lon": 78.5366
+},
+{
+"name": "appolo medical shop1",
+"lat": 17.31475,
+"lon": 78.60072
+},
+{
+"name": "JNTU Hospital",
+"lat": 17.49155,
+"lon": 78.39107
+},
+{
+"name": "Omega Hospitals",
+"lat": 17.43642,
+"lon": 78.36758
+},
+{
+"name": "Amar Hospitals",
+"lat": 17.47716,
+"lon": 78.4204
+},
+{
+"name": "Yashoda Hospitals",
+"lat": 17.46227,
+"lon": 78.38418
+},
+{
+"name": "Sunridge Multi-Speciality Hospital",
+"lat": 17.45386,
+"lon": 78.42175
+},
+{
+"name": "D.K.GOVT. HOMOEO HOSPITAL",
+"lat": 17.38417,
+"lon": 78.45624
+},
+{
+"name": "Community Health Centre, Ghatkesar",
+"lat": 17.45024,
+"lon": 78.68301
+},
+{
+"name": "Government Ayurvedic Hospital, Erragadda, Hyderabad",
+"lat": 17.44871,
+"lon": 78.43384
+},
+{
+"name": "Community Health Centre Rajendranagar",
+"lat": 17.32035,
+"lon": 78.4018
+},
+{
+"name": "Community Health Centre, BARKAS",
+"lat": 17.31448,
+"lon": 78.48317
+},
+{
+"name": "Niloufer Hospital",
+"lat": 17.39868,
+"lon": 78.46104
+},
+{
+"name": "Area Hospital, Golconda",
+"lat": 17.3975,
+"lon": 78.4294
+},
+{
+"name": "Government Chest Hospital",
+"lat": 17.44543,
+"lon": 78.43496
+},
+{
+"name": "MG Govt Maternity Hospital, Petla Burz",
+"lat": 17.36846,
+"lon": 78.46742
+},
+{
+"name": "MNJ Institute of Oncology and Regional Cancer Center",
+"lat": 17.39224,
+"lon": 78.46019
+},
+{
+"name": "Institute of Mental Health",
+"lat": 17.45067,
+"lon": 78.43611
+},
+{
+"name": "MK Dentistry",
+"lat": 17.39515,
+"lon": 78.45566
+},
+{
+"name": "Swasthya Dental Clinic",
+"lat": 17.36674,
+"lon": 78.58113
+},
+{
+"name": "SK + Diagnostics",
+"lat": 17.47545,
+"lon": 78.56816
+},
+{
+"name": "Revive Multispeciality Hospital",
+"lat": 17.48653,
+"lon": 78.44975
+},
+{
+"name": "Sai charan Children's hospital",
+"lat": 17.39598,
+"lon": 78.52991
+},
+{
+"name": "Janani infertility center",
+"lat": 17.39435,
+"lon": 78.52991
+},
+{
+"name": "Reborn Skin and Hair Clinic",
+"lat": 17.47312,
+"lon": 78.38724
+},
+{
+"name": "Sai Ayush Ayurveda Hospital - wellness Hyderabad",
+"lat": 17.47319,
+"lon": 78.3872
+},
+{
+"name": "CGHS Bandlaguda",
+"lat": 17.36375,
+"lon": 78.585
+},
+{
+"name": "Renova Hospitals",
+"lat": 17.37337,
+"lon": 78.41439
+},
+{
+"name": "Pi Health Hospital",
+"lat": 17.44824,
+"lon": 78.36058
+},
+{
+"name": "Oneders Clinics",
+"lat": 17.40906,
+"lon": 78.39999
+},
+{
+"name": "Medicare Hospitals",
+"lat": 17.3497,
+"lon": 78.54839
+},
+{
+"name": "Arete Hospitals",
+"lat": 17.42767,
+"lon": 78.37491
+},
+{
+"name": "Dental clinic",
+"lat": 17.39681,
+"lon": 78.50148
+},
+{
+"name": "eyes specalist",
+"lat": 17.41261,
+"lon": 78.49015
+},
+{
+"name": "Medicover",
+"lat": 17.45521,
+"lon": 78.37756
+},
+{
+"name": "Govt street Hospital",
+"lat": 17.33279,
+"lon": 78.53675
+},
+{
+"name": "Adithya Hospital",
+"lat": 17.59194,
+"lon": 78.41786
+},
+{
+"name": "Eye Hospital centre",
+"lat": 17.37313,
+"lon": 78.46725
+},
+{
+"name": "Chanda Nursing homes",
+"lat": 17.37477,
+"lon": 78.46913
+},
+{
+"name": "Pilies Clinic",
+"lat": 17.37501,
+"lon": 78.46902
+},
+{
+"name": "childern hospital",
+"lat": 17.50307,
+"lon": 78.42626
+},
+{
+"name": "Chetana Hospital",
+"lat": 17.43601,
+"lon": 78.48321
+},
+{
+"name": "Hospital",
+"lat": 17.49155,
+"lon": 78.39106
+},
+{
+"name": "Lifesave multi-speciality hospital",
+"lat": 17.52539,
+"lon": 78.66732
+},
+{
+"name": "Gokul Speciality Clinics",
+"lat": 17.49465,
+"lon": 78.38816
+},
+{
+"name": "Office Of The Director Of Health, Telangana",
+"lat": 17.3881,
+"lon": 78.48834
+},
+{
+"name": "Saritha Dental Clinic",
+"lat": 17.48774,
+"lon": 78.39969
+},
+{
+"name": "RNC Hospitals",
+"lat": 17.46483,
+"lon": 78.44962
+},
+{
+"name": "Asha Hospital",
+"lat": 17.50688,
+"lon": 78.40744
+},
+{
+"name": "Axon Hospital",
+"lat": 17.43933,
+"lon": 78.44238
+},
+{
+"name": "Virinchi Hospitals",
+"lat": 17.40808,
+"lon": 78.45149
+},
+{
+"name": "Fernandez Hospital",
+"lat": 17.39822,
+"lon": 78.48306
+},
+{
+"name": "Kamineni Hospital",
+"lat": 17.35154,
+"lon": 78.55617
+},
+{
+"name": "Olive Hospital",
+"lat": 17.39362,
+"lon": 78.42729
+},
+{
+"name": "Government Area Hospital, Kondapur",
+"lat": 17.46314,
+"lon": 78.35301
+},
+{
+"name": "Nizam's Institute Of Medical Sciences",
+"lat": 17.42191,
+"lon": 78.45155
+},
+{
+"name": "Nizamia Government General Hospital",
+"lat": 17.36038,
+"lon": 78.47505
+},
+{
+"name": "Durgabai Deshmukh Hospital and Research Centre",
+"lat": 17.40204,
+"lon": 78.51028
+},
+{
+"name": "Victoria Zenana Maternity Hospital",
+"lat": 17.36944,
+"lon": 78.4741
+},
+{
+"name": "Modern Government Maternity Hospital, Petla Burz",
+"lat": 17.36845,
+"lon": 78.46742
+},
+{
+"name": "Osmania General Hospital",
+"lat": 17.37289,
+"lon": 78.47351
+},
+{
+"name": "Area Hospital, Patancheru",
+"lat": 17.53031,
+"lon": 78.26644
+},
+{
+"name": "Ramdev Rao Hospital",
+"lat": 17.49026,
+"lon": 78.40683
+},
+{
+"name": "NIRD Health Centre",
+"lat": 17.31401,
+"lon": 78.4046
+},
+{
+"name": "Lotus Hospitals, Kukatpally",
+"lat": 17.49103,
+"lon": 78.39312
+},
+{
+"name": "Shreeda Children's Hospital",
+"lat": 17.4011,
+"lon": 78.57084
+},
+{
+"name": "Anitha Nursing Home",
+"lat": 17.40587,
+"lon": 78.59145
+},
+{
+"name": "Continental Hospitals",
+"lat": 17.41766,
+"lon": 78.33913
+},
+{
+"name": "pananeeya dental hospital",
+"lat": 17.3649,
+"lon": 78.5341
+},
+{
+"name": "BHEL Hospital",
+"lat": 17.49681,
+"lon": 78.30528
+},
+{
+"name": "Sridevi Fertility Center",
+"lat": 17.4102,
+"lon": 78.4894
+},
+{
+"name": "Sri Narmada Hospital",
+"lat": 17.41354,
+"lon": 78.49053
+},
+{
+"name": "KIMS Hospital",
+"lat": 17.43717,
+"lon": 78.48248
+},
+{
+"name": "مامدیپیڈی نگرجنہ ایریا اسپتال",
+"lat": 17.3725,
+"lon": 78.49859
+},
+{
+"name": "Sir Ronald Ross Institute of Tropical and Communicable Diseases (FEVER HOSPITAL)",
+"lat": 17.39636,
+"lon": 78.50095
+},
+{
+"name": "Gandhi Hospital",
+"lat": 17.4231,
+"lon": 78.5036
+},
+{
+"name": "Poulomi Hospital",
+"lat": 17.48261,
+"lon": 78.5529
+},
+{
+"name": "Apollo Hospital",
+"lat": 17.49415,
+"lon": 78.40317
+},
+{
+"name": "lucid diagnostics",
+"lat": 17.47638,
+"lon": 78.56312
+},
+{
+"name": "Sai Datta Hospital",
+"lat": 17.39663,
+"lon": 78.51915
+},
+{
+"name": "Care Hospital",
+"lat": 17.41253,
+"lon": 78.45041
+},
+{
+"name": "Remedy Hospital",
+"lat": 17.49545,
+"lon": 78.39668
+},
+{
+"name": "Remedy Hosptials",
+"lat": 17.49468,
+"lon": 78.39854
+},
+{
+"name": "lahari dental hospital",
+"lat": 17.50338,
+"lon": 78.38844
+},
+{
+"name": "Apollo DRDO Hospital",
+"lat": 17.34239,
+"lon": 78.50734
+},
+{
+"name": "Woodlands Hospital",
+"lat": 17.39307,
+"lon": 78.49783
+},
+{
+"name": "Kiran Skin Care Hospital",
+"lat": 17.49666,
+"lon": 78.39759
+},
+{
+"name": "Southern Regional Centre of Ali Yavar Jung National Institute for the Hearing Handicapped (AYJNIHH)",
+"lat": 17.46881,
+"lon": 78.48954
+},
+{
+"name": "Pace Hospitals",
+"lat": 17.44676,
+"lon": 78.38406
+},
+{
+"name": "Bhaskara Orthopaedic Centre",
+"lat": 17.46929,
+"lon": 78.56487
+},
+{
+"name": "DR SHARATH CHANDRA",
+"lat": 17.43079,
+"lon": 78.41721
+},
+{
+"name": "Appolo Cradle Hospital",
+"lat": 17.41642,
+"lon": 78.41756
+},
+{
+"name": "VHeal ENT, ORTHO and Multispeciality Center",
+"lat": 17.4954,
+"lon": 78.31975
+},
+{
+"name": "Govt hospital",
+"lat": 17.45102,
+"lon": 78.53394
+},
+{
+"name": "Ctomatodont Dental Care",
+"lat": 17.45026,
+"lon": 78.53496
+},
+{
+"name": "Pulse hospital",
+"lat": 17.42167,
+"lon": 78.50428
+},
+{
+"name": "Lakshmi Narayana Speciality Clinics",
+"lat": 17.43072,
+"lon": 78.42428
+},
+{
+"name": "ASVINS Specialty Cancer Hospital",
+"lat": 17.42496,
+"lon": 78.45639
+},
+{
+"name": "Omega Hospital",
+"lat": 17.41359,
+"lon": 78.42402
+},
+{
+"name": "Yashoda Super Speciality Hospital - secunderabad",
+"lat": 17.4418,
+"lon": 78.49714
+},
+{
+"name": "Sowmya Children's Hospital",
+"lat": 17.44303,
+"lon": 78.44382
+},
+{
+"name": "SIDDHARTH EYE CENTRE",
+"lat": 17.394,
+"lon": 78.48239
+},
+{
+"name": "Swarup Eye Centre",
+"lat": 17.39504,
+"lon": 78.47207
+},
+{
+"name": "WIN VISION EYE HOSPITAL",
+"lat": 17.43493,
+"lon": 78.45509
+},
+{
+"name": "Hyderabad Nursing Home",
+"lat": 17.4069,
+"lon": 78.47611
+},
+{
+"name": "Nirmala Maternity, Orthopaedic & General Hospital",
+"lat": 17.39435,
+"lon": 78.4518
+},
+{
+"name": "SRIKARA HOSPITALS",
+"lat": 17.43524,
+"lon": 78.50657
+},
+{
+"name": "apollo pharmacy",
+"lat": 17.35557,
+"lon": 78.52156
+},
+{
+"name": "Gleneagles Global Hospital",
+"lat": 17.40527,
+"lon": 78.46314
+},
+{
+"name": "Sunshine Heart Institute",
+"lat": 17.44158,
+"lon": 78.48639
+},
+{
+"name": "Sunshine Hospitals Out Patient Care",
+"lat": 17.44059,
+"lon": 78.48605
+},
+{
+"name": "Urban health centre",
+"lat": 17.35553,
+"lon": 78.5659
+},
+{
+"name": "Aditya Hospital",
+"lat": 17.39041,
+"lon": 78.48118
+},
+{
+"name": "ITMR Speciality Diagnostics",
+"lat": 17.42127,
+"lon": 78.44911
+},
+{
+"name": "حیدرآباد ملٹی اسپیشلیٹی ہسپتال",
+"lat": 17.37159,
+"lon": 78.50057
+},
+{
+"name": "انڈو یو ایس ہسپتال",
+"lat": 17.37262,
+"lon": 78.50065
+},
+{
+"name": "Pharmacy",
+"lat": 17.38697,
+"lon": 78.52617
+},
+{
+"name": "Vasudeva Rao Clinic",
+"lat": 17.38704,
+"lon": 78.5262
+},
+{
+"name": "Healing touch hospital",
+"lat": 17.44028,
+"lon": 78.49759
+},
+{
+"name": "Shenoy Hospital",
+"lat": 17.44784,
+"lon": 78.50896
+},
+{
+"name": "Sunshine Hospital",
+"lat": 17.44117,
+"lon": 78.48693
+},
+{
+"name": "khuteja hospitals",
+"lat": 17.3715,
+"lon": 78.44375
+},
+{
+"name": "Owaisi Hospital and Research Centre",
+"lat": 17.34092,
+"lon": 78.50679
+},
+{
+"name": "Maxcure Hospital",
+"lat": 17.40652,
+"lon": 78.47164
+},
+{
+"name": "Sai Vani Super Specialty Hospital",
+"lat": 17.41091,
+"lon": 78.48346
+},
+{
+"name": "Vijaya Health Care",
+"lat": 17.43886,
+"lon": 78.49866
+},
+{
+"name": "Apollo Hospitals",
+"lat": 17.43956,
+"lon": 78.5047
+},
+{
+"name": "Care Hospitals - Secunderabad",
+"lat": 17.44006,
+"lon": 78.49772
+},
+{
+"name": "Medicover Hospitals Secunderabad",
+"lat": 17.44051,
+"lon": 78.50459
+},
+{
+"name": "Dr. Ramayya's Urology Nephrology Institute and Hospital Private Limited",
+"lat": 17.40475,
+"lon": 78.47511
+},
+{
+"name": "Government General and Chest Hospital",
+"lat": 17.44531,
+"lon": 78.43484
+},
+{
+"name": "Medwin Hospital",
+"lat": 17.39359,
+"lon": 78.47194
+},
+{
+"name": "Ravi Helios Hospital",
+"lat": 17.41101,
+"lon": 78.48316
+},
+{
+"name": "Basavatarakam Indo American Cancer Institute And Research Centre",
+"lat": 17.41733,
+"lon": 78.43054
+},
+{
+"name": "Primary Healthcare Center",
+"lat": 17.41239,
+"lon": 78.58385
+},
+{
+"name": "Care Hospitals",
+"lat": 17.43054,
+"lon": 78.37219
+},
+{
+"name": "ESI Hospital",
+"lat": 17.44772,
+"lon": 78.4397
+},
+{
+"name": "Yashoda Super Speciality Hospitals",
+"lat": 17.42454,
+"lon": 78.45695
+},
+{
+"name": "L V Prasad Eye Institute",
+"lat": 17.42468,
+"lon": 78.42757
+},
+{
+"name": "Asha Hospital",
+"lat": 17.42116,
+"lon": 78.43452
+},
+{
+"name": "Supraja Hospital",
+"lat": 17.37685,
+"lon": 78.55833
+},
+{
+"name": "Mamtha Hospital",
+"lat": 17.4967,
+"lon": 78.39782
+},
+{
+"name": "Vijaya Lakshmi Hospital",
+"lat": 17.26501,
+"lon": 78.38893
+},
+{
+"name": "Dr VRK Hospital",
+"lat": 17.35214,
+"lon": 78.33428
+},
+{
+"name": "Bhaskar General Hospital",
+"lat": 17.33263,
+"lon": 78.2999
+},
+{
+"name": "Ayaan Institute of Medical Sciences",
+"lat": 17.31569,
+"lon": 78.25618
+},
+{
+"name": "Apollo",
+"lat": 17.38827,
+"lon": 78.46107
+},
+{
+"name": "Srikara  Robotics and Super Speciality Hospital",
+"lat": 17.49518,
+"lon": 78.35744
+},
+{
+"name": "ప్రకృతి చికిత్సాలయము",
+"lat": 17.44464,
+"lon": 78.45182
+},
+{
+"name": "Aakar Asha Hospital",
+"lat": 17.48919,
+"lon": 78.40781
+},
+{
+"name": "Prasad Hospital",
+"lat": 17.50563,
+"lon": 78.39562
+},
+{
+"name": "Apollo Hospitals",
+"lat": 17.41499,
+"lon": 78.41365
+},
+{
+"name": "Rainbow Children’s Hospital",
+"lat": 17.42545,
+"lon": 78.43192
+},
+{
+"name": "فیتھ اسپتال",
+"lat": 17.35912,
+"lon": 78.49453
+},
+{
+"name": "Sri Rn ayurved",
+"lat": 17.52775,
+"lon": 78.39533
+},
+{
+"name": "Indira Hospital",
+"lat": 17.2653,
+"lon": 78.39125
+},
+{
+"name": "Usha Mullapudi Cardiac Centre",
+"lat": 17.52023,
+"lon": 78.42914
+},
+{
+"name": "ESI Hospital",
+"lat": 17.50641,
+"lon": 78.28393
+},
+{
+"name": "ESI Hospital",
+"lat": 17.5107,
+"lon": 78.44709
+},
+{
+"name": "Lakshmi hospital",
+"lat": 17.49059,
+"lon": 78.3374
+},
+{
+"name": "ground",
+"lat": 17.40013,
+"lon": 78.54076
+},
+{
+"name": "Maxwell Hospital",
+"lat": 17.45447,
+"lon": 78.42201
+},
+{
+"name": "Ragi hospital",
+"lat": 17.49386,
+"lon": 78.4105
+},
+{
+"name": "Gemini Health Care",
+"lat": 17.33768,
+"lon": 78.47334
+},
+{
+"name": "Sankaraya Eye Hospital",
+"lat": 17.40154,
+"lon": 78.34997
+},
+{
+"name": "ESI Hospital",
+"lat": 17.43195,
+"lon": 78.55285
+},
+{
+"name": "Vivekananda Hospital",
+"lat": 17.43121,
+"lon": 78.45555
+},
+{
+"name": "Yashoda Hospital",
+"lat": 17.42451,
+"lon": 78.45698
+},
+{
+"name": "Pulse Clinics and Diagnostics",
+"lat": 17.45041,
+"lon": 78.50309
+},
+{
+"name": "Eye Hospital",
+"lat": 17.40873,
+"lon": 78.50242
+},
+{
+"name": "Dental centre",
+"lat": 17.52609,
+"lon": 78.66744
+},
+{
+"name": "eye hospital",
+"lat": 17.522,
+"lon": 78.66761
+},
+{
+"name": "Adithya  Hospital",
+"lat": 17.59193,
+"lon": 78.41784
+},
+{
+"name": "siddarth hospital",
+"lat": 17.4942,
+"lon": 78.34653
+},
+{
+"name": "siddarth neuro hospital",
+"lat": 17.49394,
+"lon": 78.34652
+},
+{
+"name": "Shadan Hospital",
+"lat": 17.35211,
+"lon": 78.37361
+},
+{
+"name": "Nizams Institute of Medical Sciences Hospital (NIMS)",
+"lat": 17.42262,
+"lon": 78.45344
+},
+{
+"name": "AIG HOSPITALS",
+"lat": 17.44321,
+"lon": 78.3662
+}
 ]

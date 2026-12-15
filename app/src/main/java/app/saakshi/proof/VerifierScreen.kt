@@ -137,7 +137,7 @@ fun VerifierScreen(
                     SaakshiSurface,
                     SaakshiSuccessGreen,
                     "Verified, unchanged",
-                    "${res.recordCount} signed records verified. Hardware attested: ${res.attested}",
+                    "${res.recordCount} signed records verified: unchanged since signing. (Which phone signed them is not checked here.)",
                 )
                 is ProofVerificationResult.Tampered -> Quad(
                     SaakshiRed,

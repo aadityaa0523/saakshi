@@ -9,6 +9,8 @@
         android:required="false" />
 
     <!-- Riding sensors & GPS (M1) -->
+    <!-- Only used for the one-time speech model download in Settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />

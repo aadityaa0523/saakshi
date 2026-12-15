@@ -26,6 +26,10 @@ class GemmaHelper(private val context: Context) {
     val isLoaded: Boolean
         get() = engine != null
 
+    /** "GPU" or "CPU": which backend Gemma actually runs on, for the AI log. */
+    var activeBackend: String? = null
+        private set
+
     fun hasSufficientMemory(): Boolean {
         val am = context.getSystemService(ActivityManager::class.java) ?: return false
         val info = ActivityManager.MemoryInfo()
@@ -46,19 +50,28 @@ class GemmaHelper(private val context: Context) {
         val modelPath = ModelLocator.resolveModelPath(context, ModelLocator.GEMMA_4_E2B_FILE)
             ?: return@withContext false
 
-        runCatching {
-            val vision = if (isThermalThrottled()) null else Backend.CPU()
-            val config = EngineConfig(
-                modelPath = modelPath,
-                backend = Backend.CPU(),
-                visionBackend = vision,
-                cacheDir = context.cacheDir.path,
-            )
-            val instance = Engine(config)
-            instance.initialize()
-            engine = instance
-            true
-        }.getOrDefault(false)
+        // GPU first (Adreno via OpenCL on the iQOO 16), CPU if the GPU path fails.
+        // shortcut: no NPU backend yet; it needs a chip-specific compiled .litertlm, add one for the Final.
+        val backends = listOf<Pair<String, () -> Backend>>(
+            "GPU" to { Backend.GPU() },
+            "CPU" to { Backend.CPU() },
+        )
+        for ((name, make) in backends) {
+            val ok = runCatching {
+                val config = EngineConfig(
+                    modelPath = modelPath,
+                    backend = make(),
+                    visionBackend = if (isThermalThrottled()) null else make(),
+                    cacheDir = context.cacheDir.path,
+                )
+                val instance = Engine(config)
+                instance.initialize()
+                engine = instance
+                activeBackend = name
+            }.isSuccess
+            if (ok) return@withContext true
+        }
+        false
     }
 
     suspend fun chooseScriptLineId(
@@ -116,6 +129,7 @@ class GemmaHelper(private val context: Context) {
     fun release() {
         runCatching { engine?.close() }
         engine = null
+        activeBackend = null
     }
 
     companion object {
