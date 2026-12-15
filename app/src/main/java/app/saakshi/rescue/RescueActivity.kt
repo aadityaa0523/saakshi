@@ -14,7 +14,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,6 +88,8 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         setContent {
             SaakshiTheme {
                 val snapshot by app.rescueController.snapshot.collectAsStateWithLifecycle()
+                val isRedPhase by app.beaconController.isRedPhase.collectAsStateWithLifecycle()
+                val isSirenPaused by app.beaconController.isSirenPaused.collectAsStateWithLifecycle()
 
                 // Keep user locked inside rescue screen during countdown/rescue.
                 BackHandler(enabled = true) {}
@@ -120,8 +125,11 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                             app.rescueController.cancelRescue()
                         },
                     )
-                    RescueState.RESCUE -> RescueScreenPlaceholder(
+                    RescueState.RESCUE -> RescueBeaconScreen(
                         snapshot = snapshot,
+                        isRedPhase = isRedPhase,
+                        isSirenPaused = isSirenPaused,
+                        onTogglePauseSiren = { app.beaconController.toggleSirenPaused() },
                         onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
                     )
                     else -> Unit
@@ -135,8 +143,8 @@ class RescueActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         ttsReady = true
         val locale = when (preferredLang) {
             AppLanguage.ENGLISH -> Locale.ENGLISH
-            AppLanguage.HINDI -> Locale("hi", "IN")
-            AppLanguage.TELUGU -> Locale("te", "IN")
+            AppLanguage.HINDI -> Locale.forLanguageTag("hi-IN")
+            AppLanguage.TELUGU -> Locale.forLanguageTag("te-IN")
         }
         val engine = tts ?: return
         val availability = engine.isLanguageAvailable(locale)
@@ -274,43 +282,106 @@ private fun CountdownScreen(
 }
 
 @Composable
-private fun RescueScreenPlaceholder(
+private fun RescueBeaconScreen(
     snapshot: RescueSnapshot,
+    isRedPhase: Boolean,
+    isSirenPaused: Boolean,
+    onTogglePauseSiren: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Column(
+    val strobeColor = if (isRedPhase) SaakshiRed else SaakshiWhite
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SaakshiBlack)
+            .background(strobeColor)
             .systemBarsPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(16.dp),
     ) {
-        Text(
-            text = "RESCUE ACTIVE (${snapshot.subState.name})",
-            fontSize = 34.sp,
-            lineHeight = 40.sp,
-            fontWeight = FontWeight.Black,
-            color = SaakshiYellow,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(
-            onClick = onCancel,
+        // High-contrast (>= 7:1) dark control card over the 2 Hz strobe perimeter.
+        Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(84.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
+                .fillMaxSize()
+                .padding(8.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = SaakshiBlack,
+            border = BorderStroke(4.dp, SaakshiYellow),
         ) {
-            Text(
-                text = "I'M OKAY (CANCEL)",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "EMERGENCY RESCUE",
+                    fontSize = 34.sp,
+                    lineHeight = 40.sp,
+                    fontWeight = FontWeight.Black,
+                    color = SaakshiYellow,
+                    textAlign = TextAlign.Center,
+                )
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = if (isSirenPaused) "SIREN PAUSED" else "BEACON & SIREN ACTIVE",
+                        fontSize = 32.sp,
+                        lineHeight = 38.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = SaakshiWhite,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "Torch & screen strobing at 2 Hz.\nState: ${snapshot.subState.name}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = SaakshiWhite,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Button(
+                        onClick = onTogglePauseSiren,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(92.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SaakshiYellow,
+                            contentColor = SaakshiBlack,
+                        ),
+                    ) {
+                        Text(
+                            text = if (isSirenPaused) "RESUME SIREN" else "PAUSE SIREN",
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Black,
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onCancel,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(68.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(2.dp, SaakshiWhite),
+                    ) {
+                        Text(
+                            text = "I'M OKAY (STOP)",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SaakshiWhite,
+                        )
+                    }
+                }
+            }
         }
     }
 }

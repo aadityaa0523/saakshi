@@ -3,6 +3,7 @@ package app.saakshi
 import android.app.Application
 import app.saakshi.core.RescueState
 import app.saakshi.data.SettingsRepository
+import app.saakshi.rescue.BeaconController
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueController
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +15,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Application container keeping local repositories, RescueController, and countdown loop alive.
+ * Application container keeping local repositories, RescueController, BeaconController, and countdown alive.
  */
 class SaakshiApp : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -26,10 +27,14 @@ class SaakshiApp : Application() {
     lateinit var rescueController: RescueController
         private set
 
+    lateinit var beaconController: BeaconController
+        private set
+
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(applicationContext)
         rescueController = RescueController()
+        beaconController = BeaconController(applicationContext)
 
         rescueController.onCountdownRequested = {
             NotificationHelper.showCountdownFullScreenIntent(
@@ -38,9 +43,13 @@ class SaakshiApp : Application() {
             )
             startCountdownTicker()
         }
+        rescueController.onRescueStarted = {
+            beaconController.start()
+        }
         rescueController.onRescueStoppedOrCancelled = {
             countdownJob?.cancel()
             countdownJob = null
+            beaconController.stop()
             NotificationHelper.cancelCountdownNotification(applicationContext)
         }
     }
