@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 data class RescueSnapshot(
     val state: RescueState = RescueState.IDLE,
     val subState: RescueSubState = RescueSubState.NONE,
+    val countdownSecondsRemaining: Int = DEFAULT_COUNTDOWN_SECONDS,
     val lastTransitionMs: Long = 0L,
     val crashLat: Double? = null,
     val crashLon: Double? = null,
@@ -30,7 +31,11 @@ data class RescueSnapshot(
     val currentAccelG: Double = 1.0,
     val severityReport: SeverityReport? = null,
     val logEntries: List<ProofRecord> = emptyList(),
-)
+) {
+    companion object {
+        const val DEFAULT_COUNTDOWN_SECONDS = 30
+    }
+}
 
 /**
  * Single source of truth for the Saakshi rescue state machine.
@@ -44,6 +49,8 @@ class RescueController(
     val snapshot: StateFlow<RescueSnapshot> = _snapshot.asStateFlow()
 
     var onCountdownRequested: ((SeverityReport) -> Unit)? = null
+    var onRescueStarted: (() -> Unit)? = null
+    var onRescueStoppedOrCancelled: (() -> Unit)? = null
 
     @Synchronized
     fun updateThresholdG(thresholdG: Double) {
@@ -64,6 +71,7 @@ class RescueController(
         if (current == RescueState.IDLE) return
         crashDetector.reset()
         transitionTo(RescueState.IDLE, RescueSubState.NONE, "ride_stopped")
+        onRescueStoppedOrCancelled?.invoke()
     }
 
     @Synchronized
@@ -124,15 +132,7 @@ class RescueController(
                 )
             }
             is CrashDetectionEvent.StartCountdown -> {
-                _snapshot.update { it.copy(severityReport = event.report) }
-                transitionTo(
-                    nextState = RescueState.COUNTDOWN,
-                    nextSubState = RescueSubState.NONE,
-                    reason = "stillness_10s_confirmed",
-                    lat = effectiveLat,
-                    lon = effectiveLon,
-                )
-                onCountdownRequested?.invoke(event.report)
+                beginCountdown(event.report, effectiveLat, effectiveLon)
             }
             CrashDetectionEvent.CancelledToRiding -> {
                 transitionTo(
@@ -147,10 +147,73 @@ class RescueController(
     }
 
     @Synchronized
-    fun cancelRescue(reason: String = "rider_cancelled") {
+    fun beginCountdown(
+        report: SeverityReport,
+        lat: Double? = _snapshot.value.crashLat,
+        lon: Double? = _snapshot.value.crashLon,
+    ) {
+        _snapshot.update {
+            it.copy(
+                severityReport = report,
+                countdownSecondsRemaining = RescueSnapshot.DEFAULT_COUNTDOWN_SECONDS,
+            )
+        }
+        transitionTo(
+            nextState = RescueState.COUNTDOWN,
+            nextSubState = RescueSubState.NONE,
+            reason = "stillness_10s_confirmed",
+            lat = lat,
+            lon = lon,
+        )
+        onCountdownRequested?.invoke(report)
+    }
+
+    @Synchronized
+    fun tickCountdown(): Int {
+        val current = _snapshot.value
+        if (current.state != RescueState.COUNTDOWN) return current.countdownSecondsRemaining
+        val next = (current.countdownSecondsRemaining - 1).coerceAtLeast(0)
+        _snapshot.update { it.copy(countdownSecondsRemaining = next) }
+        if (next == 0) {
+            onCountdownExpired()
+        }
+        return next
+    }
+
+    @Synchronized
+    fun onCountdownExpired() {
+        val current = _snapshot.value
+        if (current.state != RescueState.COUNTDOWN) return
+        val now = clockMs()
+        proofChain.append(
+            type = ProofEventType.COUNTDOWN_EXPIRED,
+            ts = now,
+            lat = current.crashLat ?: current.currentLat,
+            lon = current.crashLon ?: current.currentLon,
+            payload = mapOf("countdownSec" to RescueSnapshot.DEFAULT_COUNTDOWN_SECONDS.toString()),
+        )
+        transitionTo(
+            nextState = RescueState.RESCUE,
+            nextSubState = RescueSubState.BEACON,
+            reason = "countdown_expired",
+            lat = current.crashLat ?: current.currentLat,
+            lon = current.crashLon ?: current.currentLon,
+        )
+        onRescueStarted?.invoke()
+    }
+
+    @Synchronized
+    fun setRescueSubState(subState: RescueSubState, reason: String) {
+        if (_snapshot.value.state != RescueState.RESCUE) return
+        transitionTo(RescueState.RESCUE, subState, reason)
+    }
+
+    @Synchronized
+    fun cancelRescue(reason: String = "false_alarm_rider_cancelled") {
         crashDetector.reset()
         transitionTo(RescueState.CANCELLED, RescueSubState.NONE, reason)
         transitionTo(RescueState.RIDING, RescueSubState.NONE, "false_alarm_returned_to_riding")
+        onRescueStoppedOrCancelled?.invoke()
     }
 
     private fun transitionTo(
