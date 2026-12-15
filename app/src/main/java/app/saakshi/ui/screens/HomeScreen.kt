@@ -107,7 +107,7 @@ fun HomeScreen(
                 )
                 Text(
                     text = if (isRiding) {
-                        "Ride mode toggled ON (M0 state persisted; sensor & GPS service attaches in M1)."
+                        "Watching accelerometer, gyroscope & GPS (1 Hz). Camera & AI models remain OFF."
                     } else {
                         "Ready to watch your ride. Heavy models and camera remain OFF while riding."
                     },

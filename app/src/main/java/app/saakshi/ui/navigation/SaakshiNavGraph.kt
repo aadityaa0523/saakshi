@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import app.saakshi.core.SaakshiSettings
 import app.saakshi.data.SettingsRepository
 import app.saakshi.service.RescueController
+import app.saakshi.service.RidingService
 import app.saakshi.ui.screens.DemoScreen
 import app.saakshi.ui.screens.HomeScreen
 import app.saakshi.ui.screens.OnboardingScreen
@@ -37,6 +39,7 @@ fun SaakshiNavGraph(
     settingsRepository: SettingsRepository,
     rescueController: RescueController,
 ) {
+    val context = LocalContext.current
     val settingsOrNull by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val rescueSnapshot by rescueController.snapshot.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -54,11 +57,16 @@ fun SaakshiNavGraph(
         return
     }
 
-    // Sync persisted ride state into RescueController on startup.
+    // Sync persisted ride state & threshold into RescueController/RidingService on startup.
+    LaunchedEffect(settings.impactThresholdG) {
+        rescueController.updateThresholdG(settings.impactThresholdG.toDouble())
+    }
     LaunchedEffect(settings.isRideActive) {
         if (settings.isRideActive) {
             rescueController.startRide()
+            RidingService.start(context)
         } else {
+            RidingService.stop(context)
             rescueController.stopRide()
         }
     }
@@ -111,7 +119,13 @@ fun SaakshiNavGraph(
                 onToggleRide = { active ->
                     scope.launch {
                         settingsRepository.setRideActive(active)
-                        if (active) rescueController.startRide() else rescueController.stopRide()
+                        if (active) {
+                            rescueController.startRide()
+                            RidingService.start(context)
+                        } else {
+                            RidingService.stop(context)
+                            rescueController.stopRide()
+                        }
                     }
                 },
                 onOpenDemo = { navController.navigate(Routes.DEMO) },
@@ -123,6 +137,7 @@ fun SaakshiNavGraph(
         composable(Routes.DEMO) {
             DemoScreen(
                 rescueSnapshot = rescueSnapshot,
+                rescueController = rescueController,
                 onBack = { navController.popBackStack() },
             )
         }

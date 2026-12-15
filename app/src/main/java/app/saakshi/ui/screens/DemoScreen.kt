@@ -15,27 +15,46 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.saakshi.demo.TraceRecorder
+import app.saakshi.demo.TraceReplay
+import app.saakshi.service.RescueController
 import app.saakshi.service.RescueSnapshot
 import app.saakshi.ui.theme.SaakshiBlack
 import app.saakshi.ui.theme.SaakshiBorder
 import app.saakshi.ui.theme.SaakshiMutedText
+import app.saakshi.ui.theme.SaakshiRed
+import app.saakshi.ui.theme.SaakshiSuccessGreen
 import app.saakshi.ui.theme.SaakshiSurface
 import app.saakshi.ui.theme.SaakshiWhite
 import app.saakshi.ui.theme.SaakshiYellow
+import kotlinx.coroutines.launch
+import java.util.Locale
 
-/**
- * M0 Demo entry placeholder. M1 adds trace replay & recording; M6 adds proof log viewer; M9 adds full end-to-end demo.
- */
 @Composable
 fun DemoScreen(
     rescueSnapshot: RescueSnapshot,
+    rescueController: RescueController,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isReplaying by remember { mutableStateOf(false) }
+    var isRecording by remember { mutableStateOf(TraceRecorder.isRecording) }
+    var statusBanner by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -43,18 +62,123 @@ fun DemoScreen(
             .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "DEMO & LOGS",
+            text = "DEMO & TRACE TOOLS",
             style = MaterialTheme.typography.headlineLarge,
             color = SaakshiYellow,
         )
-        Text(
-            text = "Crash trace replay and sensor recording arrive in M1. Full end-to-end rescue replay arrives in M9.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = SaakshiMutedText,
-        )
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = SaakshiSurface,
+            border = BorderStroke(1.5.dp, SaakshiYellow),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = "STATE: ${rescueSnapshot.state.name}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SaakshiYellow,
+                )
+                Text(
+                    text = String.format(
+                        Locale.US,
+                        "Speed: %.1f km/h | Accel: %.2f g",
+                        rescueSnapshot.currentSpeedMps * 3.6,
+                        rescueSnapshot.currentAccelG,
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = SaakshiWhite,
+                )
+                rescueSnapshot.severityReport?.let { sev ->
+                    Text(
+                        text = String.format(
+                            Locale.US,
+                            "Peak: %.1f g | Est. fall: %.2f m | Still: %.0f s\nFlags: %s",
+                            sev.peakG,
+                            sev.estimatedFallHeightMeters,
+                            sev.noMovementSeconds,
+                            sev.flags.joinToString().ifBlank { "NONE" },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SaakshiSuccessGreen,
+                    )
+                }
+            }
+        }
+
+        Button(
+            onClick = {
+                if (isReplaying) return@Button
+                isReplaying = true
+                statusBanner = "Replaying ${TraceReplay.DEFAULT_TRACE_ASSET}..."
+                scope.launch {
+                    val count = runCatching {
+                        TraceReplay.replayAsset(context, rescueController)
+                    }.getOrDefault(0)
+                    statusBanner = "Replayed $count samples -> State: ${rescueController.snapshot.value.state}"
+                    isReplaying = false
+                }
+            },
+            enabled = !isReplaying,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(68.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiYellow,
+                contentColor = SaakshiBlack,
+            ),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = if (isReplaying) "REPLAYING CRASH..." else "REPLAY CRASH",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+            )
+        }
+
+        OutlinedButton(
+            onClick = {
+                if (isRecording) {
+                    val saved = TraceRecorder.stop()
+                    isRecording = false
+                    statusBanner = if (saved != null) "Saved trace: ${saved.absolutePath}" else "Stopped recording."
+                } else {
+                    val file = TraceRecorder.start(context)
+                    isRecording = file != null
+                    statusBanner = if (file != null) {
+                        "Recording live sensor trace to ${file.name} (start ride to capture)."
+                    } else {
+                        "Could not start trace recorder."
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(62.dp),
+            border = BorderStroke(2.dp, if (isRecording) SaakshiRed else SaakshiYellow),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = if (isRecording) "STOP RECORDING TRACE" else "RECORD TRACE (CSV)",
+                style = MaterialTheme.typography.titleMedium,
+                color = SaakshiWhite,
+            )
+        }
+
+        if (statusBanner != null) {
+            Text(
+                text = statusBanner!!,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiYellow,
+            )
+        }
 
         Surface(
             shape = RoundedCornerShape(12.dp),
@@ -68,20 +192,25 @@ fun DemoScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "STATE TRANSITION LOG (${rescueSnapshot.logEntries.size})",
+                    text = "PROOF / TRANSITION LOG (${rescueSnapshot.logEntries.size})",
                     style = MaterialTheme.typography.titleMedium,
                     color = SaakshiYellow,
                 )
                 if (rescueSnapshot.logEntries.isEmpty()) {
                     Text(
-                        text = "No transitions logged yet. Toggle Start Ride on Home to record transitions.",
+                        text = "No events yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = SaakshiMutedText,
                     )
                 } else {
-                    rescueSnapshot.logEntries.reversed().forEach { record ->
+                    rescueSnapshot.logEntries.reversed().take(20).forEach { record ->
+                        val summary = if (record.payload.containsKey("from")) {
+                            "#${record.seq} ${record.payload["from"]} -> ${record.payload["to"]} (${record.payload["reason"]})"
+                        } else {
+                            "#${record.seq} ${record.type.name} ${record.payload}"
+                        }
                         Text(
-                            text = "#${record.seq} ${record.payload["from"]} -> ${record.payload["to"]} (${record.payload["reason"]})",
+                            text = summary,
                             style = MaterialTheme.typography.bodyMedium,
                             color = SaakshiWhite,
                         )
@@ -96,8 +225,8 @@ fun DemoScreen(
                 .fillMaxWidth()
                 .height(60.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
+                containerColor = SaakshiSurface,
+                contentColor = SaakshiWhite,
             ),
             shape = RoundedCornerShape(14.dp),
         ) {
