@@ -1,5 +1,7 @@
 package app.saakshi.rescue
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -10,6 +12,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,6 +40,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,9 +59,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.saakshi.SaakshiApp
 import app.saakshi.core.AppLanguage
+import app.saakshi.core.ProofBundleCodec
+import app.saakshi.core.ProofChain
 import app.saakshi.core.RescueState
 import app.saakshi.core.RescueSubState
 import app.saakshi.core.RiderProfile
@@ -60,15 +75,20 @@ import app.saakshi.core.ScriptLineKind
 import app.saakshi.core.SummaryBuilder
 import app.saakshi.handoff.DialerLauncher
 import app.saakshi.handoff.TraumaQr
+import app.saakshi.proof.ProofStore
+import app.saakshi.proof.RahVeerForm
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueSnapshot
 import app.saakshi.ui.theme.SaakshiBlack
+import app.saakshi.ui.theme.SaakshiBorder
 import app.saakshi.ui.theme.SaakshiRed
 import app.saakshi.ui.theme.SaakshiSuccessGreen
 import app.saakshi.ui.theme.SaakshiSurface
 import app.saakshi.ui.theme.SaakshiTheme
 import app.saakshi.ui.theme.SaakshiWhite
 import app.saakshi.ui.theme.SaakshiYellow
+import java.io.File
+import java.util.Locale
 
 /**
  * Lock-screen takeover Activity for COUNTDOWN and RESCUE.
@@ -236,6 +256,14 @@ class RescueActivity : ComponentActivity() {
                                 )
                             },
                             onSmsFamily = { app.dispatchEmergencySmsOnce(forceManual = true) },
+                            proofStore = app.proofStore,
+                            exportProofBundle = { app.rescueController.exportProofBundle() },
+                            onHelperJoined = { name, photoHash ->
+                                app.rescueController.recordHelperJoined(name, photoHash)
+                            },
+                            onStartTransport = { app.rescueController.startTransport() },
+                            onSimulateArrival = { app.rescueController.simulateHospitalArrival() },
+                            onCloseIncident = { app.rescueController.closeIncident() },
                             onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
                         )
                     }
@@ -390,6 +418,12 @@ private fun RescueGuideScreen(
     onCall112: () -> Unit,
     onPlaySummary: () -> Unit,
     onSmsFamily: () -> Unit,
+    proofStore: ProofStore,
+    exportProofBundle: () -> app.saakshi.core.ProofBundle,
+    onHelperJoined: (String, String?) -> Unit,
+    onStartTransport: () -> Unit,
+    onSimulateArrival: () -> Unit,
+    onCloseIncident: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val strobeColor = if (isRedPhase) SaakshiRed else SaakshiWhite
@@ -469,7 +503,7 @@ private fun RescueGuideScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        listOf("GUIDE" to "FIRST AID", "HANDOFF" to "112 & QR").forEach { (tabId, label) ->
+                        listOf("GUIDE" to "FIRST AID", "HANDOFF" to "112 & QR", "PROOF" to "PROOF").forEach { (tabId, label) ->
                             val selected = activeTab == tabId
                             Button(
                                 onClick = { onSelectTab(tabId) },
@@ -482,7 +516,7 @@ private fun RescueGuideScreen(
                                 ),
                                 shape = RoundedCornerShape(10.dp),
                             ) {
-                                Text(label, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black)
                             }
                         }
                     }
@@ -496,6 +530,17 @@ private fun RescueGuideScreen(
                         onCall112 = onCall112,
                         onPlaySummary = onPlaySummary,
                         onSmsFamily = onSmsFamily,
+                    )
+                } else if (activeTab == "PROOF") {
+                    ProofOfRescuePanel(
+                        snapshot = snapshot,
+                        profile = profile,
+                        proofStore = proofStore,
+                        exportProofBundle = exportProofBundle,
+                        onHelperJoined = onHelperJoined,
+                        onStartTransport = onStartTransport,
+                        onSimulateArrival = onSimulateArrival,
+                        onCloseIncident = onCloseIncident,
                     )
                 } else if (cprRunning || snapshot.subState == RescueSubState.CPR) {
                     CprPacerPanel(
@@ -812,6 +857,332 @@ private fun TraumaHandoffPanel(
                         .size(220.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ProofOfRescuePanel(
+    snapshot: RescueSnapshot,
+    profile: RiderProfile,
+    proofStore: ProofStore,
+    exportProofBundle: () -> app.saakshi.core.ProofBundle,
+    onHelperJoined: (String, String?) -> Unit,
+    onStartTransport: () -> Unit,
+    onSimulateArrival: () -> Unit,
+    onCloseIncident: () -> Unit,
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var helperNameInput by remember { mutableStateOf(snapshot.helperName) }
+    var showPhotoCapture by remember { mutableStateOf(false) }
+    var photoStatus by remember { mutableStateOf<String?>(null) }
+    var pdfStatus by remember { mutableStateOf<String?>(null) }
+    val hasCamera = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.CAMERA,
+    ) == PackageManager.PERMISSION_GRANTED
+
+    val bundle = remember(snapshot.logEntries.size, snapshot.proofHeadHash) { exportProofBundle() }
+    val compressedQr = remember(bundle) { ProofBundleCodec.compressForQr(bundle) }
+    val qrString = if (compressedQr.length <= ProofBundleCodec.SINGLE_QR_MAX_CHARS) {
+        compressedQr
+    } else {
+        "HEAD:${snapshot.proofHeadHash}"
+    }
+    val proofQrBitmap = remember(qrString) { TraumaQr.encodeBitmap(qrString, 420) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "PROOF OF RESCUE (${bundle.records.size} SIGNED)",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Black,
+            color = SaakshiYellow,
+            textAlign = TextAlign.Center,
+        )
+
+        OutlinedTextField(
+            value = helperNameInput,
+            onValueChange = { helperNameInput = it },
+            label = { Text("Helper name (for Rah-Veer record)", color = SaakshiYellow) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = SaakshiWhite),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = SaakshiYellow,
+                unfocusedBorderColor = SaakshiBorder,
+                focusedContainerColor = SaakshiSurface,
+                unfocusedContainerColor = SaakshiSurface,
+            ),
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Button(
+                onClick = { onHelperJoined(helperNameInput, snapshot.helperPhotoHash) },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(62.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SaakshiYellow,
+                    contentColor = SaakshiBlack,
+                ),
+            ) {
+                Text("I'M HELPING", fontSize = 20.sp, fontWeight = FontWeight.Black)
+            }
+
+            if (hasCamera) {
+                OutlinedButton(
+                    onClick = { showPhotoCapture = !showPhotoCapture },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(62.dp),
+                    border = BorderStroke(2.dp, SaakshiYellow),
+                ) {
+                    Text(
+                        text = if (showPhotoCapture) "HIDE CAM" else "SCENE PHOTO",
+                        fontSize = 18.sp,
+                        color = SaakshiYellow,
+                    )
+                }
+            }
+        }
+
+        if (showPhotoCapture && hasCamera) {
+            var captureHandle by remember { mutableStateOf<ImageCapture?>(null) }
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp),
+                factory = { ctx ->
+                    val previewView = PreviewView(ctx)
+                    val providerFuture = ProcessCameraProvider.getInstance(ctx)
+                    providerFuture.addListener(
+                        {
+                            runCatching {
+                                val provider = providerFuture.get()
+                                val preview = Preview.Builder().build().apply {
+                                    surfaceProvider = previewView.surfaceProvider
+                                }
+                                val imgCapture = ImageCapture.Builder().build()
+                                captureHandle = imgCapture
+                                provider.unbindAll()
+                                provider.bindToLifecycle(
+                                    lifecycleOwner,
+                                    CameraSelector.DEFAULT_BACK_CAMERA,
+                                    preview,
+                                    imgCapture,
+                                )
+                            }
+                        },
+                        ContextCompat.getMainExecutor(ctx),
+                    )
+                    previewView
+                },
+            )
+            Button(
+                onClick = {
+                    val imgCapture = captureHandle ?: return@Button
+                    val dir = File(context.filesDir, "photos").apply { mkdirs() }
+                    val file = File(dir, "scene_${System.currentTimeMillis()}.jpg")
+                    val opts = ImageCapture.OutputFileOptions.Builder(file).build()
+                    imgCapture.takePicture(
+                        opts,
+                        ContextCompat.getMainExecutor(context),
+                        object : ImageCapture.OnImageSavedCallback {
+                            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                                val sha = ProofChain.sha256Hex(file.readBytes())
+                                onHelperJoined(helperNameInput, sha)
+                                photoStatus = "Photo stored locally; SHA-256 ${sha.take(12)}.. added to chain."
+                                showPhotoCapture = false
+                            }
+
+                            override fun onError(exception: ImageCaptureException) {
+                                photoStatus = "Photo capture skipped (${exception.message})."
+                            }
+                        },
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SaakshiSuccessGreen,
+                    contentColor = SaakshiBlack,
+                ),
+            ) {
+                Text("SNAP & HASH SCENE PHOTO", fontSize = 18.sp, fontWeight = FontWeight.Black)
+            }
+        }
+
+        if (photoStatus != null) {
+            Text(photoStatus!!, style = MaterialTheme.typography.bodyMedium, color = SaakshiSuccessGreen)
+        } else if (snapshot.helperPhotoHash != null) {
+            Text(
+                "Scene photo SHA-256: ${snapshot.helperPhotoHash.take(16)}..",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiSuccessGreen,
+            )
+        }
+
+        snapshot.nearestHospital?.let { nearest ->
+            Text(
+                text = String.format(
+                    Locale.US,
+                    "Nearest hospital: %s (%.0f m)",
+                    nearest.hospital.name,
+                    nearest.distanceMeters,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiWhite,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        snapshot.hospitalArrival?.let { arrival ->
+            Surface(
+                color = SaakshiSurface,
+                border = BorderStroke(2.dp, SaakshiSuccessGreen),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                ) {
+                    Text(
+                        text = "ARRIVED: ${arrival.hospital.name} (${arrival.minutesSinceCrash} min)",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SaakshiSuccessGreen,
+                    )
+                    if (arrival.withinGoldenHour) {
+                        Text(
+                            text = "Arrived within the golden hour",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Black,
+                            color = SaakshiYellow,
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Button(
+                onClick = onStartTransport,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SaakshiYellow,
+                    contentColor = SaakshiBlack,
+                ),
+            ) {
+                Text("TRANSPORT", fontSize = 18.sp, fontWeight = FontWeight.Black)
+            }
+            OutlinedButton(
+                onClick = onSimulateArrival,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
+                border = BorderStroke(2.dp, SaakshiSuccessGreen),
+            ) {
+                Text("DEMO ARRIVE", fontSize = 17.sp, color = SaakshiSuccessGreen)
+            }
+        }
+
+        if (proofQrBitmap != null) {
+            Text(
+                text = if (compressedQr.length <= ProofBundleCodec.SINGLE_QR_MAX_CHARS) {
+                    "Proof QR (full signed chain + key)"
+                } else {
+                    "Chain too large for one QR — showing head hash QR (share JSON file below)"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = SaakshiYellow,
+                textAlign = TextAlign.Center,
+            )
+            Surface(color = SaakshiWhite, shape = RoundedCornerShape(12.dp)) {
+                Image(
+                    bitmap = proofQrBitmap.asImageBitmap(),
+                    contentDescription = "Signed Proof of Rescue QR",
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .size(210.dp),
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Button(
+                onClick = {
+                    val pdf = RahVeerForm.generatePdf(
+                        context = context,
+                        profile = profile,
+                        bundle = bundle,
+                        severity = snapshot.severityReport,
+                        hospitalArrival = snapshot.hospitalArrival,
+                        helperName = helperNameInput.ifBlank { snapshot.helperName },
+                    )
+                    if (pdf != null) {
+                        pdfStatus = "Saved PDF: ${pdf.name}"
+                        RahVeerForm.sharePdf(context, pdf)
+                    } else {
+                        pdfStatus = "Failed to generate PDF."
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SaakshiYellow,
+                    contentColor = SaakshiBlack,
+                ),
+            ) {
+                Text("RAH-VEER PDF", fontSize = 18.sp, fontWeight = FontWeight.Black)
+            }
+
+            OutlinedButton(
+                onClick = { proofStore.shareBundleFile(bundle) },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
+                border = BorderStroke(2.dp, SaakshiYellow),
+            ) {
+                Text("SHARE PROOF", fontSize = 18.sp, color = SaakshiYellow)
+            }
+        }
+
+        if (pdfStatus != null) {
+            Text(pdfStatus!!, style = MaterialTheme.typography.bodyMedium, color = SaakshiSuccessGreen)
+        }
+
+        Button(
+            onClick = onCloseIncident,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiSurface,
+                contentColor = SaakshiWhite,
+            ),
+        ) {
+            Text("CLOSE INCIDENT", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

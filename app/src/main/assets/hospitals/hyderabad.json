@@ -1,0 +1,20 @@
+[
+  {"name": "NIMS (Nizam's Institute of Medical Sciences), Punjagutta", "lat": 17.4227, "lon": 78.4526},
+  {"name": "Osmania General Hospital, Afzal Gunj", "lat": 17.3754, "lon": 78.4744},
+  {"name": "Gandhi Hospital, Musheerabad", "lat": 17.4239, "lon": 78.5030},
+  {"name": "Yashoda Hospital, Somajiguda", "lat": 17.4257, "lon": 78.4567},
+  {"name": "Apollo Hospitals, Jubilee Hills", "lat": 17.4156, "lon": 78.4126},
+  {"name": "KIMS Hospitals, Secunderabad", "lat": 17.4357, "lon": 78.4839},
+  {"name": "CARE Hospitals, Banjara Hills", "lat": 17.4143, "lon": 78.4488},
+  {"name": "AIG Hospitals, Gachibowli", "lat": 17.4426, "lon": 78.3665},
+  {"name": "Continental Hospitals, Gachibowli", "lat": 17.4177, "lon": 78.3396},
+  {"name": "KIMS Sunshine Hospital, Gachibowli", "lat": 17.4446, "lon": 78.3608},
+  {"name": "KIMS Hospitals, Kondapur", "lat": 17.4659, "lon": 78.3676},
+  {"name": "Citizens Specialty Hospital, Nallagandla", "lat": 17.4694, "lon": 78.3168},
+  {"name": "PACE Hospitals, Madinaguda", "lat": 17.4936, "lon": 78.3401},
+  {"name": "Yashoda Hospital, Secunderabad", "lat": 17.4442, "lon": 78.5015},
+  {"name": "Apollo DRDO Hospital, Kanchanbagh", "lat": 17.3438, "lon": 78.5144},
+  {"name": "Star Hospitals, Banjara Hills", "lat": 17.4184, "lon": 78.4427},
+  {"name": "Medicover Hospitals, Madhapur", "lat": 17.4484, "lon": 78.3812},
+  {"name": "Care Hospitals, Hitec City", "lat": 17.4418, "lon": 78.3772}
+]

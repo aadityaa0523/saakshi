@@ -45,6 +45,7 @@ fun HomeScreen(
     rescueSnapshot: RescueSnapshot,
     onToggleRide: (Boolean) -> Unit,
     onOpenDemo: () -> Unit,
+    onOpenVerifier: () -> Unit,
     onOpenPermissions: () -> Unit,
     onEditProfile: () -> Unit,
 ) {
@@ -143,20 +144,39 @@ fun HomeScreen(
             )
         }
 
-        // Demo entry
-        OutlinedButton(
-            onClick = onOpenDemo,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(2.dp, SaakshiYellow),
+        // Demo & Proof Verifier entries
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = "DEMO",
-                style = MaterialTheme.typography.titleLarge,
-                color = SaakshiYellow,
-            )
+            OutlinedButton(
+                onClick = onOpenDemo,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(68.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(2.dp, SaakshiYellow),
+            ) {
+                Text(
+                    text = "DEMO",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SaakshiYellow,
+                )
+            }
+            OutlinedButton(
+                onClick = onOpenVerifier,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(68.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(2.dp, SaakshiSuccessGreen),
+            ) {
+                Text(
+                    text = "VERIFY QR",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SaakshiSuccessGreen,
+                )
+            }
         }
 
         // Rider summary card (saved across restarts)

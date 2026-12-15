@@ -3,9 +3,28 @@ package app.saakshi.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.KeyPair
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.util.Base64
 
 class ProofChainTest {
+
+    private fun generateEcKeyPair(): KeyPair {
+        val kpg = KeyPairGenerator.getInstance("EC")
+        kpg.initialize(ECGenParameterSpec("secp256r1"))
+        return kpg.generateKeyPair()
+    }
+
+    private fun signWith(keyPair: KeyPair): (ByteArray) -> String = { data ->
+        val sig = Signature.getInstance("SHA256withECDSA")
+        sig.initSign(keyPair.private)
+        sig.update(data)
+        Base64.getEncoder().encodeToString(sig.sign())
+    }
 
     @Test
     fun `append builds deterministic hash-linked chain that verifies cleanly`() {
@@ -50,28 +69,69 @@ class ProofChainTest {
     }
 
     @Test
-    fun `modified payload is detected by findFirstHashTamperIndex`() {
+    fun `signed bundle verifies cleanly and survives deflate base64 QR roundtrip`() {
+        val kp = generateEcKeyPair()
+        val signer = signWith(kp)
         val chain = ProofChain()
-        val r0 = chain.append(ProofEventType.STATE_TRANSITION, 1_000L, payload = mapOf("state" to "RIDING"))
-        val r1 = chain.append(ProofEventType.CRASH, 2_000L, payload = mapOf("peakG" to "5.1"))
+        chain.append(ProofEventType.CRASH, 1_000L, 17.44, 78.34, mapOf("peakG" to "7.1"), signer)
+        chain.append(ProofEventType.HELPER_JOINED, 2_000L, 17.44, 78.34, mapOf("helperName" to "Kiran"), signer)
+        chain.append(ProofEventType.HOSPITAL_ARRIVED, 600_000L, 17.4426, 78.3665, mapOf("hospital" to "AIG"), signer)
 
-        val tampered = ProofChain(
-            listOf(
-                r0,
-                r1.copy(payload = mapOf("peakG" to "9.9")),
-            ),
+        val bundle = ProofBundle(
+            publicKeyDerBase64 = Base64.getEncoder().encodeToString(kp.public.encoded),
+            attested = true,
+            records = chain.records,
         )
-        assertEquals(1, tampered.findFirstHashTamperIndex())
-        assertNotEquals(r1.recordHash, ProofChain.sha256Hex(ProofChain.canonicalJson(r1.copy(payload = mapOf("peakG" to "9.9"))).toByteArray()))
+
+        val res = ProofChain.verifyBundle(bundle)
+        assertTrue(res is ProofVerificationResult.Verified)
+        assertEquals(3, (res as ProofVerificationResult.Verified).recordCount)
+
+        val qrString = ProofBundleCodec.compressForQr(bundle)
+        val decoded = ProofBundleCodec.decodeFromQrOrJson(qrString)
+        assertTrue(ProofChain.verifyBundle(decoded) is ProofVerificationResult.Verified)
     }
 
     @Test
-    fun `reordered records fail verification at index zero`() {
+    fun `edited payload reordered records and swapped key all fail verification`() {
+        val kp1 = generateEcKeyPair()
+        val kp2 = generateEcKeyPair()
+        val signer = signWith(kp1)
         val chain = ProofChain()
-        val r0 = chain.append(ProofEventType.STATE_TRANSITION, 1_000L)
-        val r1 = chain.append(ProofEventType.CRASH, 2_000L)
+        val r0 = chain.append(ProofEventType.CRASH, 1_000L, payload = mapOf("peakG" to "5.1"), signer = signer)
+        val r1 = chain.append(ProofEventType.HELPER_JOINED, 2_000L, payload = mapOf("helper" to "Ravi"), signer = signer)
 
-        val reordered = ProofChain(listOf(r1, r0))
-        assertEquals(0, reordered.findFirstHashTamperIndex())
+        val pub1 = Base64.getEncoder().encodeToString(kp1.public.encoded)
+        val pub2 = Base64.getEncoder().encodeToString(kp2.public.encoded)
+
+        // 1. Edited payload
+        val editedBundle = ProofBundle(
+            publicKeyDerBase64 = pub1,
+            attested = false,
+            records = listOf(r0, r1.copy(payload = mapOf("helper" to "Mallesh"))),
+        )
+        val editedRes = ProofChain.verifyBundle(editedBundle)
+        assertTrue(editedRes is ProofVerificationResult.Tampered)
+        assertEquals(1, (editedRes as ProofVerificationResult.Tampered).recordIndex)
+
+        // 2. Reordered records
+        val reorderedBundle = ProofBundle(
+            publicKeyDerBase64 = pub1,
+            attested = false,
+            records = listOf(r1, r0),
+        )
+        val reorderedRes = ProofChain.verifyBundle(reorderedBundle)
+        assertTrue(reorderedRes is ProofVerificationResult.Tampered)
+        assertEquals(0, (reorderedRes as ProofVerificationResult.Tampered).recordIndex)
+
+        // 3. Swapped key
+        val swappedKeyBundle = ProofBundle(
+            publicKeyDerBase64 = pub2,
+            attested = false,
+            records = listOf(r0, r1),
+        )
+        val swappedRes = ProofChain.verifyBundle(swappedKeyBundle)
+        assertTrue(swappedRes is ProofVerificationResult.Tampered)
+        assertNotEquals(pub1, pub2)
     }
 }

@@ -17,6 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.saakshi.core.SaakshiSettings
 import app.saakshi.data.SettingsRepository
+import app.saakshi.proof.ProofStore
+import app.saakshi.proof.VerifierScreen
 import app.saakshi.service.RescueController
 import app.saakshi.service.RidingService
 import app.saakshi.ui.screens.DemoScreen
@@ -32,12 +34,14 @@ object Routes {
     const val PERMISSIONS = "permissions"
     const val HOME = "home"
     const val DEMO = "demo"
+    const val VERIFIER = "verifier"
 }
 
 @Composable
 fun SaakshiNavGraph(
     settingsRepository: SettingsRepository,
     rescueController: RescueController,
+    proofStore: ProofStore,
 ) {
     val context = LocalContext.current
     val settingsOrNull by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -129,6 +133,7 @@ fun SaakshiNavGraph(
                     }
                 },
                 onOpenDemo = { navController.navigate(Routes.DEMO) },
+                onOpenVerifier = { navController.navigate(Routes.VERIFIER) },
                 onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
                 onEditProfile = { navController.navigate(Routes.ONBOARDING) },
             )
@@ -138,6 +143,14 @@ fun SaakshiNavGraph(
             DemoScreen(
                 rescueSnapshot = rescueSnapshot,
                 rescueController = rescueController,
+                onOpenVerifier = { navController.navigate(Routes.VERIFIER) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.VERIFIER) {
+            VerifierScreen(
+                proofStore = proofStore,
                 onBack = { navController.popBackStack() },
             )
         }

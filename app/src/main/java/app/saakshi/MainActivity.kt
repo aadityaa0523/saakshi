@@ -17,6 +17,7 @@ class MainActivity : ComponentActivity() {
                 SaakshiNavGraph(
                     settingsRepository = app.settingsRepository,
                     rescueController = app.rescueController,
+                    proofStore = app.proofStore,
                 )
             }
         }

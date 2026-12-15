@@ -2,6 +2,7 @@ package app.saakshi
 
 import android.app.Application
 import app.saakshi.core.AppLanguage
+import app.saakshi.core.HospitalTracker
 import app.saakshi.core.RescueState
 import app.saakshi.core.RescueSubState
 import app.saakshi.core.RiderProfile
@@ -9,9 +10,12 @@ import app.saakshi.core.ScriptEngine
 import app.saakshi.core.SummaryBuilder
 import app.saakshi.data.SettingsRepository
 import app.saakshi.handoff.SmsSender
+import app.saakshi.proof.KeystoreSigner
+import app.saakshi.proof.ProofStore
 import app.saakshi.rescue.AudioGuide
 import app.saakshi.rescue.BeaconController
 import app.saakshi.rescue.CprAudioPlayer
+import app.saakshi.service.KeyMaterialSnapshot
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueController
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +31,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Application container keeping local repositories, RescueController, BeaconController,
- * AudioGuide, and CprAudioPlayer alive.
+ * AudioGuide, CprAudioPlayer, KeystoreSigner, and ProofStore alive.
  */
 class SaakshiApp : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -51,6 +55,12 @@ class SaakshiApp : Application() {
     lateinit var cprAudioPlayer: CprAudioPlayer
         private set
 
+    lateinit var keystoreSigner: KeystoreSigner
+        private set
+
+    lateinit var proofStore: ProofStore
+        private set
+
     private val _guideLanguage = MutableStateFlow(AppLanguage.ENGLISH)
     val guideLanguage: StateFlow<AppLanguage> = _guideLanguage.asStateFlow()
 
@@ -63,10 +73,30 @@ class SaakshiApp : Application() {
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(applicationContext)
-        rescueController = RescueController()
+        keystoreSigner = KeystoreSigner()
+        proofStore = ProofStore(applicationContext)
         beaconController = BeaconController(applicationContext)
         audioGuide = AudioGuide(applicationContext)
         cprAudioPlayer = CprAudioPlayer(audioGuide)
+
+        val hospitalsJson = runCatching {
+            assets.open("hospitals/hyderabad.json").bufferedReader().use { it.readText() }
+        }.getOrDefault("[]")
+        val hospitalTracker = HospitalTracker(HospitalTracker.parseHospitalsJson(hospitalsJson))
+
+        rescueController = RescueController(
+            hospitalTracker = hospitalTracker,
+            recordSigner = { bytes -> keystoreSigner.sign(bytes) },
+            keyMaterialProvider = {
+                keystoreSigner.ensureKey()?.let { m ->
+                    KeyMaterialSnapshot(
+                        publicKeyDerBase64 = m.publicKeyDerBase64,
+                        certChainBase64 = m.certChainBase64,
+                        attested = m.attested,
+                    )
+                }
+            },
+        )
 
         val scriptJson = assets.open("script/v1.json").bufferedReader().use { it.readText() }
         scriptEngine = ScriptEngine.fromJson(scriptJson)
@@ -80,6 +110,11 @@ class SaakshiApp : Application() {
             }
         }
 
+        rescueController.onProofUpdated = { bundle ->
+            appScope.launch(Dispatchers.IO) {
+                proofStore.saveBundle(bundle)
+            }
+        }
         rescueController.onCountdownRequested = {
             smsSentForCurrentCrash = false
             NotificationHelper.showCountdownFullScreenIntent(

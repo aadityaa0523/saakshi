@@ -47,6 +47,7 @@ import java.util.Locale
 fun DemoScreen(
     rescueSnapshot: RescueSnapshot,
     rescueController: RescueController,
+    onOpenVerifier: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -217,6 +218,21 @@ fun DemoScreen(
                     }
                 }
             }
+        }
+
+        OutlinedButton(
+            onClick = onOpenVerifier,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(62.dp),
+            border = BorderStroke(2.dp, SaakshiSuccessGreen),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = "OPEN PROOF VERIFIER (QR + TAMPER DEMO)",
+                style = MaterialTheme.typography.titleMedium,
+                color = SaakshiSuccessGreen,
+            )
         }
 
         Button(
