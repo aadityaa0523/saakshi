@@ -47,6 +47,7 @@ import java.util.Locale
 fun DemoScreen(
     rescueSnapshot: RescueSnapshot,
     rescueController: RescueController,
+    heavyModelsLoaded: Boolean,
     onOpenVerifier: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -83,16 +84,17 @@ fun DemoScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "STATE: ${rescueSnapshot.state.name}",
+                    text = "STATE: ${rescueSnapshot.state.name} (${rescueSnapshot.subState.name})",
                     style = MaterialTheme.typography.titleLarge,
                     color = SaakshiYellow,
                 )
                 Text(
                     text = String.format(
                         Locale.US,
-                        "Speed: %.1f km/h | Accel: %.2f g",
+                        "Speed: %.1f km/h | Accel: %.2f g | Heavy models: %s",
                         rescueSnapshot.currentSpeedMps * 3.6,
                         rescueSnapshot.currentAccelG,
+                        heavyModelsLoaded,
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = SaakshiWhite,
@@ -118,6 +120,37 @@ fun DemoScreen(
             onClick = {
                 if (isReplaying) return@Button
                 isReplaying = true
+                statusBanner = "Running full end-to-end story demo..."
+                scope.launch {
+                    runCatching {
+                        TraceReplay.runFullStoryDemo(context, rescueController)
+                    }.onFailure { err ->
+                        statusBanner = "Demo error: ${err.message}"
+                    }
+                    isReplaying = false
+                }
+            },
+            enabled = !isReplaying,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(74.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SaakshiYellow,
+                contentColor = SaakshiBlack,
+            ),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = if (isReplaying) "RUNNING FULL STORY..." else "RUN FULL STORY DEMO",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+            )
+        }
+
+        OutlinedButton(
+            onClick = {
+                if (isReplaying) return@OutlinedButton
+                isReplaying = true
                 statusBanner = "Replaying ${TraceReplay.DEFAULT_TRACE_ASSET}..."
                 scope.launch {
                     val count = runCatching {
@@ -130,17 +163,14 @@ fun DemoScreen(
             enabled = !isReplaying,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(68.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
+                .height(62.dp),
+            border = BorderStroke(2.dp, SaakshiYellow),
             shape = RoundedCornerShape(14.dp),
         ) {
             Text(
-                text = if (isReplaying) "REPLAYING CRASH..." else "REPLAY CRASH",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
+                text = "REPLAY CRASH ONLY",
+                style = MaterialTheme.typography.titleMedium,
+                color = SaakshiYellow,
             )
         }
 
@@ -163,7 +193,7 @@ fun DemoScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(62.dp),
-            border = BorderStroke(2.dp, if (isRecording) SaakshiRed else SaakshiYellow),
+            border = BorderStroke(2.dp, if (isRecording) SaakshiRed else SaakshiBorder),
             shape = RoundedCornerShape(14.dp),
         ) {
             Text(
@@ -179,6 +209,40 @@ fun DemoScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = SaakshiYellow,
             )
+        }
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = SaakshiSurface,
+            border = BorderStroke(1.dp, SaakshiBorder),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "DEBUG & SPEECH TELEMETRY (${rescueSnapshot.debugLogs.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = SaakshiYellow,
+                )
+                if (rescueSnapshot.debugLogs.isEmpty()) {
+                    Text(
+                        text = "No AI/debug telemetry yet.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SaakshiMutedText,
+                    )
+                } else {
+                    rescueSnapshot.debugLogs.reversed().take(12).forEach { msg ->
+                        Text(
+                            text = "• $msg",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = SaakshiWhite,
+                        )
+                    }
+                }
+            }
         }
 
         Surface(

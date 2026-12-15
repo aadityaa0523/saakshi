@@ -46,8 +46,8 @@ fun HomeScreen(
     onToggleRide: (Boolean) -> Unit,
     onOpenDemo: () -> Unit,
     onOpenVerifier: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
-    onEditProfile: () -> Unit,
 ) {
     val context = LocalContext.current
     val perms = PermissionHelper.inspect(context)
@@ -228,14 +228,14 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedButton(
-                onClick = onEditProfile,
+                onClick = onOpenSettings,
                 modifier = Modifier
                     .weight(1f)
                     .height(58.dp),
                 border = BorderStroke(1.dp, SaakshiBorder),
                 shape = RoundedCornerShape(12.dp),
             ) {
-                Text("Edit Profile", color = SaakshiWhite)
+                Text("Settings", color = SaakshiWhite)
             }
             OutlinedButton(
                 onClick = onOpenPermissions,
