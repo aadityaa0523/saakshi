@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.sherpa.onnx)
+    implementation(libs.litertlm.android)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

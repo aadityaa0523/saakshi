@@ -247,6 +247,7 @@ class RescueActivity : ComponentActivity() {
                                     placeLabel = null,
                                     minutesSinceCrash = elapsedMins,
                                     severity = snapshot.severityReport,
+                                    aiSceneDescription = snapshot.aiSceneDescription,
                                 )
                                 app.audioGuide.speakRaw(
                                     text = summary,
@@ -260,6 +261,9 @@ class RescueActivity : ComponentActivity() {
                             exportProofBundle = { app.rescueController.exportProofBundle() },
                             onHelperJoined = { name, photoHash ->
                                 app.rescueController.recordHelperJoined(name, photoHash)
+                            },
+                            onScenePhotoBytes = { jpegBytes ->
+                                app.describeScenePhotoAsync(jpegBytes)
                             },
                             onStartTransport = { app.rescueController.startTransport() },
                             onSimulateArrival = { app.rescueController.simulateHospitalArrival() },
@@ -421,6 +425,7 @@ private fun RescueGuideScreen(
     proofStore: ProofStore,
     exportProofBundle: () -> app.saakshi.core.ProofBundle,
     onHelperJoined: (String, String?) -> Unit,
+    onScenePhotoBytes: (ByteArray) -> Unit,
     onStartTransport: () -> Unit,
     onSimulateArrival: () -> Unit,
     onCloseIncident: () -> Unit,
@@ -538,6 +543,7 @@ private fun RescueGuideScreen(
                         proofStore = proofStore,
                         exportProofBundle = exportProofBundle,
                         onHelperJoined = onHelperJoined,
+                        onScenePhotoBytes = onScenePhotoBytes,
                         onStartTransport = onStartTransport,
                         onSimulateArrival = onSimulateArrival,
                         onCloseIncident = onCloseIncident,
@@ -747,7 +753,7 @@ private fun TraumaHandoffPanel(
         ((System.currentTimeMillis() - snapshot.crashTimestampMs) / 60_000L).coerceAtLeast(0L)
     } else 0L
 
-    val summaryText = remember(snapshot, profile, language) {
+        val summaryText = remember(snapshot, profile, language) {
         SummaryBuilder.buildSpokenSummary(
             language = language,
             profile = profile,
@@ -756,6 +762,7 @@ private fun TraumaHandoffPanel(
             placeLabel = null,
             minutesSinceCrash = elapsedMins,
             severity = snapshot.severityReport,
+            aiSceneDescription = snapshot.aiSceneDescription,
         )
     }
 
@@ -868,6 +875,7 @@ private fun ProofOfRescuePanel(
     proofStore: ProofStore,
     exportProofBundle: () -> app.saakshi.core.ProofBundle,
     onHelperJoined: (String, String?) -> Unit,
+    onScenePhotoBytes: (ByteArray) -> Unit,
     onStartTransport: () -> Unit,
     onSimulateArrival: () -> Unit,
     onCloseIncident: () -> Unit,
@@ -999,8 +1007,10 @@ private fun ProofOfRescuePanel(
                         ContextCompat.getMainExecutor(context),
                         object : ImageCapture.OnImageSavedCallback {
                             override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                                val sha = ProofChain.sha256Hex(file.readBytes())
+                                val bytes = file.readBytes()
+                                val sha = ProofChain.sha256Hex(bytes)
                                 onHelperJoined(helperNameInput, sha)
+                                onScenePhotoBytes(bytes)
                                 photoStatus = "Photo stored locally; SHA-256 ${sha.take(12)}.. added to chain."
                                 showPhotoCapture = false
                             }

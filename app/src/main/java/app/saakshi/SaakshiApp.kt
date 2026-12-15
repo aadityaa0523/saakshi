@@ -12,6 +12,7 @@ import app.saakshi.core.ScriptEngine
 import app.saakshi.core.SummaryBuilder
 import app.saakshi.data.SettingsRepository
 import app.saakshi.handoff.SmsSender
+import app.saakshi.llm.GemmaHelper
 import app.saakshi.proof.KeystoreSigner
 import app.saakshi.proof.ProofStore
 import app.saakshi.rescue.AudioGuide
@@ -73,6 +74,10 @@ class SaakshiApp : Application() {
     private var vadListener: VadListener? = null
     private var lidCheckedThisRescue = false
 
+    lateinit var gemmaHelper: GemmaHelper
+        private set
+    private var gemmaJob: Job? = null
+
     private val _guideLanguage = MutableStateFlow(AppLanguage.ENGLISH)
     val guideLanguage: StateFlow<AppLanguage> = _guideLanguage.asStateFlow()
 
@@ -90,6 +95,7 @@ class SaakshiApp : Application() {
         beaconController = BeaconController(applicationContext)
         audioGuide = AudioGuide(applicationContext)
         cprAudioPlayer = CprAudioPlayer(audioGuide)
+        gemmaHelper = GemmaHelper(applicationContext)
 
         val hospitalsJson = runCatching {
             assets.open("hospitals/hyderabad.json").bufferedReader().use { it.readText() }
@@ -134,6 +140,7 @@ class SaakshiApp : Application() {
                 rescueController.snapshot.value.countdownSecondsRemaining,
             )
             startCountdownTicker()
+            preloadGemmaAsync()
         }
         rescueController.onRescueStarted = {
             scriptEngine.reset()
@@ -160,7 +167,27 @@ class SaakshiApp : Application() {
     }
 
     fun areHeavyModelsLoaded(): Boolean =
-        (vadListener?.isRunning == true) || languageId.isLoaded || intentSpotter.isLoaded
+        (vadListener?.isRunning == true) || languageId.isLoaded || intentSpotter.isLoaded || gemmaHelper.isLoaded
+
+    fun describeScenePhotoAsync(jpegBytes: ByteArray) {
+        if (!gemmaHelper.isLoaded) return
+        appScope.launch(Dispatchers.IO) {
+            val desc = gemmaHelper.describeScenePhoto(jpegBytes) ?: return@launch
+            rescueController.updateAiSceneDescription(desc)
+            rescueController.appendDebugLog("Gemma AI description: $desc")
+        }
+    }
+
+    private fun preloadGemmaAsync() {
+        gemmaJob?.cancel()
+        gemmaJob = appScope.launch(Dispatchers.IO) {
+            val loaded = gemmaHelper.loadIfAvailable()
+            rescueController.appendDebugLog(
+                if (loaded) "Gemma 4 E2B loaded asynchronously during countdown."
+                else "Gemma 4 E2B skipped (model missing or low RAM).",
+            )
+        }
+    }
 
     fun dispatchEmergencySmsOnce(forceManual: Boolean = false) {
         if (!forceManual && smsSentForCurrentCrash) return
@@ -236,7 +263,17 @@ class SaakshiApp : Application() {
                 appScope.launch { rescueController.cancelRescue("voice_i_am_okay") }
             }
             RescueVoiceIntent.UNKNOWN -> {
-                audioGuide.playScriptLine(scriptEngine.currentLine(), _guideLanguage.value)
+                appScope.launch {
+                    val llmSelectedId = if (gemmaHelper.isLoaded) {
+                        gemmaHelper.chooseScriptLineId(result.transcript, scriptEngine.allIds())
+                    } else null
+                    val targetLine = if (llmSelectedId != null) {
+                        scriptEngine.jumpTo(llmSelectedId) ?: scriptEngine.currentLine()
+                    } else {
+                        scriptEngine.currentLine()
+                    }
+                    audioGuide.playScriptLine(targetLine, _guideLanguage.value)
+                }
             }
             else -> {
                 val lineId = result.intent.scriptLineId
@@ -249,10 +286,13 @@ class SaakshiApp : Application() {
     private fun stopSpeechAi() {
         speechJob?.cancel()
         speechJob = null
+        gemmaJob?.cancel()
+        gemmaJob = null
         vadListener?.stop()
         vadListener = null
         languageId.release()
         intentSpotter.release()
+        gemmaHelper.release()
     }
 
     private fun startCountdownTicker() {
