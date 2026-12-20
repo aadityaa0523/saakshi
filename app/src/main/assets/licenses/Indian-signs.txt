@@ -1,0 +1,35 @@
+Wikimedia Commons photographs used for offline practice and reproducible OCR checks.
+Each image is a 960 px Wikimedia-hosted rendition saved under a shorter filename.
+Images are otherwise unchanged. Each retains its own license. No endorsement is implied.
+
+metro.jpg | Rajdhani Park metro st. sign board | Ashish itct | CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Rajdhani_Park_metro_st._sign_board.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+highway.jpg | Road sign in Madhya Pradesh 01 | Bernard Gagnon | CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Road_sign_in_Madhya_Pradesh_01.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+
+station.jpg | New Delhi railway station board | MikeLynch | CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:New_Delhi_railway_station_board.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+
+terminal.jpg | Anand Vihar Terminal - Signboard | Kool Nerd 123 | CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Anand_Vihar_Terminal_-_Signboard.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+junction.jpg | Delhi Junction railway station board | Ravi Dwivedi | CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Delhi_Junction_railway_station_board.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+oblique.jpg | New Delhi railway station board, India | Ravi Dwivedi | CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:New_Delhi_railway_station_board,_India.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+warning.jpg | 'go slow' Traffic sign - Bangalore | Pappinupappi1001 | CC0 1.0
+https://commons.wikimedia.org/wiki/File:%27go_slow%27_Traffic_sign_-_Bangalore.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+curve.jpg | Road signs of villages in India | Billjones94 | CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Road_signs_of_villages_in_India.jpg
+https://creativecommons.org/licenses/by-sa/4.0/

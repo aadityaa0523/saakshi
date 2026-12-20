@@ -10,6 +10,7 @@ import kotlin.math.sqrt
 
 data class RawMotionReading(
     val timestampMs: Long,
+    val elapsedMs: Long,
     val ax: Double,
     val ay: Double,
     val az: Double,
@@ -35,20 +36,24 @@ class SensorAdapter(
     private val gyroscope: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
     private val barometer: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE)
 
-    private var lastGyro = DoubleArray(3)
+    private val bootWallMs = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()
+    private val lastGyro = DoubleArray(3)
+    private var gyroNs = -1L
+    private var pressureNs = -1L
     private var lastPressureHpa: Double? = null
     private var started = false
 
     val hasBarometer: Boolean
         get() = barometer != null
 
-    fun start() {
-        if (started || sensorManager == null) return
-        started = true
+    fun start(): Boolean {
+        if (started) return true
+        if (sensorManager == null || accelerometer == null) return false
+        started = runCatching {
+            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME)
+        }.getOrDefault(false)
+        if (!started) return false
         runCatching {
-            accelerometer?.let {
-                sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
-            }
             gyroscope?.let {
                 sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
             }
@@ -56,6 +61,7 @@ class SensorAdapter(
                 sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
             }
         }
+        return true
     }
 
     fun stop() {
@@ -65,24 +71,32 @@ class SensorAdapter(
     }
 
     override fun onSensorChanged(event: SensorEvent) {
+        if (!started) return
         when (event.sensor.type) {
             Sensor.TYPE_GYROSCOPE -> {
+                if (event.timestamp <= gyroNs) return
+                gyroNs = event.timestamp
                 lastGyro[0] = event.values[0].toDouble()
                 lastGyro[1] = event.values[1].toDouble()
                 lastGyro[2] = event.values[2].toDouble()
             }
             Sensor.TYPE_PRESSURE -> {
+                if (event.timestamp <= pressureNs) return
+                pressureNs = event.timestamp
                 lastPressureHpa = event.values[0].toDouble()
             }
             Sensor.TYPE_ACCELEROMETER -> {
                 val ax = event.values[0].toDouble()
                 val ay = event.values[1].toDouble()
                 val az = event.values[2].toDouble()
-                val gx = lastGyro[0]
-                val gy = lastGyro[1]
-                val gz = lastGyro[2]
+                // Gyroscope is supplementary. Never reuse old rotation or a future sample.
+                val fresh = gyroNs >= 0 && event.timestamp - gyroNs in 0..250_000_000L
+                val gx = if (fresh) lastGyro[0] else 0.0
+                val gy = if (fresh) lastGyro[1] else 0.0
+                val gz = if (fresh) lastGyro[2] else 0.0
                 val reading = RawMotionReading(
-                    timestampMs = System.currentTimeMillis(),
+                    timestampMs = bootWallMs + event.timestamp / 1_000_000L,
+                    elapsedMs = event.timestamp / 1_000_000L,
                     ax = ax,
                     ay = ay,
                     az = az,
@@ -91,7 +105,7 @@ class SensorAdapter(
                     gz = gz,
                     accelG = CrashDetector.accelMps2ToG(ax, ay, az),
                     gyroRadS = sqrt(gx * gx + gy * gy + gz * gz),
-                    pressureHpa = lastPressureHpa,
+                    pressureHpa = lastPressureHpa?.takeIf { event.timestamp - pressureNs in 0..2_000_000_000L },
                 )
                 onReading(reading)
             }

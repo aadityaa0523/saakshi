@@ -1,0 +1,35 @@
+Saakshi-arm64-debug.apk | 91565898 bytes | signature and 16 KiB zip alignment passed
+package: name='app.saakshi' versionCode='7' versionName='1.6.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+SHA-256 ed78b9c2e6595442bad181daa9e811ab6cef0e8627ae67e499376615b6c78e3a
+
+Drill manifest requests zero permissions.
+Saakshi-Drill.apk | 31029318 bytes | signature and 16 KiB zip alignment passed
+package: name='app.saakshi.drill' versionCode='7' versionName='1.6.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+SHA-256 b6111ac05860c25f7655e72f7015e4174cd100563fb9bd9da42e3f678f11b924
+
+Saakshi-test.apk | 2442353 bytes | signature and 16 KiB zip alignment passed
+package: name='app.saakshi.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+SHA-256 3fdf16429bf87606d8fc2799e2684a187d3059b99c17ec065fd582c972293dca
+
+Saakshi-Drill-test.apk | 1102488 bytes | signature and 16 KiB zip alignment passed
+package: name='app.saakshi.drill.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+SHA-256 b78529d9296be257a19db45832bf2253c1647100cd59d1b6830bfdb242d2294a
+
+App JVM results {'tests': 93, 'failures': 0, 'errors': 0, 'skipped': 0}
+
+Full app on SaakshiLab
+app.saakshi.HardwareReadinessTest:.
+app.saakshi.OpticalTransferTest:..
+app.saakshi.PhotoReadingTest:.
+app.saakshi.PracticeFlowTest:................
+
+Time: 183.548
+
+OK (20 tests)
+
+Drill subset on SaakshiLab
+app.saakshi.PracticeFlowTest:....
+
+Time: 31.155
+
+OK (4 tests)

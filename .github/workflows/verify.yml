@@ -1,0 +1,111 @@
+name: Verify Saakshi
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android app, unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install required Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
+      - name: Compile emulator tests, run JVM checks and build the APK
+        run: bash ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :drill:assembleDebug :drill:assembleDebugAndroidTest :drill:lintDebug --max-workers=2
+      - name: Verify debug signature and native library alignment
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+      - name: Check the practice-only manifest and signature
+        run: |
+          set -eu
+          apk=drill/build/outputs/apk/debug/drill-debug.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt2" dump permissions "$apk" > drill-permissions.txt
+          cat drill-permissions.txt
+          if grep -q 'uses-permission' drill-permissions.txt; then
+            echo "The shared training build must request no permissions"
+            exit 1
+          fi
+      - name: Check both offline readers and every practice photo in each APK
+        run: |
+          set -eu
+          for apk in app/build/outputs/apk/debug/app-debug.apk drill/build/outputs/apk/debug/drill-debug.apk; do
+            unzip -Z1 "$apk" > packaged-files.txt
+            for script in Latn Deva; do
+              grep -q "/${script}_ctc/optical/conv_model.fb$" packaged-files.txt
+              grep -q "/${script}_ctc/optical/lstm_model.fb$" packaged-files.txt
+            done
+            for asset in art/saakshi_night.png signs/{metro,highway,station,terminal,junction,oblique,warning,curve}.jpg licenses/Indian-signs.txt; do
+              unzip -p "$apk" "assets/$asset" | cmp - "app/src/main/assets/$asset"
+            done
+          done
+      - name: Keep the verified prototype and practice tests together
+        uses: actions/upload-artifact@v6
+        with:
+          name: saakshi-arm64-review
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            drill/build/outputs/apk/debug/drill-debug.apk
+            drill/build/outputs/apk/androidTest/debug/drill-debug-androidTest.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-reports
+          path: app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  simulator:
+    name: Kotlin runner and browser drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: laptop/package-lock.json
+      - run: npm ci --prefix laptop --ignore-scripts
+      - run: npm run check --prefix laptop
+      - name: Rebuild the offline photo review from the recorded evidence
+        run: node tools/build-sign-review.mjs
+      - run: bash ./gradlew -p checks test laptop --max-workers=2
+      - name: Check the single-file multilingual handoff and its QR codes
+        run: node tools/build-pocket.mjs --check
+      - name: Check all synthetic detector replays against the published results
+        run: |
+          java -cp 'laptop/.runtime/lib/*' tools/DetectorMatrix.java > "$RUNNER_TEMP/detector.csv"
+          diff --strip-trailing-cr docs/validation/round2-detector.csv "$RUNNER_TEMP/detector.csv"
+      - run: npm test --prefix laptop

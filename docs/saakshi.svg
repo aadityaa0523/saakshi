@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#527692"/><stop offset=".35" stop-color="#f9a875"/><stop offset=".58" stop-color="#ffd385"/><stop offset="1" stop-color="#f86436"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#102d36"/><stop offset=".25" stop-color="#102d36"/><stop offset=".43" stop-color="#102d36" stop-opacity=".83"/><stop offset=".65" stop-color="#102d36" stop-opacity="0"/></linearGradient>
+ <linearGradient id="road" x2=".2" y2="1"><stop stop-color="#ae7861"/><stop offset=".34" stop-color="#5e5961"/><stop offset="1" stop-color="#142f40"/></linearGradient>
+ <linearGradient id="jacket" x2="1" y2=".4"><stop stop-color="#f9a158"/><stop offset=".08" stop-color="#34505c"/><stop offset=".65" stop-color="#1b3442"/><stop offset="1" stop-color="#081b26"/></linearGradient>
+ <linearGradient id="helmet" x2=".85" y2=".4"><stop stop-color="#fffaa3"/><stop offset=".35" stop-color="#d9f56c"/><stop offset="1" stop-color="#7baf59"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe99d" stop-opacity=".9"/><stop offset="1" stop-color="#ffc468" stop-opacity="0"/></radialGradient>
+ <radialGradient id="lamp"><stop stop-color="#ff5926" stop-opacity=".98"/><stop offset="1" stop-color="#f14220" stop-opacity="0"/></radialGradient>
+ <pattern id="city" width="120" height="78" patternUnits="userSpaceOnUse"><path d="M0 78V40h17V19h8v-8h1v8h7v38h7V34h20v8h4V29h9V16h8v-2h4v2h5v40h6V36h18v42" fill="#465461"/><path stroke="#ffc38b" stroke-width="1.4" stroke-dasharray="2 4" d="M20 30h11m-11 9h9m16 6h14m15-20h8m-8 8h10m15 13h7"/></pattern>
+ <g id="lampPost"><path d="M-1 2h3l2 130h-8z" fill="#233d4a"/><path d="M0 4Q0-5 7-7l24-7" stroke="#233d4a" stroke-width="2.6"/><path d="M22-13l26-6-3 4-21 4" fill="#233d4a"/><path d="M27-11l16-4" stroke="#fff5ba" stroke-width="2.1"/></g>
+ <g id="palm" fill="#143744"><path d="M0 0Q-1 42 5 85h-8Q-7 40 0 0"/><path d="M1 0Q-22-24-31-1q14-9 31 3Q-29-5-30 17q11-11 29-14Q-19 6-15 28q4-16 17-24Q18 5 26 18 24-2 3 1q13-8 29-2Q20-20 3-1q6-12 15-20Q5-19 0-6q-5-9-16-10z"/></g>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".61" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v370H0z"/>
+<circle cx="766" cy="136" r="245" fill="url(#glow)"/>
+<circle cx="766" cy="136" r="62" fill="#fff0ac"/>
+<path d="M450 71l120-9 59 3 23 3 44 2-80 3zm385-25 110-4 55-9 48 1 99 8-84 3zm-76 100 81-5 91 4-132 4zm-94-38 36-6 72 4-57 3zm-151 14 112-3 92 6-107 1z" fill="#ffe1ad" opacity=".53"/>
+<path d="M280 204 520 93l86 35 36-9 38 23 45 11 30 13 54-18 39-17 35 6 62-28 36-17 24 9 46-20 87 28 63-11v146H280Z" fill="#a27166"/>
+<path d="M314 165 477 99l73 48 60 14 30-16 46 9 46 21 71-9 39-6 62-25 54-8 44 11 112-45 86-6v135H314Z" fill="#735e61"/>
+<path d="M300 128h900v94H300z" fill="url(#city)" opacity=".8"/>
+<path d="M340 166 498 116l62 32 96 36 54 8 72-1 96-10 100-35 122-21 100-10v131H360z" fill="#294856"/>
+<g fill="#173945">
+<path d="M0 88Q388 45 576 166l82 25 90 12 54-4q150-18 184-43l35 5 16-19 20 7 13-11 31 5 30-19 20 6 49-32v172H0Z"/>
+<path d="M1058 160q-17-48 20-44 16-42 37-21 33-37 55-20 13-34 30-15v125H1050z"/>
+</g>
+<use href="#palm" transform="translate(596 136) scale(.65)"/><use href="#palm" transform="translate(625 146) scale(.5)"/><use href="#palm" transform="translate(1155 49) scale(.93)"/><use href="#palm" transform="translate(1174 33) scale(1.2)"/>
+<path d="M0 196H693q57-2 119 0l388-5v180H0" fill="#1a3845"/>
+<path d="M768 194c148 3 2 16 92 26 112 12 273 20 340 33v117H196q224-91 490-135 179-31 52-41z" fill="url(#road)"/>
+<path d="M754 194q132 8-14 36L456 370H281q156-60 369-116 238-54 104-60Z" fill="#ffd986" opacity=".09"/>
+<g stroke-linejoin="round">
+<path d="M763 194q98 5 20 19T515 370" stroke="#ffd3a0" stroke-width="4" stroke-dasharray="6 6 10 9 22 15 36 27 57 35 90 40"/>
+<path d="M766 194c102 5 24 19 53 32l274 144" stroke="#ffe5b4" stroke-width="5" stroke-dasharray="7 9 11 12 29 26 53 33 71 50"/>
+<path d="M745 195Q849 208 697 234T265 370M785 195q75 5 55 14t119 19l241 38" stroke="#ffb46e" stroke-width="3"/>
+<path d="M1020 218 1200 235m-111-26 111-5M530 287l-99 39m264-55-171 93m567-63 109 25M870 249l107 50" stroke="#f9c9a2" stroke-opacity=".28" stroke-width="1.5"/>
+</g>
+<path d="m0 166 635 34 111 9-104 9L0 260zM880 203l320-41v59l-270-9z" fill="#102d39"/>
+<g stroke="#92a6a0" stroke-width="3"><path d="M1200 171 883 200l317 15m-149-26v22m67-31v35m-137-19v9M515 179l200 27-221 27"/></g>
+<use href="#lampPost" transform="translate(542 59) scale(1.15)"/><use href="#lampPost" transform="translate(634 123) scale(.65)"/><use href="#lampPost" transform="translate(692 158) scale(.34)"/><use href="#lampPost" transform="translate(724 177) scale(.17)"/>
+<use href="#lampPost" transform="translate(1149 22) scale(-1.28 1.28)"/><use href="#lampPost" transform="translate(1039 99) scale(-.66 .66)"/><use href="#lampPost" transform="translate(891 166) scale(-.23 .23)"/>
+<g transform="translate(979 55) rotate(-4)"><path d="M54 30v105M124 36v91" stroke="#30414a" stroke-width="6"/><rect width="158" height="66" rx="4" fill="#102b36"/><rect x="3" y="3" width="152" height="60" rx="3" fill="#086057" stroke="#e5f0d5" stroke-width="2"/><path d="M134 50V16l-10 12m10-12 10 12" stroke="#fff4d8" stroke-width="4"/><rect x="14" y="10" width="53" height="17" rx="2" fill="#ffca68"/><text x="21" y="23" font-family="Arial" font-weight="700" font-size="13" fill="#243336">NH 44</text><text x="13" y="49" font-family="Arial" font-weight="700" font-size="20" fill="#fff6dc">Bengaluru</text></g>
+<g fill="#142b38"><path d="M893 301q-88 22-195 69h502v-32l-185-23z"/><ellipse cx="918" cy="321" rx="121" ry="15" opacity=".8"/></g>
+<!-- Rear three-quarter motorcycle and rider, drawn in the scene coordinate system -->
+<g transform="translate(916 182) rotate(-8)">
+ <ellipse cx="8" cy="145" rx="112" ry="9" fill="#0a1e29"/>
+ <path d="M-30 67Q-69 65-72 106Q-71 155-33 137l24-21z" fill="#071723"/><path d="M-48 78q-18 11-14 37 4 23 17 19" stroke="#8d8f86" stroke-width="4"/>
+ <path d="M-72 3l-16-36m18 38-8-20M46 9l28-34" stroke="#0b202a" stroke-width="5"/><path d="M-84-23q-41-5-34-23l27 5zM68-19q4-25 35-23 4 20-35 23" fill="#0a202b"/><path d="M-115-43l21 5M83-37l16-3" stroke="#efa164" stroke-width="2"/>
+ <path d="M-65 5q-27 48 9 67l41 18 2 37 21-8 4-83 8-30z" fill="#091c29"/>
+ <path d="M-56 15q-15 12-7 34l15 8 12-34z" fill="#29434e"/>
+ <path d="M27 9q37 5 41 33L65 94l15 11-3 8H46L34 54z" fill="#0a1f2c"/><path d="M50 23q17 7 9 63" stroke="#314957" stroke-width="7"/>
+ <path d="M-81 15q-15-4-11-18l18-11 14-46q8-23 40-26l35-2q26 1 39 25l24 52 5 5-10 17-26-3-10-17L28 28-38 27l-7-46-15 27Z" fill="url(#jacket)" stroke="#091f29" stroke-width="3"/>
+ <path d="M-88-5l14-8 17-50 27-16m-41 42 15-22m-1 38 10-18" stroke="#efae6c" stroke-width="4"/>
+ <path d="m-49-60 24-15 42-1 23 10-15 14-53 2z" fill="#152b39"/>
+ <path d="m-53-55 22 12 53-1 20-13-3 8-16 13-56 2-20-12z" fill="#cee671"/>
+ <path d="M-35-29q36 7 66-4L26-1l-53 3z" fill="#142938"/><path d="M-40-7l11 15 55-5m-49-21 47 1M43-40l15 18M-39 14l65 3" stroke="#49606b" stroke-width="3"/>
+ <path d="M-30-102l1 24q28 16 47-1l-4-30" fill="#0d202c"/>
+ <path d="M-34-89q-19-32 4-51 27-19 49 1 19 22 0 49l-8 6-30 3z" fill="url(#helmet)" stroke="#132c35" stroke-width="3"/>
+ <path d="M-41-120q7-28 39-26l-15 7-11 12-5 30-9-8zM-23-130l12-10 10 1-11 12zM-30-99l54-5-6 14-36 4z" fill="#192d38"/>
+ <path d="M-40-119q7-26 34-27" stroke="#fff4b3" stroke-width="3"/><path d="M-20-103h32" stroke="#607d43" stroke-width="3"/>
+ <path d="M-45 31q-36 6-25 49l21 24-11 10 17 5 22-6-13-41 33-8zM-32 20l96 4 4 25-26 23-62-2-28-24z" fill="#0a1a25"/>
+ <path d="m-38 29 21-8 61-3 19 12-26 8-55-1z" fill="#334856"/>
+ <path d="M-16 81q0-15 17-20l29 1q13 5 14 23l1 38q0 25-15 30H6q-19 0-21-19z" fill="#07151e"/>
+ <path d="M-5 105v27q0 13 11 17m24-44 2 33" stroke="#243443" stroke-width="4"/>
+ <path d="M-22 67l-3 38 10 2 9-32M46 70l6 38m-12-11 8 5" stroke="#81a09b" stroke-width="5"/>
+ <path d="M53 77q28-2 27 15l-3 28q-10 14-28 0z" fill="#192f3c" stroke="#54616a" stroke-width="3"/><ellipse cx="64" cy="88" rx="12" ry="7" fill="#070f19" stroke="#96a69d" stroke-width="2"/>
+ <path d="m-23 42-17 8-12 2m98-9 16 2 19-1" stroke="#ffab4b" stroke-width="6"/>
+ <ellipse cy="50" cx="13" rx="59" ry="37" fill="url(#lamp)"/>
+ <path d="M-17 38h61l-7 17H-9z" fill="#ff4427" stroke="#a33925" stroke-width="2"/>
+ <path d="M-13 42h51l-5 6H-8z" fill="#fff0ad"/>
+ <path d="m-8 65 47 1-2 18-44-1z" fill="#ebdebc"/><path d="M-2 70h32M2 77h27" stroke="#39434b" stroke-width="3" stroke-dasharray="5 3"/>
+</g>
+<path d="M0 0h1200v370H0z" fill="url(#fade)"/>
+<path d="M0 0h1200v370H0z" filter="url(#grain)" opacity=".045"/>
+<g font-family="Segoe UI, Arial, sans-serif" transform="translate(58 0)">
+<path d="M0 64h10l6-13 9 25 7-12h11" stroke="#d1f97c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58" y="69" font-size="16" font-weight="700" letter-spacing="2.25" fill="#d1f97c">ROADSIDE RESCUE</text>
+<text y="163" fill="white" font-size="88" font-weight="700" letter-spacing="-4">Saakshi</text>
+<text y="222" fill="white" font-size="32" font-weight="600" letter-spacing="-1">The rider can’t speak.</text>
+<text y="263" fill="white" font-size="32" font-weight="600" letter-spacing="-1">Their phone can help you.</text>
+<text y="319" fill="#b6d3d4" font-size="17" font-weight="600" letter-spacing="1">ANDROID   /   ENGLISH   ·   हिन्दी   ·   తెలుగు</text>
+</g></svg>

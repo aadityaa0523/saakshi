@@ -3,272 +3,65 @@ package app.saakshi.ui.screens
 import android.Manifest
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.saakshi.ui.permissions.PermissionHelper
-import app.saakshi.ui.theme.SaakshiBlack
-import app.saakshi.ui.theme.SaakshiBorder
-import app.saakshi.ui.theme.SaakshiMutedText
-import app.saakshi.ui.theme.SaakshiRed
-import app.saakshi.ui.theme.SaakshiSuccessGreen
-import app.saakshi.ui.theme.SaakshiSurface
-import app.saakshi.ui.theme.SaakshiWhite
-import app.saakshi.ui.theme.SaakshiYellow
+import app.saakshi.ui.theme.*
 
 @Composable
-fun PermissionScreen(
-    onContinue: () -> Unit,
-) {
+fun PermissionScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var snapshot by remember { mutableStateOf(PermissionHelper.inspect(context)) }
-
-    DisposableEffect(lifecycleOwner, context) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                snapshot = PermissionHelper.inspect(context)
+    var state by remember { mutableStateOf(PermissionHelper.inspect(context)) }
+    var notice by remember { mutableStateOf("") }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        state = PermissionHelper.inspect(context)
+        notice = if (it.values.any { granted -> !granted }) "If Android stops asking, use App settings below." else ""
+    }
+    LifecycleResumeEffect(Unit) {
+        state = PermissionHelper.inspect(context)
+        onPauseOrDispose {}
+    }
+    fun open(intent: Intent) {
+        runCatching { context.startActivity(intent) }.onFailure { notice = "Open this phone’s Settings app to review access." }
+    }
+    fun details() = open(PermissionHelper.appDetailsSettingsIntent(context))
+    PhonePage {
+        Kicker("RIDE SETUP")
+        Text("Phone access", style = MaterialTheme.typography.headlineLarge, color = SaakshiWhite)
+        Panel {
+            Kicker("REQUIRED FOR MONITORING")
+            Note("Precise location provides speed during a ride. Notifications let you open or cancel an alert.")
+            if (!state.locationEnabled) Action("Turn on device location") { open(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            if (!state.fineLocation) Action("Allow precise location") {
+                request.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val singlePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) {
-        snapshot = PermissionHelper.inspect(context)
-    }
-
-    val multiPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) {
-        snapshot = PermissionHelper.inspect(context)
-    }
-
-    fun launchSafely(intent: Intent) {
-        runCatching { context.startActivity(intent) }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SaakshiBlack)
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = "PERMISSIONS",
-            style = MaterialTheme.typography.headlineLarge,
-            color = SaakshiYellow,
-        )
-        Text(
-            text = "Every permission is used locally for crash detection, alerts, or verification.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = SaakshiMutedText,
-        )
-
-        PermissionCard(
-            title = "Precise Location (While Riding)",
-            reason = "Measures riding speed drop during impact and attaches GPS coordinates to your family SMS and hospital proof.",
-            granted = snapshot.fineLocation,
-            actionLabel = "Grant Location",
-            onAction = {
-                multiPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                    ),
-                )
-            },
-        )
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            PermissionCard(
-                title = "Background Location (Recommended)",
-                reason = "Android requires a separate settings step ('Allow all the time') so GPS keeps updating if your screen locks or the app is minimized.",
-                granted = snapshot.backgroundLocation,
-                actionLabel = "Open Location Settings",
-                onAction = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || !snapshot.fineLocation) {
-                        launchSafely(PermissionHelper.appDetailsSettingsIntent(context))
-                    } else {
-                        singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    }
-                },
-            )
-        }
-
-        PermissionCard(
-            title = "Emergency SMS",
-            reason = "Sends one offline SMS with your location to your emergency contacts when rescue begins. Works without mobile data.",
-            granted = snapshot.sendSms,
-            actionLabel = "Grant SMS",
-            onAction = { singlePermissionLauncher.launch(Manifest.permission.SEND_SMS) },
-        )
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            PermissionCard(
-                title = "Notifications",
-                reason = "Shows the 'Saakshi is watching your ride' notification and triggers the crash countdown alert.",
-                granted = snapshot.postNotifications,
-                actionLabel = "Grant Notifications",
-                onAction = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-            )
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            PermissionCard(
-                title = "Full-Screen Lock-Screen Alert",
-                reason = "Android 14+ blocks lock-screen wakeups by default. Allow 'Full-screen notifications' so the countdown and beacon appear without your PIN.",
-                granted = snapshot.fullScreenIntent,
-                actionLabel = "Allow Full-Screen Intent",
-                onAction = { launchSafely(PermissionHelper.fullScreenIntentSettingsIntent(context)) },
-            )
-        }
-
-        PermissionCard(
-            title = "Camera (Verifier & Scene Photo)",
-            reason = "Used only when you open the offline Proof QR scanner or when a bystander chooses to take an optional crash-site photo. Off while riding.",
-            granted = snapshot.camera,
-            actionLabel = "Grant Camera",
-            onAction = { singlePermissionLauncher.launch(Manifest.permission.CAMERA) },
-        )
-
-        PermissionCard(
-            title = "Microphone (Milestone 7 Voice Rescue)",
-            reason = "Listens only during active rescue to pause the siren when someone speaks and switch to Hindi or Telugu. Never active while riding.",
-            granted = snapshot.recordAudio,
-            actionLabel = "Grant Microphone",
-            onAction = { singlePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-        )
-
-        PermissionCard(
-            title = "Battery Saver Exemption (Recommended)",
-            reason = "Aggressive phone battery managers can kill background ride sensors. Exempt Saakshi so riding detection stays alive.",
-            granted = snapshot.ignoringBatteryOptimizations,
-            actionLabel = "Exempt Battery Optimization",
-            onAction = { launchSafely(PermissionHelper.ignoreBatteryOptimizationIntent(context)) },
-        )
-
-        Button(
-            onClick = onContinue,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = if (snapshot.coreRideReady) "CONTINUE TO HOME" else "CONTINUE (CAN FINISH LATER)",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-@Composable
-private fun PermissionCard(
-    title: String,
-    reason: String,
-    granted: Boolean,
-    actionLabel: String,
-    onAction: () -> Unit,
-) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = SaakshiSurface,
-        border = BorderStroke(
-            width = 1.5.dp,
-            color = if (granted) SaakshiSuccessGreen else SaakshiBorder,
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = SaakshiWhite,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = if (granted) "ALLOWED" else "NEEDED",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (granted) SaakshiSuccessGreen else SaakshiYellow,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
+            if (!state.postNotifications) Action("Enable notifications") {
+                if (Build.VERSION.SDK_INT >= 33) request.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+                else details()
             }
-            Text(
-                text = reason,
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiMutedText,
-            )
-            if (!granted) {
-                OutlinedButton(
-                    onClick = onAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    border = BorderStroke(1.5.dp, SaakshiRed),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text(
-                        text = actionLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = SaakshiWhite,
-                    )
-                }
-            }
+            if (state.coreRideReady) Note("Ready • Location and alerts enabled", SaakshiSuccessGreen)
         }
+        Panel {
+            Kicker("OPTIONAL")
+            Note("SMS permission allows automatic alerts to saved contacts after the countdown. Carrier charges may apply. Delivery requires cellular service.")
+            if (!state.sendSms) Action("Allow automatic SMS") { request.launch(arrayOf(Manifest.permission.SEND_SMS)) }
+            else Note("Automatic SMS permitted", SaakshiSuccessGreen)
+            Note("Without full-screen access, tap the crash notification. Android may limit alerts while locked.")
+            if (!state.fullScreenIntent) Action("Review lock-screen access") { open(PermissionHelper.fullScreenIntentSettingsIntent(context)) }
+            if (!state.ignoringBatteryOptimizations) Action("Review battery settings") {
+                open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+            Note("Microphone enables offline voice search. Camera is optional for sign reading and QR verification. ML Kit processes images on the phone and may send usage and performance metrics to Google.")
+            if (!state.recordAudio) Action("Allow microphone") { request.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
+            if (!state.camera) Action("Allow camera") { request.launch(arrayOf(Manifest.permission.CAMERA)) }
+        }
+        if (notice.isNotBlank()) Note(notice, SaakshiYellow)
+        Action("App settings") { details() }
+        Action("Back to ride", primary = true, onClick = onContinue)
     }
 }

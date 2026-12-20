@@ -4,7 +4,6 @@ import app.saakshi.core.CrashDetectionEvent
 import app.saakshi.core.CrashDetector
 import app.saakshi.core.CrashSample
 import app.saakshi.core.HospitalArrival
-import app.saakshi.core.HospitalEntry
 import app.saakshi.core.HospitalProximity
 import app.saakshi.core.HospitalTracker
 import app.saakshi.core.ProofBundle
@@ -39,6 +38,8 @@ data class RescueSnapshot(
     val crashTimestampMs: Long = 0L,
     val currentLat: Double? = null,
     val currentLon: Double? = null,
+    val speedAvailable: Boolean = false,
+    val rideError: String? = null,
     val currentSpeedMps: Double = 0.0,
     val currentAccelG: Double = 1.0,
     val severityReport: SeverityReport? = null,
@@ -67,7 +68,9 @@ class RescueController(
     private val recordSigner: ((ByteArray) -> String)? = null,
     private val keyMaterialProvider: (() -> KeyMaterialSnapshot?)? = null,
 ) {
-    private val proofChain = ProofChain()
+    private var proofChain = ProofChain()
+    private var lastTelemetryMs = 0L
+    private var lastHospitalFix = 0L
     private val _snapshot = MutableStateFlow(RescueSnapshot())
     val snapshot: StateFlow<RescueSnapshot> = _snapshot.asStateFlow()
 
@@ -84,16 +87,60 @@ class RescueController(
     @Synchronized
     fun startRide() {
         val current = _snapshot.value.state
-        if (current == RescueState.RIDING) return
+        if (current != RescueState.IDLE) return
+        resetSession()
         crashDetector.reset()
         hospitalTracker.reset()
         transitionTo(RescueState.RIDING, RescueSubState.NONE, "ride_started")
     }
 
     @Synchronized
+    fun resetSession() {
+        if (_snapshot.value.state != RescueState.IDLE) return
+        proofChain = ProofChain()
+        _snapshot.value = RescueSnapshot()
+        lastTelemetryMs = 0
+        lastHospitalFix = 0
+    }
+
+    @Synchronized
+    fun rideFailed(message: String) {
+        stopRide()
+        // A confirmed countdown or rescue must survive the service. If the rider cancels,
+        // however, there is no longer a running service to return to.
+        signalLost()
+        _snapshot.update { it.copy(rideError = message) }
+    }
+
+    @Synchronized
+    fun signalLost(positionLost: Boolean = true) {
+        val snap = _snapshot.value
+        crashDetector.reset()
+        // Hospital proximity requires a fresh position, not motion or speed accuracy.
+        if (positionLost) {
+            hospitalTracker.reset()
+            lastHospitalFix = 0L
+        }
+        if (snap.state == RescueState.SUSPECTED) {
+            transitionTo(RescueState.RIDING, RescueSubState.NONE, "lost_sensor_continuity")
+        }
+        if (snap.speedAvailable || (positionLost && snap.currentLat != null) || snap.currentSpeedMps != 0.0) {
+            _snapshot.update {
+                it.copy(
+                    speedAvailable = false,
+                    currentSpeedMps = 0.0,
+                    currentLat = if (positionLost) null else it.currentLat,
+                    currentLon = if (positionLost) null else it.currentLon,
+                    nearestHospital = if (positionLost) null else it.nearestHospital,
+                )
+            }
+        }
+    }
+
+    @Synchronized
     fun stopRide() {
         val current = _snapshot.value.state
-        if (current == RescueState.IDLE) return
+        if (current != RescueState.RIDING && current != RescueState.SUSPECTED) return
         crashDetector.reset()
         hospitalTracker.reset()
         transitionTo(RescueState.IDLE, RescueSubState.NONE, "ride_stopped")
@@ -102,15 +149,27 @@ class RescueController(
 
     @Synchronized
     fun updateLocation(lat: Double, lon: Double, speedMps: Double) {
+        if (_snapshot.value.state == RescueState.IDLE) return
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+            signalLost()
+            return
+        }
+        val validSpeed = speedMps in 0.0..100.0
+        if (!validSpeed) signalLost(positionLost = false)
         val snap = _snapshot.value
-        val nearest = hospitalTracker.nearestHospital(lat, lon)
+        val nearest = if (snap.state == RescueState.RESCUE) {
+            hospitalTracker.nearestHospital(lat, lon)?.takeIf { it.distanceMeters <= 30_000 }
+        } else null
         var arrival = snap.hospitalArrival
 
-        if (snap.state == RescueState.RESCUE && arrival == null && snap.crashTimestampMs > 0L) {
+        if (snap.subState == RescueSubState.TRANSPORT && arrival == null && snap.crashTimestampMs > 0L) {
+            val time = clockMs()
+            if (time - lastHospitalFix !in 0L..5_000L) hospitalTracker.reset()
+            lastHospitalFix = time
             val detected = hospitalTracker.update(
                 lat = lat,
                 lon = lon,
-                timestampMs = clockMs(),
+                timestampMs = time,
                 crashTimestampMs = snap.crashTimestampMs,
             )
             if (detected != null) {
@@ -123,7 +182,8 @@ class RescueController(
             it.copy(
                 currentLat = lat,
                 currentLon = lon,
-                currentSpeedMps = speedMps,
+                speedAvailable = validSpeed,
+                currentSpeedMps = if (validSpeed) speedMps else 0.0,
                 nearestHospital = nearest,
                 hospitalArrival = arrival,
             )
@@ -134,24 +194,17 @@ class RescueController(
     fun onCrashSample(sample: CrashSample, lat: Double? = null, lon: Double? = null) {
         val effectiveLat = lat ?: _snapshot.value.currentLat
         val effectiveLon = lon ?: _snapshot.value.currentLon
-        val nearest = if (effectiveLat != null && effectiveLon != null) {
-            hospitalTracker.nearestHospital(effectiveLat, effectiveLon)
-        } else {
-            _snapshot.value.nearestHospital
-        }
-        _snapshot.update {
-            it.copy(
-                currentLat = effectiveLat,
-                currentLon = effectiveLon,
-                currentSpeedMps = sample.speedMps,
-                currentAccelG = sample.accelMagnitudeG,
-                nearestHospital = nearest,
-            )
-        }
-
         val currentState = _snapshot.value.state
-        if (currentState != RescueState.RIDING && currentState != RescueState.SUSPECTED) {
-            return
+        if (currentState != RescueState.RIDING && currentState != RescueState.SUSPECTED) return
+        // Acceleration is processed at full rate. Publish display telemetry at most four times per second.
+        if (sample.timestampMs - lastTelemetryMs >= 250 && sample.speedMps.isFinite() &&
+            sample.accelMagnitudeG.isFinite()
+        ) {
+            lastTelemetryMs = sample.timestampMs
+            _snapshot.update {
+                it.copy(currentLat = effectiveLat, currentLon = effectiveLon,
+                    currentSpeedMps = sample.speedMps, currentAccelG = sample.accelMagnitudeG)
+            }
         }
 
         when (val event = crashDetector.process(sample)) {
@@ -183,7 +236,7 @@ class RescueController(
                 )
             }
             is CrashDetectionEvent.StartCountdown -> {
-                beginCountdown(event.report, effectiveLat, effectiveLon)
+                beginCountdown(event.report)
             }
             CrashDetectionEvent.CancelledToRiding -> {
                 transitionTo(
@@ -203,12 +256,13 @@ class RescueController(
         lat: Double? = _snapshot.value.crashLat,
         lon: Double? = _snapshot.value.crashLon,
     ) {
+        if (_snapshot.value.state !in setOf(RescueState.RIDING, RescueState.SUSPECTED)) return
         val now = clockMs()
         _snapshot.update {
             it.copy(
                 severityReport = report,
                 countdownSecondsRemaining = RescueSnapshot.DEFAULT_COUNTDOWN_SECONDS,
-                crashTimestampMs = if (it.crashTimestampMs > 0L) it.crashTimestampMs else now,
+                crashTimestampMs = if (it.state == RescueState.SUSPECTED) it.crashTimestampMs else now,
                 crashLat = lat ?: it.crashLat,
                 crashLon = lon ?: it.crashLon,
             )
@@ -224,10 +278,10 @@ class RescueController(
     }
 
     @Synchronized
-    fun tickCountdown(): Int {
+    fun tickCountdown(secondsElapsed: Int = 1): Int {
         val current = _snapshot.value
         if (current.state != RescueState.COUNTDOWN) return current.countdownSecondsRemaining
-        val next = (current.countdownSecondsRemaining - 1).coerceAtLeast(0)
+        val next = (current.countdownSecondsRemaining - secondsElapsed.coerceAtLeast(0)).coerceAtLeast(0)
         _snapshot.update { it.copy(countdownSecondsRemaining = next) }
         if (next == 0) {
             onCountdownExpired()
@@ -236,7 +290,7 @@ class RescueController(
     }
 
     @Synchronized
-    fun onCountdownExpired() {
+    fun onCountdownExpired(requestedEarly: Boolean = false) {
         val current = _snapshot.value
         if (current.state != RescueState.COUNTDOWN) return
         val now = clockMs()
@@ -245,12 +299,13 @@ class RescueController(
             ts = now,
             lat = current.crashLat ?: current.currentLat,
             lon = current.crashLon ?: current.currentLon,
-            payload = mapOf("countdownSec" to RescueSnapshot.DEFAULT_COUNTDOWN_SECONDS.toString()),
+            payload = mapOf("countdownSec" to (RescueSnapshot.DEFAULT_COUNTDOWN_SECONDS - current.countdownSecondsRemaining).toString(),
+                "trigger" to if (requestedEarly) "help_button" else "timer"),
         )
         transitionTo(
             nextState = RescueState.RESCUE,
             nextSubState = RescueSubState.BEACON,
-            reason = "countdown_expired",
+            reason = if (requestedEarly) "help_requested" else "countdown_expired",
             lat = current.crashLat ?: current.currentLat,
             lon = current.crashLon ?: current.currentLon,
         )
@@ -284,6 +339,7 @@ class RescueController(
     @Synchronized
     fun recordHelperJoined(helperName: String, photoSha256: String? = null) {
         val snap = _snapshot.value
+        if (snap.state != RescueState.RESCUE || snap.helperName.isNotBlank()) return
         val cleaned = helperName.trim().ifBlank { "Good Samaritan" }
         val payload = buildMap {
             put("helperName", cleaned)
@@ -312,7 +368,7 @@ class RescueController(
     @Synchronized
     fun startTransport() {
         val snap = _snapshot.value
-        if (snap.state != RescueState.RESCUE) return
+        if (snap.state != RescueState.RESCUE || snap.subState == RescueSubState.TRANSPORT || snap.hospitalArrival != null) return
         appendRecord(
             type = ProofEventType.TRANSPORT_STARTED,
             ts = clockMs(),
@@ -321,32 +377,6 @@ class RescueController(
             payload = mapOf("helperName" to snap.helperName.ifBlank { "Good Samaritan" }),
         )
         transitionTo(RescueState.RESCUE, RescueSubState.TRANSPORT, "transport_started")
-    }
-
-    @Synchronized
-    fun simulateHospitalArrival(hospitalOverride: HospitalEntry? = null) {
-        val snap = _snapshot.value
-        if (snap.state != RescueState.RESCUE) return
-        val target = hospitalOverride
-            ?: snap.nearestHospital?.hospital
-            ?: HospitalEntry("AIG Hospitals, Gachibowli", 17.4426, 78.3665)
-        val now = clockMs()
-        val crashTs = if (snap.crashTimestampMs > 0L) snap.crashTimestampMs else now - 12 * 60_000L
-        val elapsedMins = ((now - crashTs).coerceAtLeast(0L)) / 60_000L
-        val arrival = HospitalArrival(
-            hospital = target,
-            distanceMeters = 25.0,
-            minutesSinceCrash = elapsedMins,
-            withinGoldenHour = elapsedMins < 60L,
-        )
-        _snapshot.update {
-            it.copy(
-                currentLat = target.lat,
-                currentLon = target.lon,
-                hospitalArrival = arrival,
-            )
-        }
-        recordHospitalArrivalInternal(arrival, target.lat, target.lon)
     }
 
     @Synchronized
@@ -367,7 +397,7 @@ class RescueController(
 
     @Synchronized
     fun exportProofBundle(): ProofBundle {
-        val material = keyMaterialProvider?.invoke()
+        val material = runCatching { keyMaterialProvider?.invoke() }.getOrNull()
         return ProofBundle(
             version = 1,
             publicKeyDerBase64 = material?.publicKeyDerBase64.orEmpty(),
@@ -379,10 +409,17 @@ class RescueController(
 
     @Synchronized
     fun cancelRescue(reason: String = "false_alarm_rider_cancelled") {
+        if (_snapshot.value.state != RescueState.COUNTDOWN) return
         crashDetector.reset()
         hospitalTracker.reset()
+        _snapshot.update { RescueSnapshot(state = it.state, logEntries = it.logEntries,
+            proofHeadHash = it.proofHeadHash, rideError = it.rideError) }
         transitionTo(RescueState.CANCELLED, RescueSubState.NONE, reason)
-        transitionTo(RescueState.RIDING, RescueSubState.NONE, "false_alarm_returned_to_riding")
+        if (_snapshot.value.rideError == null) {
+            transitionTo(RescueState.RIDING, RescueSubState.NONE, "false_alarm_returned_to_riding")
+        } else {
+            transitionTo(RescueState.IDLE, RescueSubState.NONE, "monitoring_unavailable")
+        }
         onRescueStoppedOrCancelled?.invoke()
     }
 
@@ -452,9 +489,19 @@ class RescueController(
             signer = recordSigner,
         )
         _snapshot.update {
+            val clearCandidate = prev == RescueState.SUSPECTED && nextState != RescueState.COUNTDOWN
+            val stopped = nextState == RescueState.IDLE
             it.copy(
                 state = nextState,
                 subState = nextSubState,
+                crashLat = if (clearCandidate) null else it.crashLat,
+                crashLon = if (clearCandidate) null else it.crashLon,
+                crashTimestampMs = if (clearCandidate) 0L else it.crashTimestampMs,
+                currentLat = if (stopped) null else it.currentLat,
+                currentLon = if (stopped) null else it.currentLon,
+                nearestHospital = if (stopped) null else it.nearestHospital,
+                speedAvailable = !stopped && it.speedAvailable,
+                currentSpeedMps = if (stopped) 0.0 else it.currentSpeedMps,
                 lastTransitionMs = now,
                 proofHeadHash = proofChain.headHash,
                 logEntries = proofChain.records,

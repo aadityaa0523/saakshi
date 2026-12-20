@@ -2,10 +2,12 @@ package app.saakshi.ui.permissions
 
 import android.Manifest
 import android.app.NotificationManager
+import android.location.LocationManager
+import app.saakshi.service.NotificationHelper
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -16,7 +18,7 @@ import androidx.core.content.ContextCompat
  */
 data class PermissionSnapshot(
     val fineLocation: Boolean,
-    val backgroundLocation: Boolean,
+    val locationEnabled: Boolean,
     val sendSms: Boolean,
     val postNotifications: Boolean,
     val fullScreenIntent: Boolean,
@@ -25,23 +27,22 @@ data class PermissionSnapshot(
     val ignoringBatteryOptimizations: Boolean,
 ) {
     val coreRideReady: Boolean
-        get() = fineLocation && sendSms && postNotifications && fullScreenIntent
+        get() = fineLocation && locationEnabled && postNotifications
 }
 
 object PermissionHelper {
     fun inspect(context: Context): PermissionSnapshot {
         val fine = hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
-        val background = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            hasPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-        } else {
-            fine
-        }
+        val locationEnabled = context.getSystemService(LocationManager::class.java)?.isLocationEnabled == true
         val sms = hasPermission(context, Manifest.permission.SEND_SMS)
-        val notifications = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             hasPermission(context, Manifest.permission.POST_NOTIFICATIONS)
         } else {
             true
         }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val notifications = allowed && manager?.areNotificationsEnabled() == true &&
+            manager.getNotificationChannel(NotificationHelper.COUNTDOWN_CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
         val fsi = canUseFullScreenIntent(context)
         val camera = hasPermission(context, Manifest.permission.CAMERA)
         val audio = hasPermission(context, Manifest.permission.RECORD_AUDIO)
@@ -50,7 +51,7 @@ object PermissionHelper {
 
         return PermissionSnapshot(
             fineLocation = fine,
-            backgroundLocation = background,
+            locationEnabled = locationEnabled,
             sendSms = sms,
             postNotifications = notifications,
             fullScreenIntent = fsi,
@@ -72,7 +73,7 @@ object PermissionHelper {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             Intent(
                 Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                Uri.parse("package:${context.packageName}"),
+                "package:${context.packageName}".toUri(),
             )
         } else {
             appDetailsSettingsIntent(context)
@@ -82,13 +83,7 @@ object PermissionHelper {
     fun appDetailsSettingsIntent(context: Context): Intent =
         Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:${context.packageName}"),
-        )
-
-    fun ignoreBatteryOptimizationIntent(context: Context): Intent =
-        Intent(
-            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            Uri.parse("package:${context.packageName}"),
+            "package:${context.packageName}".toUri(),
         )
 
     private fun hasPermission(context: Context, permission: String): Boolean =

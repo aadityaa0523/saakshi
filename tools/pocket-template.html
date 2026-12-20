@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Saakshi • Two people, one phone</title>
+<style>
+:root{color-scheme:dark;--gold:#ffcb05;--ink:#0b0c0f;--paper:#f8f9fa;font:16px/1.33 system-ui,sans-serif;background:var(--ink);color:var(--paper)}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{min-height:100vh;min-height:100svh;display:grid;place-items:center}main{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,540px);padding:10px 12px}
+header,footer,.line,.actions,.languages{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header strong{font-size:1.28rem;letter-spacing:-.05em}header strong:before{content:'///';font-style:italic;margin-right:9px;color:var(--gold);letter-spacing:-2px}
+header span,.line{font-size:.79rem;font-weight:800}header span{color:var(--gold)}header{padding:1px 5px}
+button,summary{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;color:inherit;min-height:48px;border:none;border-radius:12px;padding:9px 12px;background:#26282d}button:focus-visible,summary:focus-visible{outline:3px solid #0aa8d6;outline-offset:2px}
+button:active{transform:scale(.975)}button:hover{box-shadow:inset 0 0 0 2px currentColor}button[hidden]{display:none}
+article{display:flex;flex-direction:column;gap:10px}section{display:grid;align-content:start;gap:10px;padding:15px;border-radius:22px;background:#1a1c21}
+#helper{background:var(--gold);color:var(--ink)}.line{text-transform:uppercase;letter-spacing:.02em}.line b:before{content:'// ';font-style:italic}.line span{text-align:right}#witness .line{color:var(--gold)}
+h2{font-size:clamp(1.25rem,5.5vw,1.76rem);letter-spacing:-.035em;line-height:1.18}h2:lang(hi),h2:lang(te){letter-spacing:0;line-height:1.35}
+p{font-size:.97rem}#brief{white-space:pre-line;font-size:.89rem}#hint{color:#d5d7dc}
+.languages button,.actions button{flex:1}.actions{align-items:stretch;flex-wrap:wrap}.actions button{flex-basis:36%;min-width:min(100%,110px)}
+.languages{gap:5px}.languages button{padding:6px 3px;font-size:.95rem}#helper .languages button{background:#e5b703}#helper .languages [aria-pressed=true],#helper .actions button:first-child{background:var(--ink);color:white}
+#helper .actions button{background:white;color:var(--ink)}#witness .languages [aria-pressed=true],#witness .actions button,footer button:last-child{background:var(--gold);color:var(--ink)}
+.turned{transform:rotate(180deg)}.actions:empty,#history:empty{display:none}#history{font-weight:600;font-size:.87rem;color:var(--gold)}
+footer button{font-size:.93rem;flex:1;padding:8px 4px}footer button:last-child{flex:1.45}
+aside{display:none}dialog{width:min(93vw,454px);background:#17191d;color:var(--paper);padding:20px;border:1px solid #3a3b42;border-radius:22px;max-height:94dvh}dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog h2{color:var(--gold);margin-bottom:12px}dialog img{display:block;width:min(100%,40vh);height:auto;margin:16px auto;background:white;image-rendering:pixelated}dialog p{white-space:pre-line}dialog form{margin-top:15px}dialog button{width:100%}dialog small{display:block;color:#d4d5da;margin:12px 0}
+@media (min-width:900px){main{grid-template-columns:1fr minmax(440px,500px);width:min(1120px,95%);align-items:center;gap:7vw;padding:20px 12px}aside{display:block}aside h1{font-size:clamp(2.55rem,4.2vw,4.2rem);letter-spacing:-.06em;line-height:1.06}aside h1 span{color:var(--gold)}aside p{margin-top:24px;font-size:1.17rem;line-height:1.48;color:#caccd2;max-width:35ch}aside small{font-size:.92rem;color:#a7abb4;display:block;margin-top:38px;max-width:39ch}}
+@media (max-height:745px),(max-width:360px){section{padding:12px;gap:7px;border-radius:17px}article{gap:7px}main{padding:6px 8px}p,#brief{font-size:.86rem}h2{font-size:1.24rem}.line,header span{font-size:.72rem}.languages button{font-size:.875rem}footer button{font-size:.85rem}}
+#level{width:100%;text-align:left;color:var(--gold);background:#202125;border:1px solid #51472b;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#level:after{content:"›";font-size:1.4rem;line-height:1}#crossing .languages{margin:10px 0 17px}#crossing button{margin-top:6px}#crossing #choices{display:grid;gap:5px;margin:15px 0}#choices button{text-align:left;background:#32353c;padding:14px}#choices button:only-child{background:var(--gold);color:var(--ink)}#crossing p{color:#dadce1;white-space:pre-line}#levelBack{background:transparent;text-decoration:underline}#crossing small{font-weight:700;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<main>
+<aside><h1>“I’ll call.”<br><span>Did anyone<br>reach 112?</span></h1>
+<p>One person reads each half. Tap <b>I can call</b>, then <b>No answer</b>. Ask someone else. What can the witness report now?</p>
+<p>Now try <b>Flyover check</b>. Choose the upper road, pass the phone and have someone pick the lower road. See what goes into the QR.</p>
+<small>This is an offline practice exercise. It cannot place a call or request help. The full Android app adds sensors and on-device sign reading.</small></aside>
+<article>
+<header><strong>Saakshi</strong><span>OFFLINE PRACTICE</span></header>
+<section id="helper">
+<div class="line"><b></b><span></span></div><div class="languages"></div>
+<h2 id="ask" aria-live="polite"></h2><div class="actions"></div><p id="brief"></p></section>
+<section id="witness">
+<div class="line"><b></b><span></span></div><div class="languages"></div>
+<h2 id="response" aria-live="polite"></h2><p id="hint"></p><div class="actions"></div><p id="history"></p></section>
+<footer><button id="flip" aria-pressed="false">Flip helper</button><button id="reset">Reset</button><button id="show">Show QR</button></footer>
+<button id="level">Flyover check</button>
+</article>
+</main>
+<dialog id="crossing" aria-labelledby="levelTitle">
+<small id="role"></small>
+<div class="languages"></div>
+<h2 id="levelTitle" tabindex="-1" aria-live="polite"></h2>
+<p id="levelNote"></p><div id="choices"></div>
+<button id="levelBack"></button></dialog>
+<dialog id="report" aria-labelledby="title"><h2 id="title">Practice only</h2>
+<div class="languages"></div><img id="scan" alt="Practice QR. Full text below."><p id="summary"></p>
+<small>Fictional exercise. The QR contains the text above. A person's reply cannot confirm dispatch.</small>
+<button id="close">Back to drill</button></dialog>
+<noscript>Enable JavaScript in your browser to try this practice exercise. It never places a call.</noscript>
+<script>
+'use strict';
+const pack=/*KOTLIN_DATA*/null;
+const $=id=>document.getElementById(id);
+const names={en:'English',hi:'हिन्दी',te:'తెలుగు'};
+const labels={
+ en:['Helper','Witness','Drill • Do not call','No answer','Helper left','Show QR','Back to drill','Reset','Flip helper'],
+ hi:['सहायक','गवाह','अभ्यास • कॉल न करें','जवाब नहीं मिला','सहायक चला गया','QR दिखाएँ','वापस','रीसेट','पलटें'],
+ te:['సహాయకుడు','సాక్షి','సాధన • కాల్ చేయవద్దు','స్పందన లేదు','సహాయకుడు వెళ్లిపోయారు','QR చూపించు','వెనుకకు','రీసెట్','తిప్పండి']
+};
+const roadCopy={
+ en:['Flyover check','Where is the rider?','On the flyover','Below the flyover','I can’t tell','Pass the phone','Your choice is hidden. Ask the other person to answer independently.','I’m the second reader','Clear and check again','Back to drill','Same map pin, two roads. Choose the rider’s road.','The phone cannot verify who answered or which road the rider is on.','Keep the level unknown.'],
+ hi:['फ्लाईओवर जाँच','सवार कहाँ हैं?','फ्लाईओवर पर','फ्लाईओवर के नीचे','मुझे पता नहीं','दूसरे को फ़ोन दें','आपका जवाब छिपा है। दूसरे व्यक्ति को खुद जवाब देने दें।','मैं दूसरा व्यक्ति हूँ','हटाकर फिर जाँचें','वापस','एक पिन, दो सड़कें। सवार की सड़क चुनें।','फ़ोन सड़क की पुष्टि नहीं कर सकता।','स्तर अज्ञात रखें।'],
+ te:['ఫ్లైఓవర్ తనిఖీ','వాహనదారు ఎక్కడ ఉన్నారు?','ఫ్లైఓవర్ పైన','ఫ్లైఓవర్ కింద','నాకు తెలియదు','ఫోన్ మరొకరికి ఇవ్వండి','మీ జవాబు దాచాం. రెండో వ్యక్తిని స్వయంగా ఎంచుకోనివ్వండి.','నేను రెండో వ్యక్తిని','తొలగించి మళ్లీ చూడండి','వెనుకకు','ఒకే పిన్, రెండు రోడ్లు. వాహనదారి రోడ్డును ఎంచుకోండి.','ఫోన్ రోడ్డును నిర్ధారించలేదు.','స్థాయి తెలియదని చెప్పండి.']
+};
+const languages={helper:'en',witness:'en',report:'en',crossing:'en'};
+let level='UNCHECKED',first='',step='first';
+function drawRoad(){
+  const l=languages.crossing, t=roadCopy[l];
+  translate('crossing');
+  $('role').textContent=labels[l][2]+(step==='first'?'  /  1':step==='second'?'  /  2':'');
+  $('levelBack').textContent=t[9];$('choices').replaceChildren();
+  const action=(name,click)=>{
+    const b=document.createElement('button');b.textContent=name;
+    b.onclick=()=>{click();render();drawRoad();$('levelTitle').focus()};
+    $('choices').append(b);
+  };
+  if(step==='result'){
+    $('levelTitle').textContent=pack.reports[l][status][level].line;
+    $('levelNote').textContent=t[['ON','BELOW'].includes(level)?11:12];
+    action(t[8],()=>{step='first';first='';level='UNCHECKED'});
+  }else if(step==='pass'){
+    $('levelTitle').textContent=t[5];$('levelNote').textContent=t[6];
+    action(t[7],()=>{step='second'});
+  }else{
+    $('levelTitle').textContent=t[1];$('levelNote').textContent=t[10];
+    ['ON','BELOW','UNSURE'].forEach((choice,i)=>action(t[i+2],()=>{
+      if(step==='first'){
+        first=choice;step='pass';level=pack.levels[first+'|'];languages.crossing=languages.helper;
+      }else{
+        level=pack.levels[first+'|'+choice];step='result';first='';languages.crossing=languages.witness;
+      }
+    }));
+  }
+}
+$('level').onclick=()=>{
+  first='';step=level==='UNCHECKED'?'first':'result';languages.crossing=languages.witness;
+  drawRoad();$('crossing').showModal();
+};
+$('levelBack').onclick=()=>$('crossing').close();
+$('crossing').onclose=()=>{first='';render()};
+let phase='ASK',status='none',missed=0,left=0;
+function languageButtons(side) {
+  const box=$(side).querySelector('.languages');
+  for (const lang in names){
+    const b=document.createElement('button');b.textContent=names[lang];b.lang=lang;
+    b.addEventListener('click',()=>{languages[side]=lang;side==='report'?renderReport():side==='crossing'?drawRoad():render()});box.append(b);
+  }
+}
+function translate(side) {
+  const el=$(side);el.lang=languages[side];
+  for(const b of el.querySelectorAll('.languages button'))b.setAttribute('aria-pressed',String(b.lang===el.lang));
+  if(side==='report'||side==='crossing')return;
+  el.querySelector('b').textContent=labels[el.lang][side==='helper'?0:1];
+  el.querySelector('span').textContent=labels[el.lang][2];
+  el.querySelector('.actions').replaceChildren();
+}
+function advance(id,from) {
+  if (phase!==from || !Object.hasOwn(pack.graph[phase],id))return;
+  phase=pack.graph[phase][id];
+  if(phase==='FAILED')missed++;
+  if(phase==='UNREACHABLE')left++;
+  if(phase==='VOLUNTEERED'||phase==='CONFIRM')status='offer';
+  if(phase==='FAILED')status='failed';
+  if(phase==='REACHED')status='reached';
+  if(phase==='UNREACHABLE')status='none';
+  render();
+}
+function render(){
+  translate('helper');translate('witness');
+  const state=pack.data[phase],h=state[languages.helper],w=state[languages.witness],current=phase;
+  $('ask').textContent=h.question;
+  const brief=h.brief.split('\n').slice(1);
+  if(level!=='UNCHECKED')brief.splice(1,0,pack.reports[languages.helper][status][level].line);
+  $('brief').textContent=brief.join('\n');
+  $('level').textContent=pack.reports[languages.witness][status][level].line||roadCopy[languages.witness][0];
+  $('response').textContent=w.answer;$('hint').textContent=w.hint;
+  const t=labels[languages.witness];
+  $('history').textContent=[missed?t[3]+' × '+missed:'',left?t[4]+' × '+left:''].filter(Boolean).join('   /   ');
+  $('show').textContent=t[5];$('reset').textContent=t[7];$('flip').textContent=t[8];
+  document.querySelector('footer').lang=languages.witness;
+  for(const item of h.choices){
+    const side=['ASK_ANOTHER','LOST_TOUCH'].includes(item.id)?'witness':'helper';
+    const b=document.createElement('button');
+    b.textContent=state[languages[side]].choices.find(c=>c.id===item.id).label;
+    b.addEventListener('click',()=>advance(item.id,current));
+    $(side).querySelector('.actions').append(b);
+  }
+}
+function renderReport(){
+  translate('report');const lang=languages.report;const r=pack.reports[lang][status][level];
+  $('title').textContent=labels[lang][2];$('close').textContent=labels[lang][6];
+  $('summary').textContent=r.text;$('scan').src=r.image;
+}
+$('show').onclick=()=>{languages.report=languages.witness;renderReport();$('report').showModal()};
+$('close').onclick=()=>$('report').close();
+$('flip').onclick=()=>{$('flip').setAttribute('aria-pressed',String($('helper').classList.toggle('turned')))};
+$('reset').onclick=()=>{
+  phase='ASK';status='none';left=missed=0;level='UNCHECKED';first='';step='first';$('helper').classList.remove('turned');
+  $('flip').setAttribute('aria-pressed','false');render();
+};
+for (const side of Object.keys(languages))languageButtons(side);
+render();
+</script>
+</body>
+</html>

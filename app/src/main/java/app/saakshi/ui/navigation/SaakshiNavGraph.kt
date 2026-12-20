@@ -1,6 +1,11 @@
 package app.saakshi.ui.navigation
 
 import android.os.BatteryManager
+import android.content.Intent
+import app.saakshi.rescue.RescueActivity
+import app.saakshi.core.RescueState
+import app.saakshi.ui.permissions.PermissionHelper
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +33,7 @@ import app.saakshi.service.RescueController
 import app.saakshi.service.RidingService
 import app.saakshi.ui.screens.DemoScreen
 import app.saakshi.ui.screens.HomeScreen
+import app.saakshi.ui.screens.WitnessScreen
 import app.saakshi.ui.screens.OnboardingScreen
 import app.saakshi.ui.screens.PermissionScreen
 import app.saakshi.ui.screens.SettingsScreen
@@ -39,6 +45,7 @@ object Routes {
     const val ONBOARDING = "onboarding"
     const val PERMISSIONS = "permissions"
     const val HOME = "home"
+    const val WITNESS = "witness"
     const val DEMO = "demo"
     const val VERIFIER = "verifier"
     const val SETTINGS = "settings"
@@ -49,6 +56,8 @@ fun SaakshiNavGraph(
     settingsRepository: SettingsRepository,
     rescueController: RescueController,
     proofStore: ProofStore,
+    witnessRequested: Boolean = false,
+    consumeWitnessRequest: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as SaakshiApp
@@ -71,31 +80,35 @@ fun SaakshiNavGraph(
         return
     }
 
-    // Sync persisted ride state & threshold into RescueController/RidingService on startup.
     LaunchedEffect(settings.impactThresholdG) {
         rescueController.updateThresholdG(settings.impactThresholdG.toDouble())
     }
-    LaunchedEffect(settings.isRideActive) {
-        if (settings.isRideActive) {
-            rescueController.startRide()
-            RidingService.start(context)
-        } else {
-            RidingService.stop(context)
-            rescueController.stopRide()
-        }
+    // The foreground service owns live state. A saved preference cannot resurrect an interrupted ride.
+    fun showRescue() {
+        context.startActivity(Intent(context, RescueActivity::class.java))
     }
-
-    val startRoute = if (settings.profile.isOnboardingComplete()) {
-        Routes.HOME
-    } else {
-        Routes.ONBOARDING
+    LifecycleResumeEffect(rescueSnapshot.state) {
+        if (rescueSnapshot.state == RescueState.COUNTDOWN || rescueSnapshot.state == RescueState.RESCUE) showRescue()
+        onPauseOrDispose {}
     }
 
     val navController = rememberNavController()
 
+    LaunchedEffect(witnessRequested) {
+        if (witnessRequested) {
+            // An entry shortcut may only show the witness card. Never displace active rescue,
+            // replace an open incident, request a permission, or place a call.
+            if (rescueController.snapshot.value.state == RescueState.IDLE &&
+                navController.currentDestination?.route == Routes.HOME) {
+                navController.navigate(Routes.WITNESS) { launchSingleTop = true }
+            }
+            consumeWitnessRequest()
+        }
+    }
+
     NavHost(
         navController = navController,
-        startDestination = startRoute,
+        startDestination = Routes.HOME,
     ) {
         composable(Routes.ONBOARDING) {
             OnboardingScreen(
@@ -103,13 +116,14 @@ fun SaakshiNavGraph(
                 onSaveProfile = { profile ->
                     scope.launch {
                         settingsRepository.saveOnboardingProfile(profile)
-                        val nextRoute = if (settings.profile.isOnboardingComplete()) {
+                        val nextRoute = if (PermissionHelper.inspect(context).coreRideReady) {
                             Routes.HOME
                         } else {
                             Routes.PERMISSIONS
                         }
                         navController.navigate(nextRoute) {
-                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                            popUpTo(Routes.HOME)
+                            launchSingleTop = true
                         }
                     }
                 },
@@ -120,7 +134,8 @@ fun SaakshiNavGraph(
             PermissionScreen(
                 onContinue = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.PERMISSIONS) { inclusive = true }
+                        popUpTo(Routes.HOME)
+                        launchSingleTop = true
                     }
                 },
             )
@@ -129,26 +144,33 @@ fun SaakshiNavGraph(
         composable(Routes.HOME) {
             HomeScreen(
                 settings = settings,
+                onLanguage = { lang ->
+                    scope.launch {
+                        settingsRepository.setPreferredLanguage(lang)
+                        app.setGuideLanguage(lang)
+                    }
+                },
                 rescueSnapshot = rescueSnapshot,
                 onToggleRide = { active ->
                     scope.launch {
-                        settingsRepository.setRideActive(active)
                         if (active) {
                             rideStartBatteryPct = runCatching {
                                 context.getSystemService(BatteryManager::class.java)
                                     ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
                             }.getOrNull()
                             rideStartTimeMs = System.currentTimeMillis()
-                            rescueController.startRide()
                             RidingService.start(context)
                         } else {
                             rideStartBatteryPct = null
                             rideStartTimeMs = null
-                            RidingService.stop(context)
                             rescueController.stopRide()
+                            if (rescueController.snapshot.value.state == RescueState.IDLE) RidingService.stop(context)
                         }
                     }
                 },
+                onWitness = { navController.navigate(Routes.WITNESS) { launchSingleTop = true } },
+                onProfile = { navController.navigate(Routes.ONBOARDING) },
+                onRescue = { showRescue() },
                 onOpenDemo = { navController.navigate(Routes.DEMO) },
                 onOpenVerifier = { navController.navigate(Routes.VERIFIER) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -156,12 +178,13 @@ fun SaakshiNavGraph(
             )
         }
 
+        composable(Routes.WITNESS) {
+            WitnessScreen(settings.profile.preferredLanguage) { navController.popBackStack() }
+        }
+
         composable(Routes.DEMO) {
             DemoScreen(
-                rescueSnapshot = rescueSnapshot,
-                rescueController = rescueController,
-                heavyModelsLoaded = app.areHeavyModelsLoaded(),
-                onOpenVerifier = { navController.navigate(Routes.VERIFIER) },
+                initialLanguage = settings.profile.preferredLanguage,
                 onBack = { navController.popBackStack() },
             )
         }
@@ -187,12 +210,14 @@ fun SaakshiNavGraph(
                 onEditProfileAndContacts = { navController.navigate(Routes.ONBOARDING) },
                 onDeleteAllData = {
                     scope.launch {
-                        RidingService.stop(context)
                         rescueController.stopRide()
-                        proofStore.clearAll()
+                        if (rescueController.snapshot.value.state != RescueState.IDLE) return@launch
+                        RidingService.stop(context)
+                        rescueController.resetSession()
+                        app.clearSavedProofs()
                         settingsRepository.clearAllData()
-                        navController.navigate(Routes.ONBOARDING) {
-                            popUpTo(0) { inclusive = true }
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.HOME) { inclusive = true }
                         }
                     }
                 },

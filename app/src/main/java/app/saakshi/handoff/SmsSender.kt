@@ -36,7 +36,7 @@ object SmsSender {
         }
 
         val manager = resolveSmsManager(context)
-            ?: return SmsDispatchResult(contacts.size, 0, "SmsManager unavailable on this device.")
+            ?: return SmsDispatchResult(contacts.size, 0, "Choose a default SMS SIM or check service.")
 
         var sent = 0
         var lastError: String? = null
@@ -52,7 +52,7 @@ object SmsSender {
                 }
                 sent++
             }.onFailure { err ->
-                lastError = err.message ?: err::class.java.simpleName
+                lastError = "Phone could not queue the message."
             }
         }
         return SmsDispatchResult(contacts.size, sent, lastError)
@@ -60,17 +60,14 @@ object SmsSender {
 
     private fun resolveSmsManager(context: Context): SmsManager? {
         return runCatching {
+            val defaultSub = SubscriptionManager.getDefaultSmsSubscriptionId()
+            if (!SubscriptionManager.isValidSubscriptionId(defaultSub)) return null
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val defaultSub = SubscriptionManager.getDefaultSmsSubscriptionId()
                 val base = context.getSystemService(SmsManager::class.java)
-                if (defaultSub != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                    base?.createForSubscriptionId(defaultSub) ?: base
-                } else {
-                    base
-                }
+                base?.createForSubscriptionId(defaultSub)
             } else {
                 @Suppress("DEPRECATION")
-                SmsManager.getDefault()
+                SmsManager.getSmsManagerForSubscriptionId(defaultSub)
             }
         }.getOrNull()
     }

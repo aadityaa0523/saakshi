@@ -1,0 +1,13 @@
+language,fix,width_px,verdict,elapsed_ms
+en,false,640,EXACT,381
+en,false,320,EXACT,184
+en,true,640,EXACT,313
+en,true,320,EXACT,179
+hi,false,640,EXACT,182
+hi,false,320,EXACT,127
+hi,true,640,EXACT,156
+hi,true,320,EXACT,165
+te,false,640,EXACT,167
+te,false,320,EXACT,138
+te,true,640,EXACT,165
+te,true,320,EXACT,131

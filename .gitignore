@@ -10,6 +10,7 @@
 .DS_Store
 /build
 /app/build
+/drill/build
 /captures
 .externalNativeBuild
 .cxx
@@ -17,3 +18,15 @@ local.properties
 *.jks
 *.keystore
 release-keystore.properties
+
+# Local test artefacts from the KAAN Python project
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.venv/
+/laptop/node_modules/
+/laptop/.runtime/
+
+# Private competition review and local delivery files
+/output/judging/
+/output/shortlist/

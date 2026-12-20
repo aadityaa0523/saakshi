@@ -22,7 +22,14 @@ object MiniJsonParser {
             while (!isAtEnd && text[pos].isWhitespace()) pos++
         }
 
+        private var depth = 0
+
         fun readValue(): Any? {
+            require(++depth <= 32) { "JSON nesting too deep" }
+            return try { readNext() } finally { depth-- }
+        }
+
+        private fun readNext(): Any? {
             skipWhitespace()
             require(!isAtEnd) { "Unexpected end of JSON" }
             return when (val ch = text[pos]) {

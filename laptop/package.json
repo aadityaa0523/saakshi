@@ -1,0 +1,24 @@
+{
+  "name": "saakshi-local-drill",
+  "private": true,
+  "description": "Offline web assets for the Saakshi Kotlin practice runner",
+  "scripts": {
+    "start": "java -Xmx160m -Djava.awt.headless=true -cp \".runtime/lib/*\" app.saakshi.laptop.RunnerKt",
+    "check": "node --check web/app.js && prettier --check web/app.js web/index.html web/style.css *.mjs",
+    "test": "node --test ui.test.mjs observer.test.mjs && node verify.mjs --isolated",
+    "format": "prettier --write web/app.js web/index.html web/style.css *.mjs"
+  },
+  "prettier": {
+    "endOfLine": "lf",
+    "printWidth": 100,
+    "singleQuote": true
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.2.6",
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

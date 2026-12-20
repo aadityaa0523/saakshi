@@ -67,7 +67,7 @@ class CrashDetectorTest {
     }
 
     @Test
-    fun `real crash trace triggers suspected then countdown after 10s stillness`() {
+    fun `synthetic crash trace triggers suspected then countdown after 10s stillness`() {
         val detector = CrashDetector()
         val events = mutableListOf<CrashDetectionEvent>()
 

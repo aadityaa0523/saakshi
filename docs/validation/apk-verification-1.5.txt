@@ -1,0 +1,19 @@
+Saakshi-arm64-debug.apk | Latin and Devanagari optical models present, 8 photographs and license file byte-checked
+Saakshi-arm64-debug.apk | 89364192 bytes | signature and zipalign passed
+package: name='app.saakshi' versionCode='6' versionName='1.5.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36' native-code: 'arm64-v8a'
+SHA-256 e6f08177770a0fb4d102d14c4ea412d9720ee765a8f567aa9fd948891b2cad00
+
+Saakshi-test.apk | 2434765 bytes | signature and zipalign passed
+package: name='app.saakshi.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36'
+SHA-256 0fe2bfd437f953e9c18bb63825657d538cc519ec1bc605e8e210fefbb52af603
+
+Saakshi-Drill.apk | Latin and Devanagari optical models present, 8 photographs and license file byte-checked
+No uses-permission entries in Drill manifest
+Saakshi-Drill.apk | 28926694 bytes | signature and zipalign passed
+package: name='app.saakshi.drill' versionCode='6' versionName='1.5.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36' native-code: 'arm64-v8a'
+SHA-256 be7f0250349dad113299458bcccddbc7b365f1f1e7143936623588e086f6b298
+
+Saakshi-Drill-test.apk | 1098954 bytes | signature and zipalign passed
+package: name='app.saakshi.drill.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36'
+SHA-256 24873a4b85c9cfad2742be1c1e7ea2f2ab9e30c8d5725183c25ac0b09db6564a
+

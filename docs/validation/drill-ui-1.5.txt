@@ -1,0 +1,12 @@
+
+app.saakshi.HardwareReadinessTest:.
+app.saakshi.OpticalTransferTest:.
+app.saakshi.PhotoReadingTest:.
+app.saakshi.PracticeFlowTest:............
+app.saakshi.drill.DrillLaunchTest:.
+
+Time: 102.928
+
+OK (16 tests)
+
+

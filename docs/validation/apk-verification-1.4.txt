@@ -1,0 +1,16 @@
+Saakshi-arm64-debug.apk | 86831666 bytes | signature and zipalign passed
+package: name='app.saakshi' versionCode='5' versionName='1.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36' native-code: 'arm64-v8a'
+SHA-256 58ebede17455da8aa27b01b715088ea5539c15041fbc4d96e71f238a8fe17525
+
+Saakshi-test.apk | 2384377 bytes | signature and zipalign passed
+package: name='app.saakshi.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36'
+SHA-256 d7b15889fb8093fda71da85446cbae27c6bc38b317cf968380d2793dc979a86c
+
+Saakshi-Drill.apk | 27317395 bytes | signature and zipalign passed
+package: name='app.saakshi.drill' versionCode='5' versionName='1.4.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36' native-code: 'arm64-v8a'
+SHA-256 adde5f72e22ac36e94c67cb768103622440ac5feef571c56f55baba70c0c2ee2
+
+Saakshi-Drill-test.apk | 1061720 bytes | signature and zipalign passed
+package: name='app.saakshi.drill.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' targetSdkVersion:'36'
+SHA-256 87ca2038d91f29767f7c05a8d991e57a41a3cfac78bb3f63cabb7bcc8da5f950
+

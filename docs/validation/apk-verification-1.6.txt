@@ -1,0 +1,18 @@
+Saakshi-arm64-debug.apk | night artwork, eight photos and credits match source, both readers present
+Saakshi-arm64-debug.apk | 91508682 bytes | signature and alignment passed
+package: name='app.saakshi' versionCode='7' versionName='1.6.0'
+SHA-256 7a27a474317c63675f765077f691184da0dcef8ac05436252ca2474ca29c01ce
+
+Saakshi-test.apk | 2437225 bytes | signature and alignment passed
+package: name='app.saakshi.test' versionCode='' versionName=''
+SHA-256 929ffe684171dadfe9a569118a682caf5f3e0420a220588f329c3e58c876ee97
+
+Saakshi-Drill.apk | night artwork, eight photos and credits match source, both readers present
+No uses-permission entries in Drill manifest
+Saakshi-Drill.apk | 31215914 bytes | signature and alignment passed
+package: name='app.saakshi.drill' versionCode='7' versionName='1.6.0'
+SHA-256 2f64c5a695b9cdbe3f459082589c997b71393261df454f1009b9de7cc00aa72c
+
+Saakshi-Drill-test.apk | 1100172 bytes | signature and alignment passed
+package: name='app.saakshi.drill.test' versionCode='' versionName=''
+SHA-256 99435aa8a871cac93ffccfeec10398e98bb10777eb343c5a08f972e088c10565

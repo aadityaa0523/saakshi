@@ -77,7 +77,6 @@ class KeystoreSigner {
             Attempt(strongBox = false, attest = false),
         )
         for (attempt in attempts) {
-            if (attempt.strongBox && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) continue
             val ok = tryGenerate(attempt.strongBox, attempt.attest)
             if (ok) return true
         }
@@ -97,7 +96,7 @@ class KeystoreSigner {
             if (attest) {
                 builder.setAttestationChallenge("saakshi-proof-v1".toByteArray(Charsets.UTF_8))
             }
-            if (strongBox && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (strongBox) {
                 builder.setIsStrongBoxBacked(true)
             }
             kpg.initialize(builder.build())

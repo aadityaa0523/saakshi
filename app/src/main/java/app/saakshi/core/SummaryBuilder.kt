@@ -52,17 +52,11 @@ object SummaryBuilder {
         severity: SeverityReport?,
     ): String {
         val rider = profile.name.ifBlank { "Rider" }
-        val blood = profile.bloodGroup.label
-        val coords = if (lat != null && lon != null) {
-            val latStr = String.format(Locale.US, "%.5f", lat)
-            val lonStr = String.format(Locale.US, "%.5f", lon)
-            "$latStr,$lonStr https://maps.google.com/?q=$latStr,$lonStr"
-        } else {
-            "Location unavailable"
-        }
-        val impact = severity?.let { String.format(Locale.US, "%.1fg", it.peakG) } ?: "impact"
-        return "SAAKSHI EMERGENCY: Possible two-wheeler crash for $rider (Blood: $blood, $impact). " +
-            "Location: $coords. Responder guide & siren active."
+        val coords = formatCoordinates(lat, lon, separator = ",")?.let {
+            "Last incident fix $it https://maps.google.com/?q=$it"
+        } ?: "Location unavailable"
+        return "Saakshi • Possible two-wheeler crash. ${rider.take(40)} did not cancel the alert. " +
+            "Please check on them. $coords. Emergency response unconfirmed."
     }
 
     fun buildTraumaQrJson(
@@ -81,7 +75,7 @@ object SummaryBuilder {
             append("\"v\":1,")
             append("\"rider\":").append(quote(profile.name.ifBlank { "Unknown" })).append(',')
             append("\"blood\":").append(quote(profile.bloodGroup.label)).append(',')
-            append("\"allergies\":").append(quote(profile.allergies.ifBlank { "None" })).append(',')
+            append("\"allergies\":").append(quote(profile.allergies.ifBlank { "Unknown" })).append(',')
             append("\"crashTs\":").append(crashTimestampMs).append(',')
             append("\"lat\":").append(latJson).append(',')
             append("\"lon\":").append(lonJson).append(',')

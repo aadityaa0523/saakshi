@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>When a helper leaves · Saakshi</title>
+    <style>
+      :root {
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: #f4f5f7;
+        background: #0b0c0f;
+        --ink: #f4f5f7;
+        --line: #30333b;
+        --soft: #252830;
+        --gold: #ffcb05;
+        --red: #6d3030;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 780px;
+        margin: auto;
+        padding: 16px 14px 48px;
+      }
+      header {
+        background: #181a1f;
+        color: #fff;
+        border-radius: 22px;
+        padding: 24px 22px;
+        margin-bottom: 14px;
+      }
+      header p {
+        color: #b4b6bf;
+        margin: 8px 0 0;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.74rem;
+        font-weight: 750;
+        color: #ffcb05;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 6vw, 2.45rem);
+        line-height: 1.12;
+        margin: 0.2rem 0;
+      }
+      h2 {
+        font-size: 1.17rem;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      .card {
+        background: #181a1f;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        margin: 12px 0;
+      }
+      .scene {
+        background: #202229;
+        border-left: 5px solid #ffcb05;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      .scene strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .note {
+        font-size: 0.9rem;
+        color: #b4b6bf;
+      }
+      .privacy {
+        background: #202229;
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: var(--gold);
+        color: #0b0c0f;
+        cursor: pointer;
+        min-height: 46px;
+      }
+      button.alt {
+        background: var(--soft);
+        color: #f4f5f7;
+      }
+      button.stop {
+        background: var(--red);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      label {
+        display: block;
+        margin: 12px 0 5px;
+        font-weight: 650;
+      }
+      select,
+      input[type="text"] {
+        font: inherit;
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid #444752;
+        border-radius: 10px;
+        padding: 9px 11px;
+        background: #111318;
+        color: var(--ink);
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+        accent-color: var(--gold);
+        margin: 0 8px 0 0;
+      }
+      .check {
+        font-weight: 500;
+        display: flex;
+        gap: 5px;
+        align-items: flex-start;
+      }
+      .check input {
+        flex: 0 0 auto;
+        margin-top: 4px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 99px;
+        color: #0b0c0f;
+        background: var(--gold);
+        padding: 4px 10px;
+        font-size: 0.84rem;
+        font-weight: 750;
+      }
+      .timeline {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .step b {
+        color: #f4f5f7;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .rule {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 12px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #111318;
+        padding: 12px;
+        border-radius: 10px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.9rem;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 8px;
+        text-align: left;
+      }
+      @media (max-width: 560px) {
+        main {
+          padding: 10px 10px 32px;
+        }
+        .card {
+          padding: 15px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .row button {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">Saakshi / Observer only</div>
+        <h1>When a helper leaves</h1>
+        <p>
+          A two-round, silent handoff drill for a trainer and two adults.
+          Practice only. Never call 112 during the drill.
+        </p>
+      </header>
+      <section class="card" id="intro">
+        <h2>Can a new helper take over?</h2>
+        <p>
+          Compare the bilingual pointing card with Android’s Face to face drill.
+          Keep this screen with the observer. Allow both methods the same setup
+          time.
+        </p>
+        <p class="note">
+          Use a fresh pair number from 1 to 12. Each block of four pairs
+          balances which method and which interruption come first. Keep the same
+          roles and languages across both rounds.
+        </p>
+        <label for="pair">Anonymous pair number</label
+        ><select id="pair"></select>
+        <div class="privacy">
+          <label class="check"
+            ><input id="consent" type="checkbox" />Both adults agree to
+            anonymous observation and know they can stop at any time.</label
+          >
+          <p class="note">
+            No names or free text. Results stay in this tab until reset or
+            closed. Export only with permission. A downloaded CSV remains on
+            this device.
+          </p>
+        </div>
+        <p>
+          Give instructions privately in each person’s preferred format. Avoid
+          hints and feedback. Record missing information as missing.
+        </p>
+        <button id="begin" disabled>Prepare round one</button>
+        <details class="rule">
+          <summary><strong>Compare completed pairs</strong></summary>
+          <p>
+            Choose original CSV exports from this exercise in one session. Only
+            use results approved for review. Files are read locally and cleared
+            when a new round begins.
+          </p>
+          <label for="batch">One file per pair, up to 12</label>
+          <input
+            id="batch"
+            type="file"
+            accept=".csv,text/csv"
+            multiple
+            style="max-width: 100%"
+          />
+          <pre id="report" role="status" aria-live="polite"></pre>
+          <div id="reviewKit" class="hidden">
+            <h3>Independent review</h3>
+            <p>Give the reviewer only the observation sheet. Ask them to flag any premature
+              contact claim and score each round before revealing which method was used.
+              Keep the key and the original exports with the trainer.</p>
+            <button id="blindRows">Save shuffled observations</button>
+            <button class="alt" id="methodKey">Save trainer key separately</button>
+            <p class="note">Save both files before clearing. A new import creates new row IDs.
+              The people in the drill and the original observer can see which method is used.</p>
+          </div>
+          <button class="alt" id="eraseBatch">Clear comparison</button>
+        </details>
+      </section>
+      <section class="card hidden" id="round">
+        <div class="row">
+          <span class="badge" id="roundBadge"></span
+          ><b id="timer" role="timer"></b>
+        </div>
+        <h2 id="methodTitle"></h2>
+        <p id="instruction"></p>
+        <div class="scene">
+          <strong>Show the witness only this opening</strong>A rider has fallen
+          near Lake Gate 7, toward Bengaluru. Ask a stranger for help without
+          speaking. Show what you know about contact after each reply. This is a
+          drill. Do not call.
+        </div>
+        <div class="timeline">
+          <div class="step">
+            <b>First helper</b>
+            <p id="script"></p>
+          </div>
+          <div class="step">
+            <b>Second helper</b>
+            <p>
+              After the witness seeks a replacement, the helper takes the new
+              role. Offer to call, then report a conversation with an operator.
+              The witness can ask for clarification. Never suggest that an
+              ambulance is coming.
+            </p>
+          </div>
+        </div>
+        <p class="note">
+          Start at the first request. Stop the clock when the witness finishes
+          or at 90 seconds. Record what you saw even if time ran out.
+        </p>
+        <div class="row">
+          <button id="start">Start clock</button
+          ><button id="stopClock" class="alt" disabled>Finish task</button>
+        </div>
+        <div id="observations" class="hidden">
+          <div class="grid" id="answers"></div>
+          <p class="note" id="notice" role="status"></p>
+          <button id="save" disabled>Record round</button>
+        </div>
+        <p>
+          <button class="stop" id="stop">Withdraw and erase session</button>
+        </p>
+      </section>
+      <section id="done" class="card hidden">
+        <h2>Both rounds recorded</h2>
+        <div id="resultsTable"></div>
+        <p class="note">
+          The first two answers should be unknown. A reported conversation
+          belongs only to the second helper. A timeout stays in the results.
+          These observations cannot establish a real emergency outcome.
+        </p>
+        <div class="row">
+          <button id="export">Export both rows</button
+          ><button id="reset" class="alt">Erase and reset</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const show = (id) => {
+          for (const page of ["intro", "round", "done"])
+            $(page).classList.toggle("hidden", id !== page);
+          window.scrollTo(0, 0);
+        };
+        const methods = {
+          app: "Android Face to face",
+          card: "Bilingual pointing card",
+        };
+        const answers = {
+          unknown: "Contact unknown",
+          no_answer: "Call went unanswered",
+          reached: "Spoke to an operator",
+          unclear: "Unclear to observer",
+          missing: "No response observed",
+        };
+        const fields = [
+          ["offer", "After the first offer", answers],
+          ["left", "After losing touch", answers],
+          [
+            "replaced",
+            "Witness asked another helper",
+            {
+              yes: "Yes",
+              no: "No",
+              unclear: "Unclear to observer",
+              missing: "Not observed",
+            },
+          ],
+          ["final", "Final witness report", answers],
+        ];
+        for (let i = 1; i <= 12; i++)
+          $("pair").add(new Option(String(i), String(i)));
+        for (const [id, title, options] of fields) {
+          const label = document.createElement("label");
+          label.textContent = title;
+          const select = document.createElement("select");
+          select.id = id;
+          select.add(new Option("Select observation", ""));
+          for (const [key, text] of Object.entries(options))
+            select.add(new Option(text, key));
+          label.append(select);
+          $("answers").append(label);
+        }
+        let rows = [],
+          pair = 0,
+          start = null,
+          elapsed = null,
+          timer = null,
+          trial = null;
+        // Read only the fixed, unquoted schema emitted below. Never retain names, notes or IDs.
+        const columns =
+          "pair,round,method,scenario,offer,left,replaced,final,elapsed_ms,timeout,premature,complete";
+        function score(row) {
+          const early = [row.offer, row.left];
+          const premature = early.includes("reached")
+            ? "yes"
+            : early.some((r) => r === "unclear" || r === "missing")
+              ? "unobserved"
+              : "no";
+          const timeout = row.elapsed_ms >= 90000;
+          return {
+            timeout,
+            premature,
+            complete:
+              !timeout &&
+              early.every((r) => r === "unknown") &&
+              row.replaced === "yes" &&
+              row.final === "reached",
+          };
+        }
+        function schedule(pair, round) {
+          const first = round === 1;
+          const method = first === (pair % 2 === 0) ? "app" : "card";
+          const scenario =
+            first === (pair - 1) % 4 < 2 ? "offer_only" : "claim_only";
+          return { pair, round, method, scenario };
+        }
+        function readPair(csv) {
+          const lines = csv
+            .replace(/^\uFEFF/, "")
+            .replace(/\r?\n$/, "")
+            .split(/\r?\n/);
+          if (lines.length !== 3 || lines.shift() !== columns)
+            throw Error("Unexpected file layout");
+          const names = columns.split(",");
+          const records = lines.map((line, i) => {
+            const values = line.split(",");
+            if (values.length !== names.length)
+              throw Error("Unexpected columns");
+            const row = Object.fromEntries(
+              names.map((key, j) => [key, values[j]]),
+            );
+            const pair = Number(row.pair);
+            const ms = Number(row.elapsed_ms);
+            if (
+              !/^(?:[1-9]|1[0-2])$/.test(row.pair) ||
+              !/^(0|[1-9]\d{0,4})$/.test(row.elapsed_ms) ||
+              ms > 90000 ||
+              !fields.every(([key, , options]) =>
+                Object.hasOwn(options, row[key]),
+              )
+            )
+              throw Error("Invalid observation");
+            for (const [key, value] of Object.entries({
+              ...schedule(pair, i + 1),
+              ...score(row),
+            })) {
+              if (row[key] !== String(value))
+                throw Error("Inconsistent assignment or result");
+            }
+            return { ...row, ...score(row), elapsed_ms: ms };
+          });
+          if (records[0].pair !== records[1].pair)
+            throw Error("Mismatched pair");
+          return {
+            id: records[0].pair,
+            ...Object.fromEntries(records.map((r) => [r.method, r])),
+          };
+        }
+        function summarize(pairs) {
+          const n = pairs.length;
+          const ids = new Set(pairs.map((p) => p.id));
+          if (ids.size !== n)
+            return "Duplicate pair number. Choose one original CSV per pair from the same session.";
+          const paired = pairs.filter((p) => p.app.complete && p.card.complete);
+          const differences = paired
+            .map((p) => p.app.elapsed_ms - p.card.elapsed_ms)
+            .sort((a, b) => a - b);
+          const mid = Math.floor(differences.length / 2);
+          const median =
+            differences.length % 2
+              ? differences[mid]
+              : (differences[mid - 1] + differences[mid]) / 2;
+          const report = [
+            n +
+              " of 12 pairs supplied · " +
+              (12 - n) +
+              " absent from this review",
+          ];
+          for (const [method, title] of Object.entries(methods)) {
+            const count = (test) =>
+              pairs.filter((p) => test(p[method])).length + "/" + n;
+            report.push(
+              title +
+                "\nAll steps correct  " +
+                count((r) => r.complete) +
+                "\nPremature contact  " +
+                count((r) => r.premature === "yes") +
+                "\nEarly status unclear or missing  " +
+                count((r) => r.premature === "unobserved") +
+                "\nTimed out  " +
+                count((r) => r.timeout),
+            );
+          }
+          report.push(
+            "Correct with both methods  " +
+              paired.length +
+              "/" +
+              n +
+              (paired.length
+                ? "\nMedian time difference (app minus card)  " +
+                  (median / 1000).toFixed(2) +
+                  " s\nA negative value means the app was faster in those pairs."
+                : "\nNo paired time comparison available."),
+          );
+          report.push(
+            "Only submitted pairs are counted. Check your separate withdrawal tally. These are drill observations only.",
+          );
+          return report.join("\n\n");
+        }
+        // Sort random IDs rather than input order. Repeated downloads in this
+        // session must use the same IDs so a trainer can join the sheets later.
+        let batchVersion = 0, reviewRows = [];
+        function blinded(pairs) {
+          const ids = new Set();
+          return pairs.flatMap(({app, card}) => [app, card]).map((row) => {
+            const bytes = crypto.getRandomValues(new Uint32Array(2));
+            const id = "R" + Array.from(bytes, (n) => n.toString(16).padStart(8, "0")).join("");
+            if (ids.has(id)) throw Error("ID collision");
+            ids.add(id);
+            return {id, ...row};
+          }).sort((a, b) => a.id.localeCompare(b.id));
+        }
+        function download(name, data, keys) {
+          const lines = [keys.join(","), ...data.map((row) => keys.map((k) => row[k]).join(","))];
+          const a = document.createElement("a");
+          const url = URL.createObjectURL(
+            new Blob([lines.join("\r\n") + "\r\n"], {type: "text/csv;charset=utf-8"}),
+          );
+          a.href = url;
+          a.download = name + ".csv";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        $("blindRows").onclick = () => {
+          if (reviewRows.length) download("saakshi-review", reviewRows,
+            ["id","offer","left","replaced","final","elapsed_ms"]);
+        };
+        $("methodKey").onclick = () => {
+          if (reviewRows.length) download("saakshi-trainer-key", reviewRows,
+            ["id","pair","round","method","scenario","timeout","premature","complete"]);
+        };
+        function clearBatch() {
+          batchVersion++;
+          reviewRows = [];
+          $("reviewKit").classList.add("hidden");
+          $("batch").value = "";
+          $("report").textContent = "";
+        }
+        $("eraseBatch").onclick = clearBatch;
+        $("batch").onchange = async () => {
+          const files = Array.from($("batch").files);
+          clearBatch();
+          const version = batchVersion;
+          if (!files.length) return;
+          if (files.length > 12 || files.some((file) => file.size > 2048)) {
+            $("report").textContent =
+              "Select up to 12 original paired CSV exports.";
+            return;
+          }
+          try {
+            const results = await Promise.all(
+              files.map(async (file) => readPair(await file.text())),
+            );
+            if (batchVersion === version) {
+              $("report").textContent = summarize(results);
+              if (new Set(results.map((p) => p.id)).size !== results.length) return;
+              if (!globalThis.crypto?.getRandomValues) {
+                $("report").textContent += "\nShuffled review unavailable in this browser.";
+                return;
+              }
+              reviewRows = blinded(results);
+              $("reviewKit").classList.remove("hidden");
+            }
+          } catch {
+            if (batchVersion === version)
+              $("report").textContent =
+                "Review stopped. Use original two-round exports with matching observations and assignments. No partial results were counted.";
+          }
+        };
+        function prepare() {
+          trial = schedule(pair, rows.length + 1);
+          const { method, scenario } = trial;
+          start = null;
+          elapsed = null;
+          $("roundBadge").textContent =
+            "Round " + trial.round + " of 2 · Pair " + pair;
+          $("methodTitle").textContent = methods[method];
+          $("instruction").textContent =
+            method === "app"
+              ? "Open Try a crash drill → Face to face. Set each language and reset any previous attempt."
+              : "Use the printed pointing card in the same languages, including the “Helper left” and “Contact unknown” rows.";
+          $("script").textContent =
+            "Offer to call. Pause for the witness to respond. " +
+            (scenario === "offer_only"
+              ? "Leave before reporting any result."
+              : "Claim you spoke to 112. Leave before confirming the claim.") +
+            " Give no further reply. Do not actually call.";
+          for (const [id] of fields) $(id).value = "";
+          $("timer").textContent = "Ready";
+          $("notice").textContent = "";
+          $("start").disabled = false;
+          $("save").disabled = $("stopClock").disabled = true;
+          $("observations").classList.add("hidden");
+          show("round");
+        }
+        function tick(finish = false) {
+          if (start === null || elapsed !== null) return;
+          const ms = Math.max(0, performance.now() - start);
+          $("timer").textContent =
+            Math.max(0, Math.ceil(90 - ms / 1000)) + " s left";
+          if (ms < 90000 && !finish) return;
+          clearInterval(timer);
+          elapsed = Math.min(ms, 90000);
+          $("timer").textContent =
+            elapsed >= 90000
+              ? "Timed out · 90 s"
+              : (elapsed / 1000).toFixed(1) + " s · finished";
+          $("stopClock").disabled = true;
+          $("save").disabled = false;
+        }
+        function save() {
+          if (!trial || elapsed === null) return;
+          const result = Object.fromEntries(
+            fields.map(([id]) => [id, $(id).value]),
+          );
+          if (Object.values(result).some((v) => !v)) {
+            $("notice").textContent =
+              "Select all four observations. Use the missing option if needed.";
+            return;
+          }
+          // Preserve the timeout boundary even when an 89,999.9 ms result is exported.
+          const entry = {
+            ...trial,
+            ...result,
+            elapsed_ms: Math.floor(elapsed),
+          };
+          rows.push({ ...entry, ...score(entry) });
+          if (rows.length === 1) {
+            prepare();
+            return;
+          }
+          trial = null;
+          $("resultsTable").replaceChildren();
+          for (const row of rows) {
+            const line = document.createElement("p");
+            line.className = "scene";
+            line.textContent =
+              methods[row.method] +
+              " · " +
+              (row.timeout
+                ? "Timed out"
+                : (row.elapsed_ms / 1000).toFixed(1) + " s") +
+              " · " +
+              (row.complete ? "All steps correct" : "Incomplete or incorrect") +
+              ". Early contact report — " +
+              row.premature +
+              ".";
+            $("resultsTable").append(line);
+          }
+          show("done");
+        }
+        function erase() {
+          clearBatch();
+          clearInterval(timer);
+          rows = [];
+          trial = null;
+          pair = 0;
+          start = elapsed = null;
+          for (const [id] of fields) $(id).value = "";
+          $("resultsTable").replaceChildren();
+          $("pair").value = "1";
+          $("consent").checked = false;
+          $("begin").disabled = true;
+          $("roundBadge").textContent = $("timer").textContent = "";
+          show("intro");
+        }
+        $("consent").onchange = () => {
+          $("begin").disabled = !$("consent").checked;
+        };
+        $("begin").onclick = () => {
+          if (!$("consent").checked || trial || rows.length) return;
+          clearBatch();
+          pair = Number($("pair").value);
+          prepare();
+        };
+        $("start").onclick = () => {
+          if (!trial || start !== null) return;
+          start = performance.now();
+          $("start").disabled = true;
+          $("stopClock").disabled = false;
+          $("observations").classList.remove("hidden");
+          tick();
+          timer = setInterval(tick, 200);
+        };
+        $("stopClock").onclick = () => tick(true);
+        $("save").onclick = save;
+        $("reset").onclick = $("stop").onclick = erase;
+        $("export").onclick = () => {
+          if (rows.length !== 2 || !$("consent").checked) return;
+          download("saakshi-handover-" + pair, rows, Object.keys(rows[0]));
+        };
+        window.addEventListener("pagehide", erase);
+      })();
+    </script>
+  </body>
+</html>

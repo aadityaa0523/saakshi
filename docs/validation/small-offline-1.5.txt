@@ -1,0 +1,33 @@
+Physical size: 720x1560
+Override size: 600x1126
+Physical density: 300
+Airplane mode enabled
+Active default network: none
+versionName=1.5.0
+android.permission.ACCESS_FINE_LOCATION: granted=false
+android.permission.ACCESS_COARSE_LOCATION: granted=false
+android.permission.SEND_SMS: granted=false
+android.permission.CAMERA: granted=false
+android.permission.RECORD_AUDIO: granted=false
+
+app.saakshi.PhotoReadingTest:.
+app.saakshi.HardwareReadinessTest:.
+app.saakshi.PracticeFlowTest:............
+app.saakshi.OpticalTransferTest:.
+
+Time: 100.266
+
+OK (15 tests)
+
+
+Physical size: 720x1560
+Override size: 600x1126
+Physical density: 300
+Airplane mode enabled
+Active default network: none
+versionName=1.5.0
+android.permission.ACCESS_FINE_LOCATION: granted=false
+android.permission.ACCESS_COARSE_LOCATION: granted=false
+android.permission.SEND_SMS: granted=false
+android.permission.CAMERA: granted=false
+android.permission.RECORD_AUDIO: granted=false

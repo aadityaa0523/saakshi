@@ -18,9 +18,9 @@
       "kind": "STEP",
       "nextId": "check_traffic",
       "text": {
-        "en": "Approach safely. Turn on your hazard lights and turn off the crashed bike's ignition if safe.",
-        "hi": "सावधानी से पास जाएँ। अपनी गाड़ी की हैज़र्ड लाइट जलाएँ और सुरक्षित हो तो दुर्घटनाग्रस्त बाइक की चाबी बंद करें।",
-        "te": "జాగ్రత్తగా దగ్గరకు వెళ్ళండి. మీ వాహనం హజార్డ్ లైట్లు వేసి, సురక్షితమైతే పడిపోయిన బైక్ ఇగ్నిషన్ ఆఫ్ చేయండి."
+        "en": "Stay clear of traffic, fire and fuel. Call 112 from a safe place.",
+        "hi": "ट्रैफ़िक, आग और ईंधन से दूर रहें। सुरक्षित जगह से 112 पर कॉल करें।",
+        "te": "ట్రాఫిక్, మంటలు, ఇంధనానికి దూరంగా ఉండండి. సురక్షిత ప్రదేశం నుంచి 112కి కాల్ చేయండి."
       }
     },
     {
@@ -38,9 +38,9 @@
       "kind": "STEP",
       "nextId": "dont_move_neck",
       "text": {
-        "en": "Don't remove the helmet unless the rider is vomiting or cannot breathe with it on.",
-        "hi": "हेलमेट न उतारें, जब तक कि घायल को उल्टी न हो रही हो या सांस लेने में रुकावट न हो।",
-        "te": "వాంతులు అవుతుంటే లేదా శ్వాస ఆడుతుంటే తప్ప హెల్మెట్ తీయకండి."
+        "en": "Leave the helmet on unless removal is necessary for CPR. Tell 112 about breathing difficulty.",
+        "hi": "CPR के लिए ज़रूरी होने पर ही हेलमेट हटाएँ। साँस की दिक्कत 112 को बताएँ।",
+        "te": "CPR కోసం అవసరమైతేనే హెల్మెట్ తొలగించండి. శ్వాస సమస్య ఉంటే 112కి చెప్పండి."
       }
     },
     {
@@ -48,9 +48,9 @@
       "kind": "STEP",
       "nextId": "check_breathing",
       "text": {
-        "en": "Don't move the neck or spine unless there is immediate fire or traffic danger.",
-        "hi": "गर्दन या रीढ़ को न हिलाएँ, जब तक कि आग या ट्रैफ़िक का तुरंत खतरा न हो।",
-        "te": "అగ్నిప్రమాదం లేదా ట్రాఫిక్ ప్రమాదం వెంటనే లేకపోతే మెడ లేదా వెన్నెముకను కదపకండి."
+        "en": "Avoid moving the rider unless needed for safety or lifesaving care. Follow 112.",
+        "hi": "सुरक्षा या जान बचाने के लिए ज़रूरी हो तभी व्यक्ति को हिलाएँ। 112 की बात मानें।",
+        "te": "భద్రత కోసం లేదా ప్రాణాలు కాపాడేందుకు అవసరమైతేనే కదిలించండి. 112 సూచనలు పాటించండి."
       }
     },
     {
@@ -59,9 +59,9 @@
       "yesId": "breathing_yes_recovery",
       "noId": "cpr_start",
       "text": {
-        "en": "Is the rider breathing? Tap YES or NO.",
-        "hi": "क्या घायल सांस ले रहा है? हाँ या नहीं दबाएँ।",
-        "te": "గాయపడిన వ్యక్తి శ్వాస తీసుకుంటున్నారా? అవును లేదా కాదు నొక్కండి."
+        "en": "Is the rider breathing normally? Tell 112 if unsure or only gasping.",
+        "hi": "क्या साँस सामान्य है? संदेह हो या हाँफ रहे हों तो 112 को बताएँ।",
+        "te": "శ్వాస సాధారణంగా ఉందా? అనుమానం ఉన్నా, గాలి కోసం తపిస్తున్నా 112కి చెప్పండి."
       }
     },
     {
@@ -69,9 +69,9 @@
       "kind": "STEP",
       "nextId": "ambulance_coming",
       "text": {
-        "en": "Good. Keep the airway clear, do not give food or water, and stay beside the rider.",
-        "hi": "अच्छा है। सांस की नली खुली रखें, खाने या पीने को पानी न दें, और घायल के पास रहें।",
-        "te": "మంచిది. శ్వాస మార్గాన్ని స్పష్టంగా ఉంచండి, ఆహారం లేదా నీరు ఇవ్వకండి, మరియు వారి పక్కనే ఉండండి."
+        "en": "Keep watching their breathing. Tell 112 about any change. Do not give food or drink.",
+        "hi": "साँस पर नज़र रखें। बदलाव हो तो 112 को बताएँ। कुछ खाने या पीने को न दें।",
+        "te": "శ్వాస గమనిస్తూ ఉండండి. మార్పు ఉంటే 112కి చెప్పండి. ఆహారం, పానీయం ఇవ్వకండి."
       }
     },
     {
@@ -79,9 +79,9 @@
       "kind": "CPR",
       "nextId": "ambulance_coming",
       "text": {
-        "en": "Start hands-only CPR now: push hard and fast in the center of the chest to the beat.",
-        "hi": "अभी केवल हाथों से सीपीआर शुरू करें: बीट के साथ छाती के बीच में ज़ोर से और तेज़ दबाएँ।",
-        "te": "ఇప్పుడే చేతులతో మాత్రమే సీపీఆర్ ప్రారంభించండి: బీట్‌కు అనుగుణంగా ఛాతీ మధ్యలో గట్టిగా మరియు వేగంగా నొక్కండి."
+        "en": "If unresponsive and not breathing normally, tell 112 immediately. Start CPR according to your training or the operator’s instructions. The beat is optional.",
+        "hi": "जवाब न मिले और साँस सामान्य न हो तो तुरंत 112 को बताएँ। अपने प्रशिक्षण या ऑपरेटर के निर्देश अनुसार CPR शुरू करें। ताल वैकल्पिक है।",
+        "te": "స్పందన లేక శ్వాస సాధారణంగా లేకపోతే వెంటనే 112కి చెప్పండి. మీ శిక్షణ లేదా ఆపరేటర్ సూచనల ప్రకారం CPR ప్రారంభించండి. బీట్ ఐచ్ఛికం."
       }
     },
     {
@@ -89,9 +89,9 @@
       "kind": "STEP",
       "nextId": "good_samaritan_law",
       "text": {
-        "en": "Tap Call 112 and play the spoken summary for the operator. An ambulance is being arranged.",
-        "hi": "112 पर कॉल करें दबाएँ और ऑपरेटर को बोला गया सारांश सुनाएँ। एम्बुलेंस की व्यवस्था हो रही है।",
-        "te": "112 కు కాల్ చేయండి నొక్కి, ఆపరేటర్‌కు వాయిస్ సారాంశం వినిపించండి. అంబులెన్స్ వస్తోంది."
+        "en": "Open the dialler and press Call, or ask someone to dial 112. Confirm help with the operator.",
+        "hi": "डायलर खोलकर कॉल दबाएँ या किसी से 112 मिलवाएँ। ऑपरेटर से मदद की पुष्टि करें।",
+        "te": "డయలర్ తెరిచి కాల్ నొక్కండి లేదా ఎవరినైనా 112కి కాల్ చేయమనండి. సహాయం గురించి ఆపరేటర్‌తో నిర్ధారించుకోండి."
       }
     },
     {
@@ -99,9 +99,9 @@
       "kind": "STEP",
       "nextId": "approach_safely",
       "text": {
-        "en": "Section 134A of the Motor Vehicles Act protects you. Good Samaritans face no civil or criminal liability.",
-        "hi": "मोटर वाहन अधिनियम की धारा 134A आपकी रक्षा करती है। मदद करने वाले गुड सेमेरिटन पर कोई कानूनी देनदारी नहीं होती।",
-        "te": "మోటారు వాహనాల చట్టం సెక్షన్ 134A మిమ్మల్ని రక్షిస్తుంది. సహాయం చేసిన వారికి ఎలాంటి చట్టపరమైన బాధ్యత ఉండదు."
+        "en": "Section 134A addresses Good Samaritan protections. Giving your name in this app is optional.",
+        "hi": "धारा 134A में मददगारों की सुरक्षा का प्रावधान है। इस ऐप में नाम देना वैकल्पिक है।",
+        "te": "సెక్షన్ 134A సహాయకుల రక్షణ గురించి చెబుతుంది. ఈ యాప్‌లో పేరు ఇవ్వడం ఐచ్ఛికం."
       }
     },
     {
@@ -119,9 +119,9 @@
       "kind": "ANSWER",
       "nextId": "check_breathing",
       "text": {
-        "en": "Check if the chest rises and falls for 10 seconds. If not breathing normally, start CPR.",
-        "hi": "10 सेकंड तक देखें कि छाती ऊपर-नीचे हो रही है या नहीं। सामान्य सांस न हो तो सीपीआर शुरू करें।",
-        "te": "10 సెకన్ల పాటు ఛాతీ కదులుతుందో లేదో చూడండి. సాధారణ శ్వాస లేకపోతే సీపీఆర్ ప్రారంభించండి."
+        "en": "Tell the operator what you see. If unsure about breathing or responsiveness, say so.",
+        "hi": "जो दिख रहा है, ऑपरेटर को बताएँ। साँस या प्रतिक्रिया को लेकर संदेह हो तो बताएँ।",
+        "te": "మీకు కనిపించేది చెప్పండి. శ్వాస లేదా స్పందన గురించి అనుమానం ఉంటే ఆపరేటర్‌కు చెప్పండి."
       }
     },
     {
@@ -129,9 +129,9 @@
       "kind": "ANSWER",
       "nextId": "dont_move_neck",
       "text": {
-        "en": "Keep the helmet on to protect the neck, unless it blocks breathing or the rider is vomiting.",
-        "hi": "गर्दन की सुरक्षा के लिए हेलमेट पहने रहने दें, जब तक कि सांस न रुके या उल्टी न हो।",
-        "te": "మెడ రక్షణ కోసం హెల్మెట్ అలాగే ఉంచండి, శ్వాస ఆగిపోతే లేదా వాంతులు అయితేనే తీయండి."
+        "en": "Leave the helmet on unless removal is necessary for CPR. Tell 112 about breathing difficulty.",
+        "hi": "CPR के लिए ज़रूरी होने पर ही हेलमेट हटाएँ। साँस की दिक्कत 112 को बताएँ।",
+        "te": "CPR కోసం అవసరమైతేనే హెల్మెట్ తొలగించండి. శ్వాస సమస్య ఉంటే 112కి చెప్పండి."
       }
     },
     {
@@ -139,9 +139,9 @@
       "kind": "ANSWER",
       "nextId": "ambulance_coming",
       "text": {
-        "en": "Open the Handoff tab, tap Call 112, and press Play Summary near the phone mic.",
-        "hi": "हैंडऑफ टैब खोलें, कॉल 112 दबाएँ, और कॉल जुड़ने पर प्ले समरी दबाएँ।",
-        "te": "హ్యాండాఫ్ ట్యాబ్ తెరిచి, 112 కు కాల్ చేయండి నొక్కి, కాల్‌లో ప్లే సమ్మరీ నొక్కండి."
+        "en": "Open the dialler and press Call, or ask someone to dial 112. Confirm help with the operator.",
+        "hi": "डायलर खोलकर कॉल दबाएँ या किसी से 112 मिलवाएँ। ऑपरेटर से मदद की पुष्टि करें।",
+        "te": "డయలర్ తెరిచి కాల్ నొక్కండి లేదా ఎవరినైనా 112కి కాల్ చేయమనండి. సహాయం గురించి ఆపరేటర్‌తో నిర్ధారించుకోండి."
       }
     },
     {
@@ -149,9 +149,19 @@
       "kind": "ANSWER",
       "nextId": "ambulance_coming",
       "text": {
-        "en": "Check the Transport tab for the nearest trauma hospital and show the Trauma QR at the hospital desk.",
-        "hi": "नज़दीकी अस्पताल देखने के लिए ट्रांसपोर्ट टैब देखें और अस्पताल डेस्क पर ट्रॉमा क्यूआर दिखाएँ।",
-        "te": "సమీప ఆసుపత్రిని చూడటానికి ట్రాన్స్‌పోర్ట్ ట్యాబ్ తెరిచి, ఆసుపత్రి డెస్క్ వద్ద ట్రామా క్యూఆర్ చూపించండి."
+        "en": "Ask 112 about a suitable hospital. A nearby listing does not confirm trauma care.",
+        "hi": "उचित अस्पताल के लिए 112 से पूछें। पास होने से इलाज की सुविधा तय नहीं होती।",
+        "te": "తగిన ఆసుపత్రి గురించి 112ను అడగండి. దగ్గరగా ఉన్నంత మాత్రాన చికిత్స లభిస్తుందని నిర్ధారణ కాదు."
+      }
+    },
+    {
+      "id": "breathing_unsure",
+      "kind": "STEP",
+      "nextId": "check_breathing",
+      "text": {
+        "en": "Tell 112 now that you are unsure about breathing. Gasping is not normal breathing. Follow the operator.",
+        "hi": "112 को अभी बताएँ कि साँस को लेकर संदेह है। हाँफना सामान्य साँस नहीं है। निर्देश मानें।",
+        "te": "శ్వాసపై సందేహం ఉందని వెంటనే 112కి చెప్పండి. గాలి కోసం తపించడం సాధారణ శ్వాస కాదు. సూచనలు పాటించండి."
       }
     }
   ]

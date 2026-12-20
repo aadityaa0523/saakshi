@@ -124,7 +124,8 @@ class VadListener(
             try {
                 while (isActive && isRunning) {
                     val read = recorder.read(shortBuf, 0, shortBuf.size)
-                    if (read <= 0) continue
+                    if (read < 0) break
+                    if (read == 0) continue
                     val floats = FloatArray(read) { i -> shortBuf[i] / 32768.0f }
                     loadedVad.acceptWaveform(floats)
 
@@ -151,13 +152,20 @@ class VadListener(
 
     fun stop() {
         isRunning = false
-        job?.cancel()
+        val worker = job
+        val model = vad
+        val recorder = audioRecord
         job = null
-        runCatching { audioRecord?.stop() }
-        runCatching { audioRecord?.release() }
         audioRecord = null
-        runCatching { vad?.release() }
         vad = null
+        worker?.cancel()
+        runCatching { recorder?.stop() }
+        // Native speech reads can still be in flight after cancellation.
+        fun release() {
+            runCatching { recorder?.release() }
+            runCatching { model?.release() }
+        }
+        if (worker != null) worker.invokeOnCompletion { release() } else release()
     }
 
     companion object {

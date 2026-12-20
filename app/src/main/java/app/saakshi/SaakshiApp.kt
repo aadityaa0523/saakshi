@@ -1,7 +1,13 @@
 package app.saakshi
 
 import android.app.Application
-import android.os.Debug
+import android.os.SystemClock
+import app.saakshi.service.RidingService
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.NonCancellable
 import app.saakshi.core.AppLanguage
 import app.saakshi.core.HospitalTracker
 import app.saakshi.core.RescueState
@@ -23,7 +29,6 @@ import app.saakshi.service.KeyMaterialSnapshot
 import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueController
 import app.saakshi.speech.IntentSpotter
-import app.saakshi.speech.LanguageId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -69,14 +74,15 @@ class SaakshiApp : Application() {
     lateinit var proofStore: ProofStore
         private set
 
-    private val languageId = LanguageId()
-    private val intentSpotter = IntentSpotter()
-    private var vadListener: VadListener? = null
-    private var lidCheckedThisRescue = false
+    private val disk = Dispatchers.IO.limitedParallelism(1)
+    private val _voiceStatus = MutableStateFlow("")
+    val voiceStatus = _voiceStatus.asStateFlow()
+    private val _voiceLine = MutableStateFlow<String?>(null)
+    val voiceLine = _voiceLine.asStateFlow()
+    private val _listening = MutableStateFlow(false)
+    val listening = _listening.asStateFlow()
 
-    lateinit var gemmaHelper: GemmaHelper
-        private set
-    private var gemmaJob: Job? = null
+    suspend fun clearSavedProofs() = withContext(disk) { proofStore.clearAll() }
 
     private val _guideLanguage = MutableStateFlow(AppLanguage.ENGLISH)
     val guideLanguage: StateFlow<AppLanguage> = _guideLanguage.asStateFlow()
@@ -95,16 +101,15 @@ class SaakshiApp : Application() {
         beaconController = BeaconController(applicationContext)
         audioGuide = AudioGuide(applicationContext)
         cprAudioPlayer = CprAudioPlayer(audioGuide)
-        gemmaHelper = GemmaHelper(applicationContext)
 
         val hospitalsJson = runCatching {
             assets.open("hospitals/hyderabad.json").bufferedReader().use { it.readText() }
         }.getOrDefault("[]")
-        val hospitalTracker = HospitalTracker(HospitalTracker.parseHospitalsJson(hospitalsJson))
+        val hospitalTracker = HospitalTracker(runCatching { HospitalTracker.parseHospitalsJson(hospitalsJson) }.getOrDefault(emptyList()))
 
         rescueController = RescueController(
             hospitalTracker = hospitalTracker,
-            recordSigner = { bytes -> keystoreSigner.sign(bytes) },
+            recordSigner = { bytes -> runCatching { keystoreSigner.sign(bytes) }.getOrDefault("") },
             keyMaterialProvider = {
                 keystoreSigner.ensureKey()?.let { m ->
                     KeyMaterialSnapshot(
@@ -129,27 +134,22 @@ class SaakshiApp : Application() {
         }
 
         rescueController.onProofUpdated = { bundle ->
-            appScope.launch(Dispatchers.IO) {
+            appScope.launch(disk) {
                 proofStore.saveBundle(bundle)
             }
         }
         rescueController.onCountdownRequested = {
             smsSentForCurrentCrash = false
-            NotificationHelper.showCountdownFullScreenIntent(
-                applicationContext,
-                rescueController.snapshot.value.countdownSecondsRemaining,
-            )
             startCountdownTicker()
-            preloadGemmaAsync()
+            runCatching { NotificationHelper.showCountdownFullScreenIntent(applicationContext, 30) }
         }
         rescueController.onRescueStarted = {
             scriptEngine.reset()
-            lidCheckedThisRescue = false
+            runCatching { NotificationHelper.showCountdownFullScreenIntent(applicationContext, 0) }
             beaconController.start()
             rescueController.setRescueSubState(RescueSubState.GUIDE, "bystander_guide_started")
             audioGuide.playScriptLine(scriptEngine.currentLine(), _guideLanguage.value)
             dispatchEmergencySmsOnce()
-            startSpeechAi()
         }
         rescueController.onRescueStoppedOrCancelled = {
             countdownJob?.cancel()
@@ -159,6 +159,8 @@ class SaakshiApp : Application() {
             cprAudioPlayer.stop()
             audioGuide.stopActivePlayback()
             NotificationHelper.cancelCountdownNotification(applicationContext)
+            _guideLanguage.value = latestProfile.preferredLanguage
+            if (rescueController.snapshot.value.state == RescueState.IDLE) RidingService.stop(this)
         }
     }
 
@@ -166,37 +168,20 @@ class SaakshiApp : Application() {
         _guideLanguage.value = language
     }
 
-    fun areHeavyModelsLoaded(): Boolean =
-        (vadListener?.isRunning == true) || languageId.isLoaded || intentSpotter.isLoaded || gemmaHelper.isLoaded
+    fun areHeavyModelsLoaded(): Boolean = speechJob?.isCompleted == false
 
-    fun describeScenePhotoAsync(jpegBytes: ByteArray) {
-        if (!gemmaHelper.isLoaded) return
-        appScope.launch(Dispatchers.IO) {
-            val desc = gemmaHelper.describeScenePhoto(jpegBytes) ?: return@launch
-            rescueController.updateAiSceneDescription(desc)
-            rescueController.appendDebugLog("Gemma AI description: $desc")
-        }
-    }
-
-    private fun preloadGemmaAsync() {
-        gemmaJob?.cancel()
-        gemmaJob = appScope.launch(Dispatchers.IO) {
-            val loaded = gemmaHelper.loadIfAvailable()
-            rescueController.appendDebugLog(
-                if (loaded) "Gemma 4 E2B loaded asynchronously during countdown."
-                else "Gemma 4 E2B skipped (model missing or low RAM).",
-            )
-        }
-    }
-
-    fun dispatchEmergencySmsOnce(forceManual: Boolean = false) {
-        if (!forceManual && smsSentForCurrentCrash) return
-        smsSentForCurrentCrash = true
+    private fun dispatchEmergencySmsOnce() {
         val snap = rescueController.snapshot.value
+        if (smsSentForCurrentCrash || snap.state != RescueState.RESCUE) return
+        if (!latestProfile.isOnboardingComplete()) {
+            rescueController.updateSmsStatus("No consented contact plan. SMS skipped.")
+            return
+        }
+        smsSentForCurrentCrash = true
         val msg = SummaryBuilder.buildFamilySms(
             profile = latestProfile,
-            lat = snap.crashLat ?: snap.currentLat,
-            lon = snap.crashLon ?: snap.currentLon,
+            lat = snap.crashLat,
+            lon = snap.crashLon,
             severity = snap.severityReport,
         )
         val result = SmsSender.sendEmergencySms(
@@ -205,104 +190,89 @@ class SaakshiApp : Application() {
             message = msg,
         )
         val status = if (result.dispatchedContacts > 0) {
-            "SMS dispatched to ${result.dispatchedContacts}/${result.attemptedContacts} contact(s)"
+            "SMS queued for ${result.dispatchedContacts}/${result.attemptedContacts}. Delivery unconfirmed."
         } else {
             "SMS not sent: ${result.error ?: "no signal / permission"}"
         }
         rescueController.updateSmsStatus(status)
     }
 
-    private fun startSpeechAi() {
-        speechJob?.cancel()
-        speechJob = appScope.launch(Dispatchers.IO) {
-            val ramBeforeKb = Debug.getNativeHeapAllocatedSize() / 1024L
-            val lidOk = languageId.load(applicationContext)
-            val spotterOk = intentSpotter.load(applicationContext)
-            val ramAfterKb = Debug.getNativeHeapAllocatedSize() / 1024L
-            val deltaMb = ((ramAfterKb - ramBeforeKb).coerceAtLeast(0L)) / 1024.0
-            rescueController.appendDebugLog(
-                "Speech AI init: LID=$lidOk (${languageId.loadTimeMs}ms), " +
-                    "ASR=$spotterOk (${intentSpotter.loadTimeMs}ms), nativeRAM +%.1f MB".format(deltaMb),
-            )
-
-            val listener = VadListener(
-                context = applicationContext,
-                onSpeechStarted = {
-                    beaconController.pauseSirenTemporarily(8_000L)
-                    audioGuide.duck(8_000L)
-                },
-                onSpeechSegment = { samples ->
-                    handleSpeechSegment(samples)
-                },
-                onTelemetry = { msg ->
-                    rescueController.appendDebugLog(msg)
-                },
-            )
-            vadListener = listener
-            listener.start()
-        }
-    }
-
-    private fun handleSpeechSegment(samples: FloatArray) {
-        if (!lidCheckedThisRescue && languageId.isLoaded) {
-            lidCheckedThisRescue = true
-            val detectedLang = languageId.identify(samples)
-            if (detectedLang != null && detectedLang != _guideLanguage.value) {
-                _guideLanguage.value = detectedLang
-                rescueController.appendDebugLog("LanguageId switched guide to ${detectedLang.displayName}")
-            }
-        }
-
-        if (!intentSpotter.isLoaded) return
-        val result = intentSpotter.recognizeAndClassify(samples, hintLanguage = _guideLanguage.value)
-        if (result.transcript.isBlank()) return
-        rescueController.appendDebugLog("Speech: \"${result.transcript}\" -> ${result.intent.name}")
-
-        when (result.intent) {
-            RescueVoiceIntent.I_AM_OKAY -> {
-                appScope.launch { rescueController.cancelRescue("voice_i_am_okay") }
-            }
-            RescueVoiceIntent.UNKNOWN -> {
-                appScope.launch {
-                    val llmSelectedId = if (gemmaHelper.isLoaded) {
-                        gemmaHelper.chooseScriptLineId(result.transcript, scriptEngine.allIds())
-                    } else null
-                    val targetLine = if (llmSelectedId != null) {
-                        scriptEngine.jumpTo(llmSelectedId) ?: scriptEngine.currentLine()
-                    } else {
-                        scriptEngine.currentLine()
-                    }
-                    audioGuide.playScriptLine(targetLine, _guideLanguage.value)
+    /** One explicit, bounded query. No transcript is persisted. No voice command can cancel or send. */
+    fun askGuide() {
+        if (rescueController.snapshot.value.state != RescueState.RESCUE || speechJob?.isCompleted == false) return
+        beaconController.silence()
+        audioGuide.stopActivePlayback()
+        _voiceLine.value = null
+        _listening.value = true
+        _voiceStatus.value = "Preparing offline voice search…"
+        speechJob = appScope.launch {
+            val spotter = IntentSpotter()
+            val model = GemmaHelper(applicationContext)
+            val utterance = CompletableDeferred<FloatArray>()
+            val listener = VadListener(applicationContext, {}, { utterance.complete(it) })
+            try {
+                val loaded = withContext(Dispatchers.IO) { spotter.load(applicationContext) }
+                if (!loaded) {
+                    _voiceStatus.value = "Install speech models in Settings. The steps below work offline."
+                    return@launch
                 }
-            }
-            else -> {
-                val lineId = result.intent.scriptLineId
-                val line = if (lineId != null) scriptEngine.jumpTo(lineId) else null
-                audioGuide.playScriptLine(line ?: scriptEngine.currentLine(), _guideLanguage.value)
+                withContext(Dispatchers.IO) { ensureActive(); listener.start() }
+                if (!listener.isRunning) {
+                    _voiceStatus.value = "Microphone unavailable. Use the steps below."
+                    return@launch
+                }
+                _voiceStatus.value = "Listening for one question · 8 seconds"
+                val samples = withTimeoutOrNull(8_000) { utterance.await() }
+                listener.stop()
+                if (samples == null) {
+                    _voiceStatus.value = "No clear speech. Use the steps or try again."
+                    return@launch
+                }
+                _voiceStatus.value = "Searching on this phone…"
+                val result = withContext(Dispatchers.Default) { spotter.recognizeAndClassify(samples) }
+                val allowed = scriptEngine.allIds().filter { it.startsWith("intent_") }.toSet()
+                val lineId = when (result.intent) {
+                    RescueVoiceIntent.I_AM_OKAY -> null
+                    RescueVoiceIntent.UNKNOWN -> if (result.transcript.isNotBlank() &&
+                        !model.isThermalThrottled() && model.loadIfAvailable()
+                    ) model.chooseScriptLineId(result.transcript, allowed) else null
+                    else -> result.intent.scriptLineId
+                }
+                ensureActive()
+                _voiceLine.value = lineId?.takeIf { it in allowed }
+                _voiceStatus.value = if (_voiceLine.value == null) "No clear match. Choose a step manually."
+                    else "Suggested response • Check the text before playing."
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _voiceStatus.value = "Search unavailable. Use the steps below."
+            } finally {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    listener.stop()
+                    spotter.release()
+                    model.release()
+                }
+                _listening.value = false
             }
         }
     }
 
-    private fun stopSpeechAi() {
+    fun stopSpeechAi() {
         speechJob?.cancel()
-        speechJob = null
-        gemmaJob?.cancel()
-        gemmaJob = null
-        vadListener?.stop()
-        vadListener = null
-        languageId.release()
-        intentSpotter.release()
-        gemmaHelper.release()
+        _voiceLine.value = null
+        _voiceStatus.value = ""
     }
 
     private fun startCountdownTicker() {
         countdownJob?.cancel()
         countdownJob = appScope.launch {
+            val start = SystemClock.elapsedRealtime()
+            var elapsed = 0
             while (isActive && rescueController.snapshot.value.state == RescueState.COUNTDOWN) {
-                delay(1_000L)
-                if (rescueController.snapshot.value.state != RescueState.COUNTDOWN) break
-                val remaining = rescueController.tickCountdown()
-                if (remaining <= 0) break
+                delay(1_000)
+                val seconds = ((SystemClock.elapsedRealtime() - start) / 1_000).toInt()
+                rescueController.tickCountdown(seconds - elapsed)
+                elapsed = seconds
             }
         }
     }

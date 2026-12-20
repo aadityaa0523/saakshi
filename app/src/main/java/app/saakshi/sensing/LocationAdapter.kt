@@ -16,12 +16,7 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 
-data class LocationSample(
-    val timestampMs: Long,
-    val lat: Double,
-    val lon: Double,
-    val speedMps: Double,
-)
+import app.saakshi.core.RideFix
 
 /**
  * Provides 1 Hz location and speed updates using FusedLocationProviderClient when Play Services
@@ -29,7 +24,7 @@ data class LocationSample(
  */
 class LocationAdapter(
     private val context: Context,
-    private val onLocation: (LocationSample) -> Unit,
+    private val onLocation: (RideFix) -> Unit,
 ) {
     private var fusedClient: FusedLocationProviderClient? = null
     private var fusedCallback: LocationCallback? = null
@@ -38,9 +33,17 @@ class LocationAdapter(
     private var started = false
 
     @SuppressLint("MissingPermission")
-    fun start() {
+    fun start(onUnavailable: () -> Unit = {}) {
         if (started) return
         started = true
+
+        fun tryPlatform() {
+            if (!started || platformListener != null) return
+            if (!runCatching { startPlatformLocationManager() }.getOrDefault(false)) {
+                stop()
+                onUnavailable()
+            }
+        }
 
         val playAvailable = runCatching {
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) ==
@@ -48,10 +51,10 @@ class LocationAdapter(
         }.getOrDefault(false)
 
         if (playAvailable) {
-            val ok = runCatching { startFused() }.isSuccess
+            val ok = runCatching { startFused(::tryPlatform) }.isSuccess
             if (ok) return
         }
-        runCatching { startPlatformLocationManager() }
+        tryPlatform()
     }
 
     fun stop() {
@@ -68,32 +71,39 @@ class LocationAdapter(
     }
 
     @SuppressLint("MissingPermission")
-    private fun startFused() {
+    private fun startFused(onFailure: () -> Unit) {
         val client = LocationServices.getFusedLocationProviderClient(context)
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000L)
             .setMinUpdateIntervalMillis(500L)
             .build()
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
+                if (fusedCallback !== this) return
                 val loc = result.lastLocation ?: return
                 emitLocation(loc)
             }
         }
-        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
         fusedClient = client
         fusedCallback = callback
+        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+            .addOnCompleteListener { task ->
+                if (!task.isSuccessful && fusedCallback === callback) onFailure()
+            }
     }
 
     @SuppressLint("MissingPermission")
-    private fun startPlatformLocationManager() {
-        val manager = context.getSystemService(LocationManager::class.java) ?: return
+    private fun startPlatformLocationManager(): Boolean {
+        val manager = context.getSystemService(LocationManager::class.java) ?: return false
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                emitLocation(location)
+                if (platformListener === this) emitLocation(location)
             }
 
             @Deprecated("Deprecated in Java")
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) = Unit
         }
         if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             manager.requestLocationUpdates(
@@ -111,18 +121,22 @@ class LocationAdapter(
                 listener,
                 Looper.getMainLooper(),
             )
-        }
+        } else return false
         locationManager = manager
         platformListener = listener
+        return true
     }
 
     private fun emitLocation(location: Location) {
+        if (!started) return
         onLocation(
-            LocationSample(
-                timestampMs = if (location.time > 0L) location.time else System.currentTimeMillis(),
+            RideFix(
+                elapsedMs = location.elapsedRealtimeNanos / 1_000_000L,
+                accuracyMeters = if (location.hasAccuracy()) location.accuracy else null,
+                speedAccuracyMps = if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
                 lat = location.latitude,
                 lon = location.longitude,
-                speedMps = if (location.hasSpeed()) location.speed.toDouble() else 0.0,
+                speedMps = if (location.hasSpeed()) location.speed.toDouble() else null,
             ),
         )
     }

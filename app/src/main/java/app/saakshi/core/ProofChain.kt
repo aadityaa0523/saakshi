@@ -49,6 +49,9 @@ data class ProofBundle(
     val records: List<ProofRecord>,
 )
 
+/** Earlier cancelled impacts and the ride-start transition are not this incident. */
+fun ProofBundle.latestImpact(): ProofRecord? = records.lastOrNull { it.type == ProofEventType.CRASH }
+
 sealed interface ProofVerificationResult {
     data class Verified(val recordCount: Int, val attested: Boolean) : ProofVerificationResult
     data class Tampered(val recordIndex: Int, val reason: String) : ProofVerificationResult
@@ -309,6 +312,7 @@ object ProofBundleCodec {
     }
 
     fun decodeFromQrOrJson(raw: String): ProofBundle {
+        require(raw.length <= 8192) { "Code too large" }
         val trimmed = raw.trim()
         if (trimmed.startsWith("{")) {
             return fromJson(trimmed)
@@ -316,16 +320,20 @@ object ProofBundleCodec {
         val b64 = if (trimmed.startsWith(QR_PREFIX)) trimmed.removePrefix(QR_PREFIX) else trimmed
         val compressed = Base64.getUrlDecoder().decode(b64)
         val inflater = Inflater()
-        inflater.setInput(compressed)
-        val out = ByteArrayOutputStream()
-        val buf = ByteArray(1024)
-        while (!inflater.finished()) {
-            val count = inflater.inflate(buf)
-            if (count == 0 && inflater.needsInput()) break
-            out.write(buf, 0, count)
+        try {
+            inflater.setInput(compressed)
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(1024)
+            while (!inflater.finished()) {
+                val count = inflater.inflate(buf)
+                require(count > 0 || inflater.finished()) { "Incomplete code" }
+                require(out.size() + count <= 128 * 1024) { "Record too large" }
+                out.write(buf, 0, count)
+            }
+            return fromJson(out.toString(Charsets.UTF_8.name()))
+        } finally {
+            inflater.end()
         }
-        inflater.end()
-        return fromJson(out.toString(Charsets.UTF_8.name()))
     }
 
     /**

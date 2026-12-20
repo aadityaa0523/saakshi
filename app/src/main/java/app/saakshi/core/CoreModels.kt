@@ -48,9 +48,20 @@ data class EmergencyContact(
     val phone: String,
 ) {
     val normalizedPhone: String
-        get() = phone.filter { it.isDigit() || it == '+' }
+        get() = phone.trim().filterNot { it in " ()-" }
 
-    fun isValid(): Boolean = name.isNotBlank() && normalizedPhone.count { it.isDigit() } >= 7
+    fun isValid(): Boolean = name.isNotBlank() && NUMBER.matches(normalizedPhone)
+
+    val destination: String
+        get() = when {
+            normalizedPhone.startsWith("+91") -> normalizedPhone.drop(3)
+            else -> normalizedPhone
+        }
+
+    private companion object {
+        // India mobile numbers, or a full international number. Exclude service codes and extensions.
+        val NUMBER = Regex("""(?:[6-9][0-9]{9}|[+]91[6-9][0-9]{9}|[+](?!91)[1-9][0-9]{7,14})""")
+    }
 }
 
 /**
@@ -66,7 +77,7 @@ data class RiderProfile(
     val consentTimestampMs: Long = 0L,
 ) {
     fun validContacts(): List<EmergencyContact> =
-        emergencyContacts.filter { it.isValid() }.take(MAX_EMERGENCY_CONTACTS)
+        emergencyContacts.filter { it.isValid() }.distinctBy { it.destination }.take(MAX_EMERGENCY_CONTACTS)
 
     fun isOnboardingComplete(): Boolean =
         name.isNotBlank() &&

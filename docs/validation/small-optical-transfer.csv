@@ -1,0 +1,5 @@
+case,source_px,reader_px,verdict,elapsed_ms
+mild,560,560,EXACT,241
+low_contrast,560,560,EXACT,283
+damaged,560,560,UNREADABLE,186
+wrong_direction,560,560,DIFFERENT,199

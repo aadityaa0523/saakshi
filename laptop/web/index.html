@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c0f" />
+    <title>Saakshi · Roadside rescue drill</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/tesseract.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <button id="brand" data-do="home"><img src="mark.svg" width="38" alt="" />Saakshi</button>
+        <nav aria-label="Main">
+          <button data-do="home" aria-current="page">Simulator</button
+          ><button data-do="log">Training log</button><button data-do="evidence">Evidence</button>
+        </nav>
+        <div class="local"><span></span> Practice only</div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><p>Loading the offline simulator…</p></main>
+    <footer>
+      <div><b>Saakshi</b> &nbsp; / &nbsp; Road safety research prototype</div>
+      <div>Simulation only · Never calls or texts</div>
+    </footer>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

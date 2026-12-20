@@ -1,0 +1,17 @@
+case,runs,suspected,cancelled,countdowns,earliest_ms,latest_ms
+rider_and_phone_stop,50,50,0,50,11000,11980
+only_phone_stops,50,50,0,50,11000,11980
+phone_drop_walking,50,0,0,0,,
+slow_impact,50,0,0,0,,
+speed_boundary,50,0,0,0,,
+impact_boundary,50,0,0,0,,
+still_rolling,50,0,0,0,,
+bump_at_speed,50,0,0,0,,
+braking_only,50,0,0,0,,
+continued_rotation,50,50,50,0,,
+ride_resumed,50,50,50,0,,
+motion_gap,50,50,50,0,,
+stale_gps,50,50,50,0,,
+speed_unavailable,50,50,50,0,,
+stop_near_deadline,50,6,0,6,14900,15000
+stop_after_deadline,50,0,0,0,,

@@ -43,7 +43,7 @@ class HospitalTracker(
     }
 
     fun nearestHospital(lat: Double, lon: Double): HospitalProximity? {
-        if (hospitals.isEmpty()) return null
+        if (hospitals.isEmpty() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
         var best: HospitalEntry? = null
         var bestDist = Double.MAX_VALUE
         for (h in hospitals) {
@@ -65,7 +65,7 @@ class HospitalTracker(
         arrivedHospital?.let { return it }
         val nearest = nearestHospital(lat, lon) ?: return null
         if (nearest.distanceMeters <= arrivalRadiusMeters) {
-            if (dwellHospital?.name != nearest.hospital.name) {
+            if (dwellHospital != nearest.hospital || timestampMs < dwellStartTsMs) {
                 dwellHospital = nearest.hospital
                 dwellStartTsMs = timestampMs
                 return null
@@ -110,6 +110,7 @@ class HospitalTracker(
                 val name = item["name"] as? String ?: return@mapNotNull null
                 val lat = (item["lat"] as? Number)?.toDouble() ?: return@mapNotNull null
                 val lon = (item["lon"] as? Number)?.toDouble() ?: return@mapNotNull null
+                if (name.isBlank() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return@mapNotNull null
                 HospitalEntry(name, lat, lon)
             }
         }

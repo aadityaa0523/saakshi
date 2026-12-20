@@ -1,0 +1,8 @@
+app.saakshi.PhotoReadingTest:.
+app.saakshi.HardwareReadinessTest:.
+app.saakshi.PracticeFlowTest:.............
+app.saakshi.OpticalTransferTest:.
+
+Time: 140.739
+
+OK (16 tests)

@@ -11,7 +11,11 @@ data class CrashSample(
     val gyroMagnitudeRadS: Double,
     val speedMps: Double,
     val pressureHpa: Double? = null,
-)
+    /** Age of the GPS speed observation when this motion event occurred. */
+    val speedAgeMs: Long = 0L,
+) {
+    internal val speedMeasuredAtMs: Long get() = timestampMs - speedAgeMs
+}
 
 /**
  * Output emitted by [CrashDetector.process].
@@ -61,6 +65,7 @@ class CrashDetector(
     private val recentFreeFalls = ArrayDeque<TimedValue>()
     private val stillnessAccel = ArrayDeque<TimedValue>()
 
+    private var lastSampleMs: Long? = null
     private var impactTsMs: Long = 0L
     private var peakG: Double = 0.0
     private var peakGyro: Double = 0.0
@@ -74,6 +79,7 @@ class CrashDetector(
     }
 
     fun reset() {
+        lastSampleMs = null
         phase = Phase.MONITORING
         recentSpeeds.clear()
         recentFreeFalls.clear()
@@ -89,12 +95,31 @@ class CrashDetector(
 
     fun process(sample: CrashSample): CrashDetectionEvent {
         val ts = sample.timestampMs
-        if (sample.pressureHpa != null) {
+        val previous = lastSampleMs
+        val lastFix = recentSpeeds.lastOrNull()
+        // A missing speed is never evidence of stopping. Gaps cannot count as stillness.
+        if (ts < 0 || !sample.speedMps.isFinite() || sample.speedMps < 0 ||
+            !sample.accelMagnitudeG.isFinite() || sample.accelMagnitudeG < 0 ||
+            !sample.gyroMagnitudeRadS.isFinite() || sample.gyroMagnitudeRadS < 0 ||
+            sample.speedAgeMs !in 0L..MAX_SPEED_AGE_MS || sample.speedAgeMs > ts ||
+            (lastFix != null && (sample.speedMeasuredAtMs < lastFix.ts ||
+                (sample.speedMeasuredAtMs == lastFix.ts && sample.speedMps != lastFix.value))) ||
+            (previous != null && (ts <= previous || ts - previous > MAX_GAP_MS))
+        ) {
+            val suspected = phase == Phase.SUSPECTED_WAIT_STILLNESS
+            reset()
+            return if (suspected) CrashDetectionEvent.CancelledToRiding else CrashDetectionEvent.None
+        }
+        lastSampleMs = ts
+        if (sample.pressureHpa?.isFinite() == true) {
             latestPressureHpa = sample.pressureHpa
         }
 
         // Maintain 5s rolling pre-impact speed buffer and 1.5s free-fall window
-        recentSpeeds.addLast(TimedValue(ts, sample.speedMps))
+        // A GPS fix keeps its measurement time even when delivered to 50 motion events.
+        if (lastFix?.ts != sample.speedMeasuredAtMs) {
+            recentSpeeds.addLast(TimedValue(sample.speedMeasuredAtMs, sample.speedMps))
+        }
         while (recentSpeeds.isNotEmpty() && ts - recentSpeeds.first().ts > speedWindowMs) {
             recentSpeeds.removeFirst()
         }
@@ -118,7 +143,7 @@ class CrashDetector(
             return CrashDetectionEvent.None
         }
 
-        val maxSpeedBefore = recentSpeeds.maxOfOrNull { it.value } ?: 0.0
+        val maxSpeedBefore = recentSpeeds.asSequence().filter { it.ts < sample.timestampMs }.maxOfOrNull { it.value } ?: 0.0
         if (maxSpeedBefore <= preImpactMinSpeedMps) {
             // Not moving at riding speed (e.g. dropped phone while walking or stationary).
             return CrashDetectionEvent.None
@@ -132,7 +157,7 @@ class CrashDetector(
         phase = Phase.IMPACT_WAIT_SPEED_DROP
 
         // If speed is already < 3 km/h on the impact sample itself, declare SUSPECTED immediately.
-        if (sample.speedMps < postImpactMaxSpeedMps) {
+        if (sample.speedMps < postImpactMaxSpeedMps && sample.speedMeasuredAtMs >= impactTsMs) {
             return enterSuspected(sample)
         }
         return CrashDetectionEvent.None
@@ -149,7 +174,9 @@ class CrashDetector(
             return CrashDetectionEvent.None
         }
 
-        if (sample.speedMps < postImpactMaxSpeedMps) {
+        if (sample.speedMps < postImpactMaxSpeedMps && sample.speedMeasuredAtMs >= impactTsMs &&
+            sample.speedMeasuredAtMs - impactTsMs <= speedWindowMs
+        ) {
             return enterSuspected(sample)
         }
         return CrashDetectionEvent.None
@@ -181,6 +208,12 @@ class CrashDetector(
             return CrashDetectionEvent.CancelledToRiding
         }
 
+        if (sample.speedMps >= postImpactMaxSpeedMps || sample.gyroMagnitudeRadS > 1.0 ||
+            sample.accelMagnitudeG !in 0.65..1.35
+        ) {
+            stillnessAccel.clear()
+            return CrashDetectionEvent.None
+        }
         stillnessAccel.addLast(TimedValue(ts, sample.accelMagnitudeG))
         while (stillnessAccel.size > 2 && ts - stillnessAccel.first().ts > stillnessDurationMs) {
             val secondTs = stillnessAccel.elementAt(1).ts
@@ -232,6 +265,8 @@ class CrashDetector(
     }
 
     companion object {
+        private const val MAX_GAP_MS = 1_500L
+        private const val MAX_SPEED_AGE_MS = 3_000L
         const val DEFAULT_IMPACT_THRESHOLD_G = 4.0
         const val DEFAULT_FREE_FALL_G = 0.4
         const val PRE_IMPACT_SPEED_KMH = 15.0

@@ -22,10 +22,16 @@ android {
         applicationId = "app.saakshi"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 7
+        versionName = "1.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Optional smaller transfer for reviewers. Android extracts these libraries on
+    // installation, so the smaller file does not imply a smaller installed footprint.
+    if (providers.gradleProperty("compactApk").orNull == "true") {
+        packaging.jniLibs.useLegacyPackaging = true
     }
 
     signingConfigs {
@@ -83,6 +89,8 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.zxing.core)
     implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.devanagari)
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
@@ -94,4 +102,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

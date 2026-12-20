@@ -2,19 +2,15 @@ package app.saakshi.ui.screens
 
 import android.os.BatteryManager
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 
 @Composable
@@ -86,10 +83,10 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             containerColor = SaakshiSurface,
-            title = { Text("Delete all Saakshi data?", color = SaakshiWhite) },
+            title = { Text("Delete profile and records?", color = SaakshiWhite) },
             text = {
                 Text(
-                    "This removes your rider profile, emergency contacts, saved proof bundles, scene photos, and recorded traces from this device.",
+                    "This stops monitoring and clears your profile, contacts, preferences and local incident files. Model downloads, signing keys and copies already shared will remain.",
                     color = SaakshiMutedText,
                 )
             },
@@ -115,26 +112,15 @@ fun SettingsScreen(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SaakshiBlack)
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Text(
-            text = "SETTINGS",
-            style = MaterialTheme.typography.headlineLarge,
-            color = SaakshiYellow,
-        )
+    PhonePage {
+        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text("‹  Back to home") }
+        Text("Settings", style = MaterialTheme.typography.headlineLarge, color = SaakshiWhite)
 
         // Impact threshold
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = SaakshiSurface,
-            border = BorderStroke(1.dp, SaakshiBorder),
+            border = BorderStroke(1.dp, app.saakshi.ui.theme.SaakshiRule),
         ) {
             Column(
                 modifier = Modifier
@@ -143,12 +129,12 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = String.format(Locale.US, "Impact threshold: %.1f g", sliderValue),
+                    text = String.format(Locale.US, "Impact threshold  ·  %.1f g", sliderValue),
                     style = MaterialTheme.typography.titleMedium,
                     color = SaakshiYellow,
                 )
                 Text(
-                    text = "Default is 4.0 g. Lower values are more sensitive; higher values reduce false alarms.",
+                    text = "Default is 4.0 g. Lower values are more sensitive. Higher values reduce false alarms.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = SaakshiMutedText,
                 )
@@ -170,7 +156,7 @@ fun SettingsScreen(
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = SaakshiSurface,
-            border = BorderStroke(1.dp, SaakshiBorder),
+            border = BorderStroke(1.dp, app.saakshi.ui.theme.SaakshiRule),
         ) {
             Column(
                 modifier = Modifier
@@ -183,30 +169,7 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = SaakshiWhite,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    AppLanguage.entries.forEach { lang ->
-                        FilterChip(
-                            selected = lang == settings.profile.preferredLanguage,
-                            onClick = { onLanguageChange(lang) },
-                            label = {
-                                Text(
-                                    text = lang.shortLabel,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = SaakshiYellow,
-                                selectedLabelColor = SaakshiBlack,
-                                containerColor = SaakshiBlack,
-                                labelColor = SaakshiWhite,
-                            ),
-                        )
-                    }
-                }
+                Languages(settings.profile.preferredLanguage, onLanguageChange)
             }
         }
 
@@ -214,7 +177,7 @@ fun SettingsScreen(
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = SaakshiSurface,
-            border = BorderStroke(1.dp, SaakshiBorder),
+            border = BorderStroke(1.dp, app.saakshi.ui.theme.SaakshiRule),
         ) {
             Column(
                 modifier = Modifier
@@ -223,12 +186,12 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "RIDING BATTERY & MODEL CHECK",
+                    text = "Ride and battery status",
                     style = MaterialTheme.typography.titleMedium,
                     color = SaakshiYellow,
                 )
                 Text(
-                    text = "Heavy AI/camera models loaded now: $heavyModelsLoaded",
+                    text = "Voice search active · ${if (heavyModelsLoaded) "Yes" else "No"}",
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (!heavyModelsLoaded) SaakshiSuccessGreen else SaakshiYellow,
                 )
@@ -247,39 +210,44 @@ fun SettingsScreen(
             }
         }
 
+        Panel {
+            Kicker("OFFLINE SIGN READER")
+            Note("English and Hindi sign recognition work offline. Try a photo in the crash drill without camera access. Only a landmark you confirm goes on the public card.")
+            Note("ML Kit processes camera images on your phone. Google may receive performance and usage metrics. Saakshi does not keep the frames.")
+        }
         SpeechModelCard()
 
         OutlinedButton(
             onClick = onEditProfileAndContacts,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
+                .heightIn(min = 60.dp),
             border = BorderStroke(2.dp, SaakshiYellow),
             shape = RoundedCornerShape(12.dp),
         ) {
-            Text("EDIT PROFILE & CONTACTS", color = SaakshiYellow, fontWeight = FontWeight.Bold)
+            Text("Edit profile and contacts", color = SaakshiYellow, fontWeight = FontWeight.Bold)
         }
 
         Button(
             onClick = { showDeleteDialog = true },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(62.dp),
+                .heightIn(min = 62.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = SaakshiRed,
                 contentColor = SaakshiWhite,
             ),
             shape = RoundedCornerShape(12.dp),
         ) {
-            Text("DELETE ALL DATA", fontWeight = FontWeight.Black)
+            Text("Delete profile and records", fontWeight = FontWeight.Black)
         }
 
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(58.dp),
-            border = BorderStroke(1.dp, SaakshiBorder),
+                .heightIn(min = 58.dp),
+            border = BorderStroke(1.dp, app.saakshi.ui.theme.SaakshiRule),
             shape = RoundedCornerShape(12.dp),
         ) {
             Text("BACK", color = SaakshiWhite)
@@ -296,7 +264,7 @@ private fun SpeechModelCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val modelsDir = remember { File(context.filesDir, "models") }
-    var missingCount by remember { mutableStateOf(ModelDownloader.missing(modelsDir).size) }
+    var missingCount by remember { mutableIntStateOf(ModelDownloader.missing(modelsDir).size) }
     var doneBytes by remember { mutableLongStateOf(0L) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -305,7 +273,7 @@ private fun SpeechModelCard() {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = SaakshiSurface,
-        border = BorderStroke(1.dp, SaakshiBorder),
+        border = BorderStroke(1.dp, app.saakshi.ui.theme.SaakshiRule),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -314,7 +282,7 @@ private fun SpeechModelCard() {
             Text("OFFLINE SPEECH AI", style = MaterialTheme.typography.titleMedium, color = SaakshiYellow)
             Text(
                 text = if (missingCount == 0) {
-                    "Installed. Voice detection, language ID and spoken questions work fully offline."
+                    "Model files present. Ask one question at a time in the rescue guide. Voice search can miss words."
                 } else {
                     "Download once (about $totalMb MB, Wi-Fi recommended). After that it works with no internet."
                 },
@@ -344,7 +312,7 @@ private fun SpeechModelCard() {
                         }
                     },
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = SaakshiYellow, contentColor = SaakshiBlack),
                     shape = RoundedCornerShape(12.dp),
                 ) {

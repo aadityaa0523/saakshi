@@ -1,319 +1,249 @@
 package app.saakshi.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import app.saakshi.demo.TraceRecorder
-import app.saakshi.demo.TraceReplay
+import app.saakshi.core.*
 import app.saakshi.service.RescueController
 import app.saakshi.service.RescueSnapshot
-import app.saakshi.ui.theme.SaakshiBlack
-import app.saakshi.ui.theme.SaakshiBorder
-import app.saakshi.ui.theme.SaakshiMutedText
-import app.saakshi.ui.theme.SaakshiRed
-import app.saakshi.ui.theme.SaakshiSuccessGreen
-import app.saakshi.ui.theme.SaakshiSurface
-import app.saakshi.ui.theme.SaakshiWhite
-import app.saakshi.ui.theme.SaakshiYellow
-import kotlinx.coroutines.launch
+import app.saakshi.ui.theme.*
+import kotlinx.coroutines.delay
 import java.util.Locale
+
+/** A navigation-scoped rehearsal survives rotation but never acquires live service callbacks. */
+class PracticeSession : ViewModel() {
+    val controller = RescueController()
+    var running by mutableStateOf(false)
+        private set
+    internal var result by mutableStateOf<PracticeResult?>(null)
+    var speedUnavailable by mutableStateOf(false)
+        private set
+    var progress by mutableFloatStateOf(0f)
+        private set
+    private var playback: Job? = null
+
+    internal fun reset(outcome: PracticeResult) {
+        playback?.cancel()
+        playback = null
+        running = false
+        when (controller.snapshot.value.state) {
+            RescueState.COUNTDOWN -> controller.cancelRescue()
+            RescueState.RESCUE -> controller.closeIncident()
+            else -> Unit
+        }
+        controller.stopRide()
+        controller.resetSession()
+        progress = 0f
+        speedUnavailable = false
+        result = outcome
+    }
+
+    fun runDrill(selection: Practice, trace: List<CrashSample>) {
+        if (running) return
+        val samples = selection.samples(trace)
+        if (samples.isEmpty()) { reset(PracticeResult.TRACE_UNAVAILABLE); return }
+        result = null
+        running = true
+        controller.startRide()
+        playback = viewModelScope.launch {
+            val offset = System.currentTimeMillis() - samples.last().timestampMs
+            for ((index, sample) in samples.withIndex()) {
+                speedUnavailable = !sample.speedMps.isFinite()
+                controller.onCrashSample(sample.copy(timestampMs = offset + sample.timestampMs), RoadDrill.LAT, RoadDrill.LON)
+                progress = (index + 1f) / samples.size
+                if (controller.snapshot.value.state == RescueState.COUNTDOWN) break
+                delay(90)
+            }
+            if (controller.snapshot.value.state != RescueState.COUNTDOWN) {
+                reset(PracticeResult.NO_ALERT)
+                return@launch
+            }
+            while (controller.snapshot.value.state == RescueState.COUNTDOWN) {
+                delay(1_000)
+                controller.tickCountdown()
+            }
+        }
+    }
+}
 
 @Composable
 fun DemoScreen(
-    rescueSnapshot: RescueSnapshot,
-    rescueController: RescueController,
-    heavyModelsLoaded: Boolean,
-    onOpenVerifier: () -> Unit,
     onBack: () -> Unit,
-) {
+    session: PracticeSession = viewModel(),
+    initialLanguage: AppLanguage = AppLanguage.ENGLISH,
+) = with(session) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var isReplaying by remember { mutableStateOf(false) }
-    var isRecording by remember { mutableStateOf(TraceRecorder.isRecording) }
-    var statusBanner by remember { mutableStateOf<String?>(null) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SaakshiBlack)
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = "DEMO & TRACE TOOLS",
-            style = MaterialTheme.typography.headlineLarge,
-            color = SaakshiYellow,
+    val snapshot by controller.snapshot.collectAsState()
+    val trace = remember {
+        runCatching { context.assets.open("traces/crash_01.csv").bufferedReader().useLines {
+            CrashTraceCsvParser.parseLines(it)
+        } }.getOrDefault(emptyList())
+    }
+    var selection by rememberSaveable { mutableStateOf(Practice.IMPACT) }
+    var language by rememberSaveable { mutableStateOf(initialLanguage) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var photoDrill by rememberSaveable { mutableStateOf(false) }
+    var challenge by rememberSaveable { mutableStateOf(false) }
+    var faceDrill by rememberSaveable { mutableStateOf<Long?>(null) }
+    var flyoverDrill by rememberSaveable { mutableStateOf(false) }
+    if (faceDrill != null && !running) {
+        BackHandler { faceDrill = null }
+        RelayScreen(
+            snapshot = RescueSnapshot(crashTimestampMs = requireNotNull(faceDrill)),
+            language = language, onLanguage = { language = it }, onDial = null,
+            onExit = { faceDrill = null }, faceDrill = !flyoverDrill, flyoverDrill = flyoverDrill,
         )
-
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = SaakshiSurface,
-            border = BorderStroke(1.5.dp, SaakshiYellow),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = "STATE: ${rescueSnapshot.state.name} (${rescueSnapshot.subState.name})",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = SaakshiYellow,
-                )
-                Text(
-                    text = String.format(
-                        Locale.US,
-                        "Speed: %.1f km/h | Accel: %.2f g | Heavy models: %s",
-                        rescueSnapshot.currentSpeedMps * 3.6,
-                        rescueSnapshot.currentAccelG,
-                        heavyModelsLoaded,
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = SaakshiWhite,
-                )
-                rescueSnapshot.severityReport?.let { sev ->
-                    Text(
-                        text = String.format(
-                            Locale.US,
-                            "Peak: %.1f g | Est. fall: %.2f m | Still: %.0f s\nFlags: %s",
-                            sev.peakG,
-                            sev.estimatedFallHeightMeters,
-                            sev.noMovementSeconds,
-                            sev.flags.joinToString().ifBlank { "NONE" },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = SaakshiSuccessGreen,
-                    )
-                }
-            }
-        }
-
-        Button(
-            onClick = {
-                if (isReplaying) return@Button
-                isReplaying = true
-                statusBanner = "Running full end-to-end story demo..."
-                scope.launch {
-                    runCatching {
-                        TraceReplay.runFullStoryDemo(context, rescueController)
-                    }.onFailure { err ->
-                        statusBanner = "Demo error: ${err.message}"
+        return@with
+    }
+    if (photoDrill) {
+        PhotoDrill(language) { photoDrill = false }
+        return@with
+    }
+    if (challenge) {
+        RepeatScreen(language) { challenge = false }
+        return@with
+    }
+    BackHandler(running || snapshot.state != RescueState.IDLE) { reset(PracticeResult.STOPPED) }
+    when (snapshot.state) {
+        RescueState.COUNTDOWN -> CountdownScreen(snapshot, language, true,
+            onCancel = { reset(PracticeResult.CANCELLED) }, onHelp = { controller.onCountdownExpired(requestedEarly = true) })
+        RescueState.RESCUE -> RelayScreen(snapshot, language, { language = it }, null, { reset(PracticeResult.COMPLETE) })
+        else -> with(language) {
+            key(running) {
+                PhonePage {
+                    SaakshiHeader {
+                        Kicker(words("PRACTICE  /  OFFLINE", "अभ्यास  /  ऑफ़लाइन", "సాధన  /  ఆఫ్‌లైన్"))
                     }
-                    isReplaying = false
-                }
-            },
-            enabled = !isReplaying,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(74.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = if (isReplaying) "RUNNING FULL STORY..." else "RUN FULL STORY DEMO",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
-            )
-        }
-
-        OutlinedButton(
-            onClick = {
-                if (isReplaying) return@OutlinedButton
-                isReplaying = true
-                statusBanner = "Replaying ${TraceReplay.DEFAULT_TRACE_ASSET}..."
-                scope.launch {
-                    val count = runCatching {
-                        TraceReplay.replayAsset(context, rescueController)
-                    }.getOrDefault(0)
-                    statusBanner = "Replayed $count samples -> State: ${rescueController.snapshot.value.state}"
-                    isReplaying = false
-                }
-            },
-            enabled = !isReplaying,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(62.dp),
-            border = BorderStroke(2.dp, SaakshiYellow),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = "REPLAY CRASH ONLY",
-                style = MaterialTheme.typography.titleMedium,
-                color = SaakshiYellow,
-            )
-        }
-
-        OutlinedButton(
-            onClick = {
-                if (isRecording) {
-                    val saved = TraceRecorder.stop()
-                    isRecording = false
-                    statusBanner = if (saved != null) "Saved trace: ${saved.absolutePath}" else "Stopped recording."
-                } else {
-                    val file = TraceRecorder.start(context)
-                    isRecording = file != null
-                    statusBanner = if (file != null) {
-                        "Recording live sensor trace to ${file.name} (start ride to capture)."
-                    } else {
-                        "Could not start trace recorder."
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(62.dp),
-            border = BorderStroke(2.dp, if (isRecording) SaakshiRed else SaakshiBorder),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = if (isRecording) "STOP RECORDING TRACE" else "RECORD TRACE (CSV)",
-                style = MaterialTheme.typography.titleMedium,
-                color = SaakshiWhite,
-            )
-        }
-
-        if (statusBanner != null) {
-            Text(
-                text = statusBanner!!,
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiYellow,
-            )
-        }
-
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = SaakshiSurface,
-            border = BorderStroke(1.dp, SaakshiBorder),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = "DEBUG & SPEECH TELEMETRY (${rescueSnapshot.debugLogs.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = SaakshiYellow,
-                )
-                if (rescueSnapshot.debugLogs.isEmpty()) {
-                    Text(
-                        text = "No AI/debug telemetry yet.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = SaakshiMutedText,
-                    )
-                } else {
-                    rescueSnapshot.debugLogs.reversed().take(12).forEach { msg ->
-                        Text(
-                            text = "• $msg",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SaakshiWhite,
-                        )
-                    }
-                }
-            }
-        }
-
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = SaakshiSurface,
-            border = BorderStroke(1.dp, SaakshiBorder),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = "PROOF / TRANSITION LOG (${rescueSnapshot.logEntries.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = SaakshiYellow,
-                )
-                if (rescueSnapshot.logEntries.isEmpty()) {
-                    Text(
-                        text = "No events yet.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = SaakshiMutedText,
-                    )
-                } else {
-                    rescueSnapshot.logEntries.reversed().take(20).forEach { record ->
-                        val summary = if (record.payload.containsKey("from")) {
-                            "#${record.seq} ${record.payload["from"]} -> ${record.payload["to"]} (${record.payload["reason"]})"
-                        } else {
-                            "#${record.seq} ${record.type.name} ${record.payload}"
+                    if (!running) Languages(language) { language = it }
+                    if (running) {
+                        Note(words("Simulation only. No calls or messages.", "केवल अभ्यास। कोई कॉल या संदेश नहीं।", "సాధన మాత్రమే. కాల్స్ లేదా సందేశాలు లేవు."))
+                        Panel {
+                            Kicker(if (snapshot.state == RescueState.SUSPECTED)
+                                words("CHECKING STILLNESS", "स्थिरता की जाँच", "కదలిక ఆగిందో చూస్తోంది")
+                            else words("REPLAYING MOTION", "सफ़र का रीप्ले", "ప్రయాణాన్ని మళ్లీ చూపుతోంది"))
+                            Text(selection.title(language), color = SaakshiWhite, style = MaterialTheme.typography.titleLarge)
+                            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                            Note(if (speedUnavailable) words("GPS unavailable", "GPS उपलब्ध नहीं है", "GPS అందుబాటులో లేదు") else
+                                String.format(Locale.US, "%.0f km/h    ·    %.1f g", snapshot.currentSpeedMps * 3.6, snapshot.currentAccelG))
+                            Action(words("Stop drill", "अभ्यास रोकें", "సాధన ఆపండి")) { reset(PracticeResult.STOPPED) }
                         }
-                        Text(
-                            text = summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SaakshiWhite,
-                        )
+                    } else {
+                        result?.let { outcome ->
+                            Panel {
+                                Text(outcome.message(language, selection), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    color = if (outcome == PracticeResult.TRACE_UNAVAILABLE) SaakshiYellow else SaakshiSuccessGreen)
+                            }
+                        }
+                        Surface(Modifier.fillMaxWidth(), color = SaakshiSurface,
+                            border = BorderStroke(1.dp, SaakshiRule), shape = RoundedCornerShape(18.dp)) {
+                            Column {
+                                NightRide(words("Crash drill", "दुर्घटना का अभ्यास", "ప్రమాద సాధన"),
+                                    words("No calls or messages", "कॉल या संदेश नहीं", "కాల్స్, సందేశాలు లేవు"))
+                                Column(Modifier.padding(horizontal = 14.dp).padding(bottom = 14.dp)) {
+                                    Surface(onClick = { choosing = !choosing }, color = SaakshiSurface,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).semantics {
+                                            stateDescription = if (choosing) words("Expanded", "खुला", "తెరిచి ఉంది")
+                                                else words("Collapsed", "बंद", "మూసి ఉంది")
+                                        }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            RoadGlyph(RoadIcon.PULSE)
+                                            Column(Modifier.weight(1f)) {
+                                                Text(words("Scenario", "स्थिति", "సందర్భం"), color = SaakshiMutedText,
+                                                    fontSize = 12.sp, lineHeight = 16.sp)
+                                                Text(selection.title(language), color = SaakshiWhite, fontSize = 17.sp,
+                                                    lineHeight = 22.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                            RoadGlyph(if (choosing) RoadIcon.UP else RoadIcon.DOWN, Modifier.size(19.dp), SaakshiWhite)
+                                        }
+                                    }
+                                    if (choosing) {
+                                        ScenarioChoices(selection, language) {
+                                            selection = it
+                                            result = null
+                                            choosing = false
+                                        }
+                                        Spacer(Modifier.height(12.dp))
+                                    }
+                                    Button(onClick = { choosing = false; runDrill(selection, trace) },
+                                        shape = RoundedCornerShape(11.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
+                                        RoadGlyph(RoadIcon.PLAY, Modifier.size(19.dp), SaakshiBlack)
+                                        Spacer(Modifier.width(9.dp))
+                                        Text(words("Run this drill", "अभ्यास शुरू करें", "సాధన మొదలుపెట్టండి"),
+                                            fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Kicker(words("PRACTICE TOOLS", "अभ्यास के साधन", "సాధన పరికరాలు"), SaakshiMutedText)
+                            HorizontalDivider(Modifier.weight(1f), color = SaakshiRule)
+                        }
+                        RoadOption(RoadIcon.TALK, faceTitle(),
+                            words("Two languages, one phone", "दो भाषाएँ, एक फ़ोन", "రెండు భాషలు, ఒక ఫోన్")) {
+                            flyoverDrill = false
+                            faceDrill = System.currentTimeMillis()
+                        }
+                        RoadOption(RoadIcon.ROUTE, flyoverTitle(),
+                            words("Same pin, two roads", "एक पिन, दो सड़कें", "ఒకే పిన్, రెండు రోడ్లు")) {
+                            flyoverDrill = true
+                            faceDrill = System.currentTimeMillis()
+                        }
+                        RoadOption(RoadIcon.SIGN, words("Read a real sign", "असली बोर्ड पढ़ें", "నిజమైన బోర్డు చదవండి"),
+                            words("8 photos · English and Hindi", "8 तस्वीरें · अंग्रेज़ी और हिंदी", "8 ఫోటోలు · ఇంగ్లీష్, హిందీ")) {
+                            photoDrill = true
+                        }
+                        RoadOption(RoadIcon.ROUTE, words("Catch the mistake  ·  3 reports", "गलती पकड़ें  ·  3 रिपोर्ट", "తప్పు గుర్తించండి  ·  3 నివేదికలు")) {
+                            challenge = true
+                        }
+                        Note(words("No real contacts, siren or saved records.", "कोई संपर्क, सायरन या सहेजा गया रिकॉर्ड नहीं।",
+                            "పరిచయాలు, సైరన్ లేదా సేవ్ చేసిన రికార్డులు లేవు."))
+                        Note(words("Uses the default 4 g threshold and accelerated playback. Synthetic results do not establish real-world accuracy.",
+                            "इस तेज़ रीप्ले में डिफ़ॉल्ट सीमा 4 g है। अभ्यास के नतीजों से असली सफ़र की सटीकता साबित नहीं होती।",
+                            "ఈ వేగవంతమైన రీప్లేలో డిఫాల్ట్ పరిమితి 4 g. ఈ సాధనతో అసలు ప్రయాణంలో కచ్చితత్వం నిర్ధారణ కాదు."))
+                        Action(words("Back to ride", "सफ़र पर लौटें", "ప్రయాణానికి తిరిగి వెళ్లండి"), onClick = onBack)
                     }
                 }
             }
         }
+    }
+}
 
-        OutlinedButton(
-            onClick = onOpenVerifier,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(62.dp),
-            border = BorderStroke(2.dp, SaakshiSuccessGreen),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = "OPEN PROOF VERIFIER (QR + TAMPER DEMO)",
-                style = MaterialTheme.typography.titleMedium,
-                color = SaakshiSuccessGreen,
-            )
-        }
-
-        Button(
-            onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiSurface,
-                contentColor = SaakshiWhite,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text(
-                text = "BACK TO HOME",
-                style = MaterialTheme.typography.titleLarge,
-            )
+@Composable
+private fun ScenarioChoices(selection: Practice, language: AppLanguage, onPick: (Practice) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth < 290.dp * LocalDensity.current.fontScale) 1 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Note(selection.description(language))
+            Practice.entries.chunked(columns).forEach { row ->
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { item ->
+                        val active = item == selection
+                        Action(item.title(language), Modifier.weight(1f).fillMaxHeight().semantics { selected = active },
+                            primary = active) {
+                            onPick(item)
+                        }
+                    }
+                }
+            }
         }
     }
 }

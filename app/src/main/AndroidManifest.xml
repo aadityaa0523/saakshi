@@ -8,12 +8,17 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <!-- Witness and practice remain usable without these optional features. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
     <!-- Riding sensors & GPS (M1) -->
-    <!-- Only used for the one-time speech model download in Settings. -->
+    <!-- Speech downloads and SDK services. Sign recognition and QR processing run on the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -26,20 +31,23 @@
     <!-- Trauma handoff SMS (M5) -->
     <uses-permission android:name="android.permission.SEND_SMS" />
 
-    <!-- Verifier QR & optional crash-site scene photo (M6) -->
+    <!-- Optional sign reader and record verification -->
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!-- Offline speech AI (M7) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
-    <!-- Battery exemption prompt (M0/M9) -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
 
     <application
         android:name=".SaakshiApp"
         android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="@string/app_name"
+        android:icon="@drawable/ic_saakshi"
         android:supportsRtl="true"
         android:theme="@style/Theme.Saakshi">
 

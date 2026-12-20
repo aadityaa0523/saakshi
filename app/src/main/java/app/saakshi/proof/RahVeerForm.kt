@@ -8,6 +8,7 @@ import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
 import app.saakshi.core.HospitalArrival
 import app.saakshi.core.ProofBundle
+import app.saakshi.core.latestImpact
 import app.saakshi.core.RiderProfile
 import app.saakshi.core.SeverityReport
 import java.io.File
@@ -17,8 +18,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Generates an offline PDF supporting the Rah-Veer verification by police and hospital.
- * Helper ID and bank details are left as blank handwritten fields and never stored by the app.
+ * Personal incident summary. No official form, financial fields or identity documents.
  */
 object RahVeerForm {
 
@@ -50,18 +50,12 @@ object RahVeerForm {
                 color = Color.BLACK
                 textSize = 10.5f
             }
-            val boxPaint = Paint().apply {
-                color = Color.BLACK
-                style = Paint.Style.STROKE
-                strokeWidth = 1f
-            }
-
             var y = 40f
             val left = 36f
-            canvas.drawText("SAAKSHI — PROOF OF RESCUE RECORD", left, y, titlePaint)
+            canvas.drawText("SAAKSHI   /   PERSONAL INCIDENT RECORD", left, y, titlePaint)
             y += 18f
             canvas.drawText(
-                "Supporting evidence for the Rah-Veer verification by police and hospital.",
+                "Personal record only. Hospital and police verification required.",
                 left,
                 y,
                 subPaint,
@@ -69,48 +63,45 @@ object RahVeerForm {
             y += 22f
 
             val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US)
-            val crashRec = bundle.records.firstOrNull()
+            val crashRec = bundle.latestImpact()
             val crashTime = crashRec?.ts?.let { dateFmt.format(Date(it)) } ?: "N/A"
             val coords = if (crashRec?.lat != null && crashRec.lon != null) {
                 String.format(Locale.US, "%.5f, %.5f", crashRec.lat, crashRec.lon)
             } else "Unavailable"
 
             val lines = buildList {
-                add("Rider: ${profile.name.ifBlank { "Unknown" }}  |  Blood group: ${profile.bloodGroup.label}")
-                add("Allergies: ${profile.allergies.ifBlank { "None recorded" }}")
-                add("Crash timestamp: $crashTime  |  Coordinates: $coords")
-                if (severity != null) {
-                    add(
-                        String.format(
-                            Locale.US,
-                            "Peak Impact: %.1f g  |  Est. Fall: %.2f m  |  Stillness: %.0f s  |  Flags: %s",
-                            severity.peakG,
-                            severity.estimatedFallHeightMeters,
-                            severity.noMovementSeconds,
-                            severity.flags.joinToString().ifBlank { "NONE" },
-                        ),
-                    )
-                }
+                add("Reported by the rider (unverified)")
+                add("Name  ${profile.name.ifBlank { "Unknown" }}    Blood group  ${profile.bloodGroup.label}")
+                add("Allergies  ${profile.allergies.ifBlank { "Unknown" }}")
+                add("Possible impact  $crashTime    GPS  $coords")
+                if (severity != null) add(String.format(Locale.US,
+                    "Phone motion only    Peak %.1f g    Stillness %.0f s", severity.peakG, severity.noMovementSeconds))
                 add("Good Samaritan (Helper) Name: ${helperName.ifBlank { "____________________" }}")
                 if (hospitalArrival != null) {
-                    val golden = if (hospitalArrival.withinGoldenHour) "Arrived within the golden hour" else "Arrived after 60 min"
-                    add("Hospital: ${hospitalArrival.hospital.name} (${hospitalArrival.minutesSinceCrash} min) — $golden")
+                    val golden = if (hospitalArrival.withinGoldenHour) "Phone nearby within 60 min" else "Phone nearby after 60 min"
+                    add("GPS proximity only: ${hospitalArrival.hospital.name} (${hospitalArrival.minutesSinceCrash} min) — $golden")
                 } else {
-                    add("Hospital arrival: Pending / Not yet recorded")
+                    add("Hospital proximity unknown")
                 }
-                add("Hardware Keystore Attested: ${bundle.attested}  |  PubKey: ${bundle.publicKeyDerBase64.take(28)}...")
+                add("Signing status    " + if (bundle.records.isEmpty() || bundle.records.any { it.signature.isBlank() })
+                    "Incomplete" else "Signatures present. Identity unverified.")
             }
 
             for (line in lines) {
-                canvas.drawText(line, left, y, bodyPaint)
-                y += 16f
+                var remaining = line.replace('\n', ' ').replace('\r', ' ')
+                while (remaining.isNotEmpty() && y < 350f) {
+                    val count = bodyPaint.breakText(remaining, true, 518f, null).coerceAtLeast(1)
+                    canvas.drawText(remaining.take(count), left, y, bodyPaint)
+                    remaining = remaining.drop(count)
+                    y += 16f
+                }
             }
 
             y += 8f
-            canvas.drawText("SIGNED TIMELINE (${bundle.records.size} records)", left, y, subPaint)
+            canvas.drawText("RECENT TIMELINE   /   Last ${minOf(14, bundle.records.size)} of ${bundle.records.size} events", left, y, subPaint)
             y += 14f
 
-            for (rec in bundle.records.take(14)) {
+            for (rec in bundle.records.takeLast(14)) {
                 val tsStr = dateFmt.format(Date(rec.ts))
                 val entry = "#${rec.seq} [${rec.type.name}] $tsStr  hash=${rec.recordHash.take(12)}.. sig=${rec.signature.take(10)}.."
                 canvas.drawText(entry, left, y, bodyPaint)
@@ -118,25 +109,13 @@ object RahVeerForm {
                 if (y > 630f) break
             }
 
-            // Handwritten fields for helper ID and bank details (never stored by app)
-            y = maxOf(y + 18f, 650f)
-            canvas.drawRect(left, y, 559f, 805f, boxPaint)
-            y += 16f
-            canvas.drawText(
-                "FOR HOSPITAL / POLICE DESK ONLY (FILLED BY HAND — NEVER STORED BY SAAKSHI):",
-                left + 10f,
-                y,
-                subPaint,
-            )
-            y += 22f
-            canvas.drawText("Helper Govt ID (Aadhaar / Driving Licence): ____________________________________", left + 10f, y, bodyPaint)
-            y += 22f
-            canvas.drawText("Helper Phone: _______________________   Signature: __________________________", left + 10f, y, bodyPaint)
-            y += 22f
-            canvas.drawText("Bank Account No: ___________________________   IFSC: ______________________", left + 10f, y, bodyPaint)
-            y += 22f
-            canvas.drawText("Hospital Casualty Officer Stamp & Police GD Entry No: _____________________________", left + 10f, y, bodyPaint)
-
+            canvas.drawLine(left, 676f, 559f, 676f, subPaint)
+            canvas.drawText("What this record can show", left, 700f, subPaint)
+            canvas.drawText("It describes phone events and voluntary entries. GPS proximity cannot establish admission.",
+                left, 721f, bodyPaint)
+            canvas.drawText("This document does not establish identity, injury, eligibility, dispatch or payment.",
+                left, 738f, bodyPaint)
+            canvas.drawText("This is a private copy. Share only with a trusted recipient.", left, 764f, subPaint)
             doc.finishPage(page)
 
             val dir = File(context.filesDir, "proofs").apply { mkdirs() }
@@ -157,7 +136,7 @@ object RahVeerForm {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/pdf"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Saakshi Supporting Evidence (Rah-Veer)")
+                putExtra(Intent.EXTRA_SUBJECT, "Saakshi personal incident record")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(Intent.createChooser(intent, "Open / Share Supporting PDF").apply {

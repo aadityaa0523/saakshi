@@ -3,7 +3,7 @@ package app.saakshi.handoff
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 
 /**
  * Opens the system dialer pre-filled with tel:112 (Intent.ACTION_DIAL).
@@ -16,7 +16,7 @@ object DialerLauncher {
     }
 
     fun open112Dialer(context: Context): Boolean {
-        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).apply {
+        val intent = Intent(Intent.ACTION_DIAL, "tel:112".toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return runCatching {

@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Saakshi | Private rehearsal</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffcb05;
+        --mute: #c5c8d1;
+        --rule: #383a41;
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        color: #f9fafc;
+        background: #0b0c0f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      select {
+        min-height: 44px;
+        border-radius: 10px;
+        background: #26292f;
+        color: inherit;
+        border: 1px solid var(--rule);
+        padding: 8px 14px;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      a,
+      small {
+        color: var(--gold);
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      #control,
+      #next {
+        background: var(--gold);
+        color: #08090b;
+      }
+      header,
+      nav {
+        position: sticky;
+        z-index: 2;
+        background: #0b0c0ff7;
+        backdrop-filter: blur(8px);
+      }
+      header {
+        top: 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      nav {
+        bottom: 0;
+        border-top: 1px solid var(--rule);
+      }
+      main,
+      .row,
+      .meter {
+        width: min(870px, 93vw);
+        margin: auto;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        flex-wrap: wrap;
+      }
+      .mark {
+        font-weight: 900;
+        letter-spacing: -0.035em;
+        font-size: 21px;
+      }
+      .mark b {
+        color: var(--gold);
+        letter-spacing: -0.07em;
+        margin-right: 8px;
+      }
+      #timer {
+        font-size: 25px;
+        line-height: 1;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        margin-left: auto;
+      }
+      #pace {
+        font-size: 14px;
+        color: var(--mute);
+      }
+      #pace.due {
+        color: #ffcb05;
+      }
+      progress {
+        width: 100%;
+        height: 5px;
+        display: block;
+        accent-color: var(--gold);
+      }
+      h1 {
+        font-size: clamp(25px, 4.2vw, 36px);
+        letter-spacing: -0.04em;
+        line-height: 1.13;
+        margin: 10px 0 18px;
+      }
+      article {
+        padding: 24px 0 16px;
+      }
+      article small {
+        letter-spacing: 0.12em;
+        font-weight: 780;
+      }
+      article p {
+        font-size: clamp(18px, 2.6vw, 22px);
+        margin: 0 0 0.72em;
+      }
+      aside {
+        background: #302917;
+        padding: 14px 18px;
+        border-left: 4px solid var(--gold);
+        color: #ffe8a0;
+        font-size: clamp(16px, 1.9vw, 18px);
+        margin: 0 0 18px;
+        font-weight: 600;
+      }
+      .hint,
+      details {
+        color: var(--mute);
+      }
+      .hint {
+        font-style: italic;
+      }
+      details {
+        border-top: 1px solid var(--rule);
+        padding: 13px 4px;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+        color: #f9fafc;
+      }
+      details strong {
+        color: white;
+      }
+      details:last-child {
+        margin-bottom: 24px;
+      }
+      #minute {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+      }
+      nav .row {
+        flex-wrap: nowrap;
+      }
+      @media (max-width: 570px) {
+        .row {
+          gap: 8px;
+          padding: 8px 0;
+        }
+        button,
+        select {
+          padding: 7px 10px;
+        }
+        .mark {
+          font-size: 17px;
+        }
+        .mark span {
+          display: none;
+        }
+        #timer {
+          font-size: 21px;
+        }
+        #pace {
+          order: 5;
+          flex-basis: 100%;
+          font-size: 13px;
+        }
+        .meter {
+          width: 100%;
+        }
+        article {
+          padding: 15px 0;
+        }
+        aside {
+          padding: 12px;
+        }
+      }
+      @media print {
+        header,
+        nav,
+        details {
+          display: none;
+        }
+        article[hidden] {
+          display: block;
+        }
+        article {
+          break-inside: avoid;
+        }
+        body,
+        aside,
+        .hint,
+        article small {
+          background: white;
+          color: black;
+        }
+        article p {
+          font-size: 12pt;
+        }
+      }
+      .version {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 14px;
+        font-weight: 700;
+        color: var(--mute);
+      }
+      .version select {
+        flex: 1;
+        min-width: 0;
+        max-width: 310px;
+      }
+      @media print {
+        .version {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="mark"><b>///</b>Saakshi <span>· Private notes</span></div>
+        <time id="timer">0:00</time><span id="pace">Aim for 1:00</span
+        ><button id="control">Start</button><button id="reset">Reset</button>
+      </div>
+      <div class="meter">
+        <progress
+          max="600"
+          value="0"
+          id="bar"
+          aria-label="Elapsed time"
+        ></progress>
+      </div>
+    </header>
+    <main>
+      <div class="version">
+        <label for="version">Pitch</label
+        ><select id="version">
+          <option value="device">iQOO 16 · Phone first</option>
+          <option value="story">Kolkata · Story first</option>
+        </select>
+      </div>
+      <article>
+        <div data-version="device">
+          <small>0:00 - 1:00 &nbsp; / &nbsp; iQOO 16 · ANDROID DRILL</small>
+          <h1>Same impact. Would you alert?</h1>
+          <aside>
+            Share the emulator. Tap Possible crash › Pothole › Run this drill.
+            Wait for No alert. Tap Pothole › Possible crash › Run this drill.
+            Show the countdown, then tap I’m okay · Cancel.
+          </aside>
+          <p>
+            Imagine you’re riding home in Hyderabad with an iQOO 16 in your
+            pocket. The phone feels a seven-g jolt. Should it alert your family?
+          </p>
+          <p>
+            Let me show you why that’s a hard question. These are two synthetic
+            rides on an Android emulator. Both have the same impact.
+          </p>
+          <p>
+            First, a pothole. The accelerometer catches the jolt, but the phone
+            keeps moving at about thirty kilometres an hour. No alert.
+          </p>
+          <p>
+            Now the same jolt, followed by a sudden stop. The phone stays still
+            for ten seconds. This time, Saakshi starts a thirty-second check-in.
+            I can cancel it right here.
+          </p>
+          <div class="hint">
+            Ask before running either example. The replay is accelerated. Never
+            shake or drop a real phone.
+          </div>
+        </div>
+        <div data-version="story" hidden>
+          <small>0:00 - 1:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+          <h1>Did anyone get through?</h1>
+          <aside>
+            Share Saakshi Drill only. Open on Crash drill. Do not tap Run yet.
+            Pause after the first question.
+          </aside>
+          <p>
+            You arrive at a crash. The rider can’t speak. A man beside you puts
+            his phone down and says, “I called.” Would you keep looking for
+            help?
+          </p>
+          <p>I’d want to ask him one more question. “Did anyone answer?”</p>
+          <p>
+            In Kolkata in 2021, two delivery workers stopped after a motorcycle
+            crash. One of them, Dipak Lal Gupta, told The Times of India that he
+            tried the 102 ambulance line, got no response and went to a police
+            station for help.
+          </p>
+          <p>
+            To the next person arriving, “someone called” would leave out the
+            most important detail. We built Saakshi, an Android app that helps
+            strangers at a crash check who reached help and what location the
+            caller heard.
+          </p>
+          <div class="hint">Let the silence after “I called” do the work.</div>
+        </div>
+      </article>
+      <article hidden>
+        <div data-version="device">
+          <small
+            >1:00 - 2:00 &nbsp; / &nbsp; iQOO 16 · FROM RIDER TO WITNESS</small
+          >
+          <h1>What if the rider can’t answer?</h1>
+          <aside>
+            After cancelling, open Face to face as a separate witness exercise.
+            Keep the yellow half in Hindi. Choose Telugu on the dark half.
+          </aside>
+          <p>
+            In the full app the rider starts monitoring before the trip. The
+            accelerometer measures the jolt. Android location tells us whether
+            the phone slowed down. The gyroscope checks whether it’s still
+            turning. Even together, they can’t tell us if the rider is hurt.
+          </p>
+          <p>
+            So imagine the rider can’t answer. Meena, a Deaf witness who reads
+            Telugu, has Saakshi on her own phone. Imran stops. He reads Hindi
+            and offers to call.
+          </p>
+          <p>
+            Here’s where the iQOO 16’s 6.85-inch display matters. We give each
+            person half the screen. Can Meena tell whether anyone actually
+            answered?
+          </p>
+          <div class="hint">
+            This is a fictional roadside scene. In a real emergency call from
+            safety first. The drill cannot make calls.
+          </div>
+        </div>
+        <div data-version="story" hidden>
+          <small>1:00 - 2:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+          <h1>Give the witness a voice</h1>
+          <aside>
+            Tap Face to face. Keep the top half in Hindi and select Telugu on
+            the dark bottom half. Point to both roles.
+          </aside>
+          <p>
+            India’s road ministry recorded 88,070 two-wheeler deaths in 2025.
+            That’s nearly half of all road deaths. Those numbers can’t tell us
+            how often a message went wrong.
+          </p>
+          <p>
+            Let’s move to a fictional scene outside Hyderabad. A delivery rider
+            has fallen near Lake Gate 7. Meena, a Deaf witness who reads Telugu,
+            has Saakshi on her phone. Imran stops. He reads Hindi and can make a
+            call.
+          </p>
+          <p>
+            They’re looking at the same rider. They need a way to ask for help
+            and understand the answer. I’m showing our practice app on an
+            Android emulator. Every call in this demo is simulated.
+          </p>
+          <div class="hint">
+            This is an Android emulator. The practice app cannot call or text.
+          </div>
+        </div>
+      </article>
+      <article hidden>
+        <small>2:00 - 3:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+        <h1>The first yes</h1>
+        <aside>
+          Tap the black Hindi offer at top left. Switch the dark half to
+          English. Point to Unsure. Switch the yellow half to English. Flip
+          helper twice, then tap No answer.
+        </aside>
+        <p>
+          The yellow half belongs to Imran. The dark half belongs to Meena. Each
+          person chooses their language. We’ve written the replies in advance,
+          so neither person needs to speak into the phone.
+        </p>
+        <p>
+          I’ll tap Imran’s answer in Hindi. He’s saying “I can call.” Meena sees
+          the offer in Telugu. I’ll switch her side to English so we can read it
+          together.
+        </p>
+        <p>What would you put under “Spoke to 112?” Yes, or unsure?</p>
+        <p>
+          All we know is that he offered. I can turn just his half of the screen
+          toward him. Now imagine he tries, and nobody answers. Watch Meena’s
+          half when I tap that outcome.
+        </p>
+        <div class="hint">
+          Give the mentor three seconds. If they say yes, ask what evidence they
+          have.
+        </div>
+      </article>
+      <article hidden>
+        <small>3:00 - 4:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+        <h1>When a helper walks away</h1>
+        <aside>
+          Ask another helper › I can call › I spoke to 112. Wait. Tap Helper
+          left below. Ask another helper › I can call › I spoke to 112 › Confirm
+          contact. Back to card.
+        </aside>
+        <p>
+          Meena can ask someone else. Let’s make the next attempt harder. A
+          second helper taps “I spoke to 112” and walks away before confirming.
+          What should the next person inherit?
+        </p>
+        <p>
+          I’ll choose “Helper left.” The unfinished confirmation disappears. We
+          keep the earlier replies on this screen, and the next person starts
+          fresh.
+        </p>
+        <p>
+          Now a third helper reports that an operator answered and confirms it.
+          Meena can finally read “112 contact reported.”
+        </p>
+        <p>
+          That wording matters. A person reported a conversation. We have no
+          connection to an emergency control room, and no evidence that an
+          ambulance has been sent.
+        </p>
+        <div class="hint">
+          Hold on the confirmation prompt before interrupting it. Show the final
+          status.
+        </div>
+      </article>
+      <article hidden>
+        <small>4:00 - 5:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+        <h1>Right gate, wrong road</h1>
+        <aside>
+          Check road direction › Hide answers for caller. Enter Lake Gate 7 and
+          Hyderabad › Compare answers. Replace Hyderabad with Bengaluru ›
+          Compare answers. Cancel blind check › Use this direction.
+        </aside>
+        <p>
+          There’s a second problem. Listen to Meena’s location once. “Lake Gate
+          seven, traffic toward Bengaluru.”
+        </p>
+        <p>
+          I’m hiding her answers. Here’s what the caller repeats. “Lake Gate
+          seven, toward Hyderabad.” Which word would you challenge?
+        </p>
+        <p>
+          The gate is exactly right. The direction is reversed. On a divided
+          highway those can be two very different approaches.
+        </p>
+        <p>
+          I’ll change just the city. The phone now says both entries match.
+          We’ve checked what somebody heard. Two people could still agree on the
+          wrong place, so this can never verify the scene itself.
+        </p>
+        <div class="hint">
+          Skip typing outside blind mode. Use Try incorrect read-back, then Try
+          corrected read-back.
+        </div>
+      </article>
+      <article hidden>
+        <small>5:00 - 6:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+        <h1>What leaves the phone?</h1>
+        <aside>
+          Show handoff QR › Test this QR offline. Point to each result. Back to
+          112 card › Finish practice. Scroll if needed.
+        </aside>
+        <p>
+          Notice there’s no GPS fix in this exercise. We still have a landmark
+          and direction. When there is a valid position, Saakshi can also
+          calculate India Post’s DIGIPIN locally.
+        </p>
+        <p>
+          Here’s the practice handoff. Someone with a compatible QR reader can
+          read the text without installing our app. The rider’s private contacts
+          stay out. The location is still sensitive, so the card should only be
+          shown to someone who needs it.
+        </p>
+        <p>
+          A separate reader now checks this QR image at two sizes. We can check
+          whether the text survives. We still need a real camera test on another
+          phone.
+        </p>
+        <div class="hint">
+          Read what the emulator actually returns. If it fails, show the text.
+        </div>
+      </article>
+      <article hidden>
+        <small>6:00 - 7:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+        <h1>Let the AI make a mistake</h1>
+        <aside>
+          Read a real sign › Next photo twice. Check 3 / 8. English › Read on
+          this phone. Tap the draft to inspect it. Try Hindi › Read on this
+          phone. Back to practice.
+        </aside>
+        <p>
+          Let’s leave Hyderabad for a separate test. This is a real photograph
+          of a New Delhi station sign. The phone has offline text recognition
+          for English and Hindi.
+        </p>
+        <p>
+          In our recorded run, the English reader added “GS” to “New Delhi.”
+          Would you want that sent automatically?
+        </p>
+        <p>
+          We let a person inspect the enlarged line, correct it or reject it.
+          Changing scripts clears the previous draft. On six bilingual photos,
+          the expected line appeared among the suggestions in nine of twelve
+          tests. The other three are why we keep a human in control. Even
+          perfect spelling can’t tell us where the person is standing.
+        </p>
+        <div class="hint">
+          If the output differs, read it honestly. The earlier miss is a
+          recorded example.
+        </div>
+      </article>
+      <article hidden>
+        <div data-version="device">
+          <small>7:00 - 8:00 &nbsp; / &nbsp; iQOO 16 · MISSING SIGNALS</small>
+          <h1>Did the rider stop, or did GPS stop?</h1>
+          <aside>
+            Tap the current scenario › GPS lost › Run this drill. Watch for No
+            alert. If time permits, try Rider moves again. Stay in practice.
+          </aside>
+          <p>
+            Let’s change just one thing. Immediately after that same jolt, the
+            speed readings disappear. Does that mean the rider stopped?
+          </p>
+          <p>
+            Saakshi treats missing speed as unknown. Automatic detection pauses.
+            The witness can still open the guide directly in the full app.
+          </p>
+          <p>
+            We use simple rules for motion. The camera and sign recognition stay
+            off during ordinary ride monitoring. On a physical iQOO 16, we’d
+            next measure how often we get fresh readings with the screen locked,
+            how much battery a ride uses, and how often normal journeys trigger
+            a countdown.
+          </p>
+          <div class="hint">
+            We tested replay logic on an emulator. We have no measured iQOO
+            sensor rates, battery results or field accuracy yet.
+          </div>
+        </div>
+        <div data-version="story" hidden>
+          <small>7:00 - 8:00 &nbsp; / &nbsp; ANDROID DRILL</small>
+          <h1>How the rider gets here</h1>
+          <aside>
+            With Possible crash selected, tap Run this drill. When the countdown
+            appears, tap I’m okay · Cancel. Leave Crash drill open.
+          </aside>
+          <p>
+            So far Meena has opened the witness flow. What if the rider has
+            already started a monitored ride?
+          </p>
+          <p>
+            I’m replaying synthetic motion through the Android detector. It
+            checks prior speed, impact, rapid slowing and stillness. Here’s the
+            countdown. The rider can cancel it, and I’ll do that now.
+          </p>
+          <p>
+            We use rules for motion and machine learning for reading signs. On
+            the laptop simulator, raising the impact threshold from four g to
+            eight made this same crash example disappear. That’s why we can’t
+            claim field accuracy. We need real-device tests for false alarms,
+            missed events, battery use and background behaviour.
+          </p>
+          <div class="hint">
+            If the replay runs late, stop it. Say exactly which part was
+            simulated.
+          </div>
+        </div>
+      </article>
+      <article hidden>
+        <small>8:00 - 9:00 &nbsp; / &nbsp; CAMERA</small>
+        <h1>Who would pay for the drill?</h1>
+        <aside>
+          Stop sharing the emulator. Look at the mentor. Present the pilot and
+          the proposed price as hypotheses.
+        </aside>
+        <p>
+          We’d start with a fleet safety lead who runs rider training. Riders
+          already meet for induction, and the trainer can introduce Saakshi
+          before anyone needs it at a roadside. Eternal reports that it had
+          trained 52,140 delivery partners as emergency first responders by
+          January 2025. That’s an audience we’d like to learn from. We have no
+          agreement with them.
+        </p>
+        <p>
+          We’d test a paid refresher at ten thousand rupees for fifty people.
+          That’s two hundred rupees per trainee. At an assumed six thousand
+          rupees to deliver it, four thousand remains before overhead. We need a
+          trainer to tell us whether that price makes sense.
+        </p>
+        <div class="hint">
+          Keep the payment attached to supervised training. Do not imply a
+          paying customer.
+        </div>
+      </article>
+      <article hidden>
+        <div data-version="device">
+          <small>9:00 - 10:00 &nbsp; / &nbsp; CAMERA</small>
+          <h1>What would earn a second session?</h1>
+          <aside>
+            Ask for one fleet training introduction and a decision on the pilot.
+            Stop after the question.
+          </aside>
+          <p>
+            We’d invite twenty-four adults into twelve pairs at one Hyderabad
+            hub. Each pair tries a printed bilingual card and Saakshi in
+            alternating order. We’ll count false reports of contact, completed
+            handoffs within ninety seconds and every timeout.
+          </p>
+          <p>
+            If anyone marks an unanswered call as reached in Saakshi, we
+            redesign before expanding.
+          </p>
+          <p>
+            Remember that seven-g jolt? The phone needed more evidence before
+            starting a countdown. Meena deserves the same care when somebody
+            tells her, “I called.” Did anyone answer?
+          </p>
+          <p>
+            Could you introduce us to one fleet trainer, and tell us which
+            result would convince you to run a second session?
+          </p>
+          <div class="hint">Pause. Give the mentor time to respond.</div>
+        </div>
+        <div data-version="story" hidden>
+          <small>9:00 - 10:00 &nbsp; / &nbsp; CAMERA</small>
+          <h1>What would change your mind?</h1>
+          <aside>
+            Ask for one introduction and a decision on the pilot. End at ten
+            minutes. Let the mentor speak.
+          </aside>
+          <p>
+            Before we sell anything, we’d invite 24 adults into 12 pairs at one
+            Hyderabad hub. Each pair tries a printed bilingual card and Saakshi,
+            in alternating order. We’ll count false reports of contact,
+            completed handoffs within 90 seconds and every timeout.
+          </p>
+          <p>
+            If the card works just as well, we need to know. If anyone marks an
+            unanswered call as reached in Saakshi, we redesign before expanding.
+          </p>
+          <p>
+            Remember the first person who told us, “I called”? We want Meena to
+            know the answer to the question that comes next. “Did anyone
+            answer?”
+          </p>
+          <p>
+            Could you introduce us to one fleet trainer, and tell us which
+            result would convince you to run a second session?
+          </p>
+          <div class="hint">
+            Finish at 10:00. Let the mentor answer before taking questions.
+          </div>
+        </div>
+      </article>
+      <details>
+        <summary>iQOO 16 sensor notes · if the mentor asks</summary>
+        <p>
+          <strong>Accelerometer.</strong> The prototype flags a spike above 4 g
+          by default. Both synthetic replays peak at 7.04 g. In the pothole case
+          the simulated speed stays at 29.52 km/h.
+        </p>
+        <p>
+          <strong>Android location.</strong> The detector needs speed above 15
+          km/h within five seconds before the impact, then below 3 km/h within
+          five seconds of impact. Missing or unreliable speed interrupts
+          detection. The hardware supports GPS and NavIC. Android chooses the
+          location source.
+        </p>
+        <p>
+          <strong>Gyroscope.</strong> If available, rotation above 1 radian per
+          second breaks the stillness check. The app also checks speed and
+          acceleration stability over ten seconds. Stillness describes the
+          phone, not the rider’s medical condition.
+        </p>
+        <p>
+          <strong>Camera.</strong> The live app can process a sign locally on
+          request. The drill uses saved photographs. A person must approve the
+          text.
+        </p>
+        <p>
+          <strong>Display and haptics.</strong> Each person can choose a
+          language. Turn the helper’s half through 180 degrees. Android provides
+          tactile feedback on supported devices. The practice app requests no
+          permissions.
+        </p>
+        <p>
+          These are prototype settings, not validated safety limits. The
+          <a
+            href="https://www.iqoo.com/en/products/param/iqoo-16"
+            target="_blank"
+            rel="noopener"
+            >official global iQOO 16 specifications</a
+          >
+          list the main sensors. We have not tested on an iQOO handset or
+          confirmed the use of any particular satellite constellation.
+        </p>
+      </details>
+      <details>
+        <summary>Before presenting · Share only the emulator window</summary>
+        <ol>
+          <li>
+            Open Start Saakshi Drill.cmd on this laptop. Enlarge the emulator,
+            choose English and check PRACTICE / OFFLINE. Keep the laptop
+            connected to Meet. Use only the practice app. Never dial 112 or send
+            a message for a demo.
+          </li>
+          <li>
+            In Google Meet select Present now › A window › the Android emulator
+            › Share. Keep these notes private. Ask the mentor to say answers
+            aloud while you tap. No remote control or second phone is needed.
+          </li>
+          <li>
+            Keep the Android screenshot gallery open in another window. If the
+            emulator stalls for ten seconds, stop sharing it, share the gallery
+            and say “These are saved screenshots from our Android test.” Never
+            send the mentor a localhost link.
+          </li>
+        </ol>
+        <p>
+          Start the clock as you begin. Use Next and Back, or the left and right
+          arrow keys with this window focused. Pages stay in place until you
+          advance them. Reset returns to the opening.
+        </p>
+        <p>
+          <a href="android/preview.html" target="_blank" rel="noopener"
+            >Open the backup gallery</a
+          >
+          ·
+          <a
+            href="../output/pdf/Saakshi-Meet-Cue-Card.pdf"
+            target="_blank"
+            rel="noopener"
+            >Story-first cue card</a
+          >
+          ·
+          <a
+            href="../output/pdf/Saakshi-Mentor-Pitch.pdf"
+            target="_blank"
+            rel="noopener"
+            >Story-first printable script</a
+          >
+        </p>
+      </details>
+      <details>
+        <summary>Running late or stuck?</summary>
+        <p>
+          Outside blind mode, choose Try incorrect read-back, then Try corrected
+          read-back. Save the direction. Skip the 7:00 replay if one minute
+          behind. If the emulator stalls, switch your shared window to the
+          <a href="android/preview.html" target="_blank" rel="noopener"
+            >gallery</a
+          >
+          and say you are showing saved Android screenshots.
+        </p>
+      </details>
+      <details>
+        <summary>Mentor questions and sources</summary>
+        <p>
+          <strong>Why would a stranger have this app?</strong><br />That’s the
+          adoption risk. Start with trained riders who already have it. One
+          installed copy is enough for the shared-screen drill. A witness can
+          enter the full app without a rider profile. A generic QR reader can
+          receive the text.
+        </p>
+        <p>
+          <strong>Why not just call 112 or send a location?</strong><br />Call
+          first from safety. The checks are optional. They let two bystanders
+          share the outcome and check that a repeated location includes the
+          direction. We have no dispatch connection or government partnership.
+        </p>
+        <p>
+          <strong>Where is the AI?</strong><br />Bundled ML Kit reads sign text
+          locally. Motion uses rules. The bilingual replies are authored phrases
+          in English, Hindi and Telugu. Names and free text are not translated.
+        </p>
+        <p>
+          <strong>What happens without a signal?</strong><br />The local screen,
+          stored examples and QR work offline. A phone still needs an available
+          calling service to reach an operator. No GPS means no coordinates or
+          DIGIPIN. Keep unknown details unknown.
+        </p>
+        <p>
+          <strong>Could the app make things worse?</strong><br />A wrong tap or
+          a convincing OCR error can still mislead. We ask for confirmation,
+          allow corrections and never infer dispatch. We need review with Deaf
+          participants, native readers and safety professionals. Stop a pilot
+          for harm or a privacy disclosure.
+        </p>
+        <p>
+          <strong>What have you actually tested?</strong><br />91 JVM checks
+          passed. On one Android 14 emulator, 16 full-app tests passed. Drill
+          repeated the same 16 and added one launch test at a narrower size. The
+          QR check uses pixels. Physical iQOO, second-phone scans and
+          participant outcomes are pending.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://timesofindia.indiatimes.com/city/kolkata/food-delivery-execs-delivered-me-from-certain-death-recalls-journo/articleshow/80775104.cms"
+              target="_blank"
+              rel="noopener"
+              >Kolkata incident • The Times of India, February 2021</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%202025.pdf#page=105"
+              target="_blank"
+              rel="noopener"
+              >Two-wheeler fatalities • MoRTH 2025, Table 4.4</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.mha.gov.in/emergency-response-support-system-erss/"
+              target="_blank"
+              rel="noopener"
+              >112 emergency service • Ministry of Home Affairs</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.indiapost.gov.in/digipin"
+              target="_blank"
+              rel="noopener"
+              >DIGIPIN grid • India Post</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.eternal.com/investor-relations/impact/health-safety-and-wellbeing/"
+              target="_blank"
+              rel="noopener"
+              >First responder training • Eternal, January 2025</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://iqoobuilderscup.reskilll.com/"
+              target="_blank"
+              rel="noopener"
+              >Round 2 scoring • iQOO Builders Cup</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://support.google.com/meet/answer/9308856?hl=en"
+              target="_blank"
+              rel="noopener"
+              >Share one window • Google Meet Help</a
+            >
+          </li>
+        </ul>
+      </details>
+    </main>
+    <nav class="row" aria-label="Pitch sections">
+      <button id="prev">Back</button
+      ><select id="minute" aria-label="Jump to a minute">
+        <option value="0">0:00 · Did anyone get through?</option>
+        <option value="1">1:00 · Give the witness a voice</option>
+        <option value="2">2:00 · The first yes</option>
+        <option value="3">3:00 · When a helper walks away</option>
+        <option value="4">4:00 · Right gate, wrong road</option>
+        <option value="5">5:00 · What leaves the phone?</option>
+        <option value="6">6:00 · Let the AI make a mistake</option>
+        <option value="7">7:00 · How the rider gets here</option>
+        <option value="8">8:00 · Who would pay for the drill?</option>
+        <option value="9">9:00 · What would change your mind?</option></select
+      ><button id="next">Next</button>
+    </nav>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const pages = Array.from(document.querySelectorAll("article"));
+      const minute = byId("minute"),
+        timer = byId("timer"),
+        control = byId("control");
+      let current = 0,
+        elapsed = 0,
+        since = null;
+      function paint() {
+        const seconds = Math.floor(
+          (elapsed + (since === null ? 0 : performance.now() - since)) / 1000,
+        );
+        timer.textContent =
+          Math.floor(seconds / 60) +
+          ":" +
+          String(seconds % 60).padStart(2, "0");
+        const limit = (current + 1) * 60;
+        const over = seconds >= limit;
+        byId("bar").value = Math.min(600, seconds);
+        byId("pace").textContent =
+          seconds >= 600
+            ? "Time for questions"
+            : over
+              ? "Next cue due"
+              : "Aim for " + (current + 1) + ":00";
+        byId("pace").classList.toggle("due", over);
+        control.textContent =
+          since !== null ? "Pause" : elapsed > 0 ? "Resume" : "Start";
+      }
+      function turn(index) {
+        current = Math.min(pages.length - 1, Math.max(0, index));
+        pages.forEach((p, i) => {
+          p.hidden = i !== current;
+        });
+        minute.value = String(current);
+        byId("prev").disabled = current === 0;
+        byId("next").disabled = current === pages.length - 1;
+        window.scrollTo(0, 0);
+        paint();
+      }
+      control.onclick = () => {
+        if (since === null) since = performance.now();
+        else {
+          elapsed += performance.now() - since;
+          since = null;
+        }
+        paint();
+      };
+      byId("reset").onclick = () => {
+        since = null;
+        elapsed = 0;
+        turn(0);
+      };
+      byId("prev").onclick = () => turn(current - 1);
+      byId("next").onclick = () => turn(current + 1);
+      minute.onchange = () => turn(Number(minute.value));
+      document.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === "SELECT")
+          return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          turn(current + (e.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      const version = byId("version");
+      function changeVersion() {
+        for (const block of document.querySelectorAll("[data-version]"))
+          block.hidden = block.dataset.version !== version.value;
+        pages.forEach((page, i) => {
+          const heading =
+            page.querySelector('[data-version="' + version.value + '"] h1') ||
+            page.querySelector("h1");
+          minute.options[i].textContent = i + ":00 · " + heading.textContent;
+        });
+        turn(current);
+      }
+      version.onchange = changeVersion;
+      changeVersion();
+      setInterval(paint, 250);
+    </script>
+  </body>
+</html>

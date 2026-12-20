@@ -2,7 +2,6 @@ package app.saakshi.rescue
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -83,22 +82,9 @@ class AudioGuide(private val context: Context) : TextToSpeech.OnInitListener {
     fun speakRaw(
         text: String,
         language: AppLanguage,
-        maxMediaVolume: Boolean = false,
         utteranceId: String = "saakshi_raw",
     ) {
         stopActivePlayback()
-        if (maxMediaVolume) {
-            runCatching {
-                val am = context.getSystemService(AudioManager::class.java) ?: return@runCatching
-                @Suppress("DEPRECATION")
-                am.isSpeakerphoneOn = true
-                am.setStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
-                    0,
-                )
-            }
-        }
         if (!ttsReady) {
             _voiceFallbackNotice.value = "TTS engine unavailable — showing text on screen."
             return

@@ -52,12 +52,6 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setRideActive(active: Boolean) {
-        context.saakshiDataStore.edit { prefs ->
-            prefs[Keys.IS_RIDE_ACTIVE] = active
-        }
-    }
-
     suspend fun setPreferredLanguage(language: AppLanguage) {
         context.saakshiDataStore.edit { prefs ->
             prefs[Keys.PREFERRED_LANGUAGE] = language.code
@@ -87,7 +81,6 @@ class SettingsRepository(private val context: Context) {
         return SaakshiSettings(
             profile = profile,
             impactThresholdG = this[Keys.IMPACT_THRESHOLD_G] ?: 4.0f,
-            isRideActive = this[Keys.IS_RIDE_ACTIVE] ?: false,
         )
     }
 
@@ -100,7 +93,6 @@ class SettingsRepository(private val context: Context) {
         val CONSENT_ACCEPTED = booleanPreferencesKey("consent_accepted")
         val CONSENT_TIMESTAMP_MS = longPreferencesKey("consent_timestamp_ms")
         val IMPACT_THRESHOLD_G = floatPreferencesKey("impact_threshold_g")
-        val IS_RIDE_ACTIVE = booleanPreferencesKey("is_ride_active")
     }
 
     companion object {

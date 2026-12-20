@@ -1,6 +1,5 @@
 package app.saakshi.service
 
-import android.app.ActivityOptions
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,7 +14,7 @@ import app.saakshi.rescue.RescueActivity
  * Posts the high-priority Full-Screen Intent notification when SUSPECTED -> COUNTDOWN occurs.
  */
 object NotificationHelper {
-    private const val COUNTDOWN_CHANNEL_ID = "saakshi_countdown_alarm"
+    const val COUNTDOWN_CHANNEL_ID = "saakshi_countdown_alarm"
     const val COUNTDOWN_NOTIFICATION_ID = 2001
 
     fun ensureCountdownChannel(context: Context) {
@@ -31,7 +30,6 @@ object NotificationHelper {
             description = "Full-screen lock-screen alert when a two-wheeler crash is suspected"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             enableVibration(true)
-            setBypassDnd(true)
         }
         manager.createNotificationChannel(channel)
     }
@@ -47,33 +45,24 @@ object NotificationHelper {
         }
 
         val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val fullScreenPendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val options = ActivityOptions.makeBasic().apply {
-                setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
-                )
-            }
-            PendingIntent.getActivity(context, 0, launchIntent, pendingFlags, options.toBundle())
-        } else {
-            PendingIntent.getActivity(context, 0, launchIntent, pendingFlags)
-        }
-
+        val fullScreenPendingIntent = PendingIntent.getActivity(context, 0, launchIntent, pendingFlags)
+        val countdown = remainingSeconds > 0
+        val fullScreen = Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent()
         val notification = NotificationCompat.Builder(context, COUNTDOWN_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("ARE YOU OKAY?")
-            .setContentText("Crash detected. Rescue starts in ${remainingSeconds}s unless cancelled.")
+            .setContentTitle(if (countdown) "Possible crash • Are you okay?" else "Help needed • Open rescue guide")
+            .setContentText(if (countdown) "Tap to cancel the alert or get help." else "Open for 112 and the incident location.")
+            .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(fullScreenPendingIntent)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .apply { if (fullScreen && countdown) setFullScreenIntent(fullScreenPendingIntent, true) }
             .build()
 
         runCatching { manager.notify(COUNTDOWN_NOTIFICATION_ID, notification) }
-        // Also attempt direct launch when the app is already foregrounded (e.g. DemoScreen replay).
-        runCatching { context.startActivity(launchIntent) }
     }
 
     fun cancelCountdownNotification(context: Context) {

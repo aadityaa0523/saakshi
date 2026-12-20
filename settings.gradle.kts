@@ -27,4 +27,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Saakshi"
-include(":app")
+include(":app", ":drill")

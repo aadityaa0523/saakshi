@@ -1,101 +1,33 @@
 package app.saakshi.rescue
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
+import android.os.*
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageCapture
-import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.saakshi.SaakshiApp
-import app.saakshi.core.AppLanguage
-import app.saakshi.core.ProofBundleCodec
-import app.saakshi.core.ProofChain
-import app.saakshi.core.RescueState
-import app.saakshi.core.RescueSubState
-import app.saakshi.core.RiderProfile
-import app.saakshi.core.ScriptLine
-import app.saakshi.core.ScriptLineKind
-import app.saakshi.core.SummaryBuilder
+import app.saakshi.core.*
 import app.saakshi.handoff.DialerLauncher
 import app.saakshi.handoff.TraumaQr
-import app.saakshi.proof.ProofStore
 import app.saakshi.proof.RahVeerForm
-import app.saakshi.service.NotificationHelper
 import app.saakshi.service.RescueSnapshot
-import app.saakshi.ui.theme.SaakshiBlack
-import app.saakshi.ui.theme.SaakshiBorder
-import app.saakshi.ui.theme.SaakshiRed
-import app.saakshi.ui.theme.SaakshiSuccessGreen
-import app.saakshi.ui.theme.SaakshiSurface
-import app.saakshi.ui.theme.SaakshiTheme
-import app.saakshi.ui.theme.SaakshiWhite
-import app.saakshi.ui.theme.SaakshiYellow
-import java.io.File
-import java.util.Locale
+import app.saakshi.ui.screens.*
+import app.saakshi.ui.theme.*
 
-/**
- * Lock-screen takeover Activity for COUNTDOWN and RESCUE.
- * Does not dismiss keyguard or expose any other part of the phone.
- */
+/** Displays a minimal public handoff without dismissing the device keyguard. */
 class RescueActivity : ComponentActivity() {
-
     private var vibrator: Vibrator? = null
     private var vibrating = false
     private var lastSpokenSecond = -1
@@ -104,174 +36,84 @@ class RescueActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.attributes = window.attributes.apply {
-            screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
-        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
-
-        val app = application as SaakshiApp
         initVibrator()
-
+        val app = application as SaakshiApp
+        val controller = app.rescueController
         setContent {
             SaakshiTheme {
-                val snapshot by app.rescueController.snapshot.collectAsStateWithLifecycle()
-                val isRedPhase by app.beaconController.isRedPhase.collectAsStateWithLifecycle()
-                val isSirenPaused by app.beaconController.isSirenPaused.collectAsStateWithLifecycle()
-                val guideLang by app.guideLanguage.collectAsStateWithLifecycle()
-                val fallbackNotice by app.audioGuide.voiceFallbackNotice.collectAsStateWithLifecycle()
-                val cprRunning by app.cprAudioPlayer.isRunning.collectAsStateWithLifecycle()
-                val cprBeat by app.cprAudioPlayer.beatCount.collectAsStateWithLifecycle()
-                val cprCycle by app.cprAudioPlayer.cycleNumber.collectAsStateWithLifecycle()
-                val cprBreaths by app.cprAudioPlayer.includeRescueBreaths.collectAsStateWithLifecycle()
-
-                var currentLine by remember { mutableStateOf(app.scriptEngine.currentLine()) }
-                var activeTab by remember { mutableStateOf("GUIDE") }
-
-                BackHandler(enabled = true) {}
-
-                LaunchedEffect(snapshot.state, snapshot.countdownSecondsRemaining) {
-                    when (snapshot.state) {
-                        RescueState.COUNTDOWN -> {
-                            startCountdownVibration()
-                            val sec = snapshot.countdownSecondsRemaining
-                            if (sec > 0 && sec % 5 == 0 && sec != lastSpokenSecond) {
-                                lastSpokenSecond = sec
-                                speakCountdownPrompt(app, guideLang, sec)
-                            }
-                        }
-                        RescueState.RESCUE -> {
-                            stopVibration()
-                            NotificationHelper.cancelCountdownNotification(this@RescueActivity)
-                            currentLine = app.scriptEngine.currentLine()
-                        }
-                        else -> {
-                            stopVibration()
-                            NotificationHelper.cancelCountdownNotification(this@RescueActivity)
-                            finish()
-                        }
+                val snap by controller.snapshot.collectAsStateWithLifecycle()
+                val lang by app.guideLanguage.collectAsStateWithLifecycle()
+                var confirm by remember { mutableStateOf(false) }
+                var unlocked by remember { mutableStateOf(false) }
+                val paused by app.beaconController.isSirenPaused.collectAsStateWithLifecycle()
+                LifecycleResumeEffect(Unit) {
+                    unlocked = !DialerLauncher.isDeviceLocked(this@RescueActivity)
+                    onPauseOrDispose {
+                        unlocked = false
+                        app.stopSpeechAi()
                     }
                 }
-
-                when (snapshot.state) {
-                    RescueState.COUNTDOWN -> CountdownScreen(
-                        snapshot = snapshot,
-                        onCancel = {
-                            stopVibration()
-                            NotificationHelper.cancelCountdownNotification(this@RescueActivity)
-                            app.rescueController.cancelRescue()
-                        },
-                    )
-                    RescueState.RESCUE -> {
-                        fun speakLine(line: ScriptLine, lang: AppLanguage = guideLang) {
-                            currentLine = line
-                            app.audioGuide.playScriptLine(line, lang)
+                BackHandler { if (snap.state == RescueState.RESCUE) confirm = true }
+                LaunchedEffect(snap.state, snap.countdownSecondsRemaining) {
+                    if (snap.state == RescueState.COUNTDOWN) {
+                        startCountdownVibration()
+                        val seconds = snap.countdownSecondsRemaining
+                        if (seconds > 0 && seconds % 5 == 0 && seconds != lastSpokenSecond) {
+                            lastSpokenSecond = seconds
+                            speakCountdownPrompt(app, lang, seconds)
                         }
-
-                        RescueGuideScreen(
-                            snapshot = snapshot,
-                            profile = app.latestProfile,
-                            activeTab = activeTab,
-                            onSelectTab = { tab ->
-                                activeTab = tab
-                                if (tab == "HANDOFF") {
-                                    app.rescueController.setRescueSubState(
-                                        RescueSubState.HANDOFF,
-                                        "opened_trauma_handoff",
-                                    )
-                                } else if (tab == "GUIDE" && !cprRunning) {
-                                    app.rescueController.setRescueSubState(
-                                        RescueSubState.GUIDE,
-                                        "opened_bystander_guide",
-                                    )
+                    } else stopVibration()
+                }
+                when (snap.state) {
+                    RescueState.COUNTDOWN -> CountdownScreen(snap, lang, false,
+                        onCancel = { controller.cancelRescue() },
+                        onHelp = { controller.onCountdownExpired(requestedEarly = true) })
+                    RescueState.RESCUE -> RelayScreen(
+                        snapshot = snap, language = lang, onLanguage = app::setGuideLanguage,
+                        onDial = {
+                            app.beaconController.silence()
+                            app.stopSpeechAi()
+                            app.cprAudioPlayer.stop()
+                            app.audioGuide.stopActivePlayback()
+                            DialerLauncher.open112Dialer(this@RescueActivity)
+                        },
+                        controls = {
+                            Action(if (paused) lang.words("Resume siren", "सायरन चलाएँ", "సైరన్ ప్రారంభించండి")
+                                else lang.words("Silence siren", "सायरन रोकें", "సైరన్ ఆపండి")) {
+                                app.beaconController.toggleSirenPaused()
+                            }
+                            Note(snap.smsStatusText)
+                        },
+                        guide = { BystanderGuide(app, lang) },
+                        records = {
+                            if (unlocked) {
+                                var expanded by remember { mutableStateOf(false) }
+                                Action(if (expanded) "Hide private record" else "View rider & rescue record") {
+                                    expanded = !expanded && !DialerLauncher.isDeviceLocked(this@RescueActivity)
                                 }
-                            },
-                            isRedPhase = isRedPhase,
-                            isSirenPaused = isSirenPaused,
-                            language = guideLang,
-                            currentLine = currentLine,
-                            disclaimer = app.scriptEngine.disclaimer,
-                            voiceFallbackNotice = fallbackNotice,
-                            cprRunning = cprRunning,
-                            cprBeat = cprBeat,
-                            cprCycle = cprCycle,
-                            includeBreaths = cprBreaths,
-                            onSelectLanguage = { lang ->
-                                app.setGuideLanguage(lang)
-                                if (!cprRunning && activeTab == "GUIDE") {
-                                    app.audioGuide.playScriptLine(currentLine, lang)
-                                }
-                            },
-                            onTogglePauseSiren = { app.beaconController.toggleSirenPaused() },
-                            onRepeat = { speakLine(currentLine) },
-                            onNext = {
-                                val next = app.scriptEngine.next()
-                                speakLine(next)
-                            },
-                            onYes = {
-                                val next = app.scriptEngine.answerYes()
-                                speakLine(next)
-                            },
-                            onNo = {
-                                val next = app.scriptEngine.answerNo()
-                                speakLine(next)
-                                if (next.kind == ScriptLineKind.CPR) {
-                                    app.rescueController.setRescueSubState(
-                                        RescueSubState.CPR,
-                                        "bystander_reported_not_breathing",
-                                    )
-                                    app.cprAudioPlayer.start { app.guideLanguage.value }
-                                }
-                            },
-                            onStartCpr = {
-                                activeTab = "GUIDE"
-                                app.rescueController.setRescueSubState(RescueSubState.CPR, "manual_cpr_start")
-                                app.cprAudioPlayer.start { app.guideLanguage.value }
-                            },
-                            onStopCpr = {
-                                app.cprAudioPlayer.stop()
-                                app.rescueController.setRescueSubState(RescueSubState.GUIDE, "cpr_paused_to_guide")
-                            },
-                            onToggleBreaths = { app.cprAudioPlayer.setIncludeRescueBreaths(it) },
-                            onCall112 = { DialerLauncher.open112Dialer(this@RescueActivity) },
-                            onPlaySummary = {
-                                app.beaconController.pauseSirenTemporarily(18_000L)
-                                val elapsedMins = if (snapshot.crashTimestampMs > 0L) {
-                                    ((System.currentTimeMillis() - snapshot.crashTimestampMs) / 60_000L).coerceAtLeast(0L)
-                                } else 0L
-                                val summary = SummaryBuilder.buildSpokenSummary(
-                                    language = guideLang,
-                                    profile = app.latestProfile,
-                                    lat = snapshot.crashLat ?: snapshot.currentLat,
-                                    lon = snapshot.crashLon ?: snapshot.currentLon,
-                                    placeLabel = null,
-                                    minutesSinceCrash = elapsedMins,
-                                    severity = snapshot.severityReport,
-                                    aiSceneDescription = snapshot.aiSceneDescription,
-                                )
-                                app.audioGuide.speakRaw(
-                                    text = summary,
-                                    language = guideLang,
-                                    maxMediaVolume = true,
-                                    utteranceId = "trauma_summary",
-                                )
-                            },
-                            onSmsFamily = { app.dispatchEmergencySmsOnce(forceManual = true) },
-                            proofStore = app.proofStore,
-                            exportProofBundle = { app.rescueController.exportProofBundle() },
-                            onHelperJoined = { name, photoHash ->
-                                app.rescueController.recordHelperJoined(name, photoHash)
-                            },
-                            onScenePhotoBytes = { jpegBytes ->
-                                app.describeScenePhotoAsync(jpegBytes)
-                            },
-                            onStartTransport = { app.rescueController.startTransport() },
-                            onSimulateArrival = { app.rescueController.simulateHospitalArrival() },
-                            onCloseIncident = { app.rescueController.closeIncident() },
-                            onCancel = { app.rescueController.cancelRescue("rider_cancelled_in_rescue") },
-                        )
-                    }
-                    else -> Unit
+                                if (expanded) PrivateRecord(app, snap)
+                            } else Note("Unlock to view private rider details or export a record.")
+                        },
+                        onExit = { confirm = true },
+                    )
+                    else -> LaunchedEffect(Unit) { finish() }
+                }
+                if (confirm && snap.state == RescueState.RESCUE) {
+                    AlertDialog(
+                        onDismissRequest = { confirm = false },
+                        title = { Text(lang.words("End the alert?", "अलर्ट बंद करें?", "అలర్ట్ ముగించాలా?")) },
+                        text = { Text(lang.words("This stops the siren and ride. Messages already queued cannot be recalled.",
+                            "सायरन और यात्रा रुकेंगे। भेजे गए संदेश वापस नहीं लिए जा सकते।",
+                            "సైరన్, ప్రయాణం ఆగుతాయి. పంపిన సందేశాలను వెనక్కి తీసుకోలేరు.")) },
+                        confirmButton = { TextButton({ controller.closeIncident() }) {
+                            Text(lang.words("End ride", "यात्रा समाप्त करें", "ముగించండి"))
+                        } },
+                        dismissButton = { TextButton({ confirm = false }) {
+                            Text(lang.words("Keep helping", "मदद जारी रखें", "కొనసాగించండి"))
+                        } },
+                    )
                 }
             }
         }
@@ -312,362 +154,68 @@ class RescueActivity : ComponentActivity() {
         val text = when (lang) {
             AppLanguage.HINDI -> "दुर्घटना का संदेह है। क्या आप ठीक हैं? $secondsRemaining सेकंड में मदद शुरू होगी।"
             AppLanguage.TELUGU -> "ప్రమాదం జరిగినట్లు ఉంది. మీరు క్షేమంగా ఉన్నారా? $secondsRemaining సెకన్లలో సహాయం ప్రారంభమవుతుంది."
-            AppLanguage.ENGLISH -> "Crash detected. Are you okay? Tap I am okay within $secondsRemaining seconds."
+            AppLanguage.ENGLISH -> "Possible crash. Are you okay? Tap I am okay within $secondsRemaining seconds."
         }
         app.audioGuide.speakRaw(text, lang, utteranceId = "countdown_$secondsRemaining")
     }
 }
 
 @Composable
-private fun CountdownScreen(
-    snapshot: RescueSnapshot,
-    onCancel: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SaakshiBlack)
-            .systemBarsPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = SaakshiSurface,
-            border = BorderStroke(3.dp, SaakshiRed),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = "CRASH DETECTED",
-                style = MaterialTheme.typography.headlineMedium,
-                color = SaakshiYellow,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(14.dp),
-            )
-        }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = "ARE YOU OKAY?",
-                fontSize = 42.sp,
-                lineHeight = 48.sp,
-                fontWeight = FontWeight.Black,
-                color = SaakshiWhite,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "${snapshot.countdownSecondsRemaining}s",
-                fontSize = 76.sp,
-                lineHeight = 82.sp,
-                fontWeight = FontWeight.Black,
-                color = SaakshiYellow,
-            )
-            Text(
-                text = "Beacon, siren, family SMS, and bystander guide start automatically when timer hits 0.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = SaakshiWhite,
-                textAlign = TextAlign.Center,
-            )
-        }
-
-        Button(
-            onClick = onCancel,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(112.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
-        ) {
-            Text(
-                text = "I'M OKAY",
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
-            )
+private fun BystanderGuide(app: SaakshiApp, lang: AppLanguage) {
+    DisposableEffect(app) {
+        onDispose {
+            app.stopSpeechAi()
+            app.audioGuide.stopActivePlayback()
+            app.cprAudioPlayer.stop()
         }
     }
-}
-
-@Composable
-private fun RescueGuideScreen(
-    snapshot: RescueSnapshot,
-    profile: RiderProfile,
-    activeTab: String,
-    onSelectTab: (String) -> Unit,
-    isRedPhase: Boolean,
-    isSirenPaused: Boolean,
-    language: AppLanguage,
-    currentLine: ScriptLine,
-    disclaimer: String,
-    voiceFallbackNotice: String?,
-    cprRunning: Boolean,
-    cprBeat: Int,
-    cprCycle: Int,
-    includeBreaths: Boolean,
-    onSelectLanguage: (AppLanguage) -> Unit,
-    onTogglePauseSiren: () -> Unit,
-    onRepeat: () -> Unit,
-    onNext: () -> Unit,
-    onYes: () -> Unit,
-    onNo: () -> Unit,
-    onStartCpr: () -> Unit,
-    onStopCpr: () -> Unit,
-    onToggleBreaths: (Boolean) -> Unit,
-    onCall112: () -> Unit,
-    onPlaySummary: () -> Unit,
-    onSmsFamily: () -> Unit,
-    proofStore: ProofStore,
-    exportProofBundle: () -> app.saakshi.core.ProofBundle,
-    onHelperJoined: (String, String?) -> Unit,
-    onScenePhotoBytes: (ByteArray) -> Unit,
-    onStartTransport: () -> Unit,
-    onSimulateArrival: () -> Unit,
-    onCloseIncident: () -> Unit,
-    onCancel: () -> Unit,
-) {
-    val strobeColor = if (isRedPhase) SaakshiRed else SaakshiWhite
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(strobeColor)
-            .systemBarsPadding()
-            .padding(10.dp),
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(20.dp),
-            color = SaakshiBlack,
-            border = BorderStroke(4.dp, SaakshiYellow),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                // Top language switch + siren pause button
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AppLanguage.entries.forEach { lang ->
-                                FilterChip(
-                                    selected = lang == language,
-                                    onClick = { onSelectLanguage(lang) },
-                                    label = {
-                                        Text(
-                                            text = lang.shortLabel,
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = SaakshiYellow,
-                                        selectedLabelColor = SaakshiBlack,
-                                        containerColor = SaakshiSurface,
-                                        labelColor = SaakshiWhite,
-                                    ),
-                                )
-                            }
-                        }
-
-                        Button(
-                            onClick = onTogglePauseSiren,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isSirenPaused) SaakshiSuccessGreen else SaakshiYellow,
-                                contentColor = SaakshiBlack,
-                            ),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text(
-                                text = if (isSirenPaused) "SIREN ON" else "PAUSE SIREN",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Black,
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = disclaimer,
-                        fontSize = 16.sp,
-                        color = SaakshiYellow,
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        listOf("GUIDE" to "FIRST AID", "HANDOFF" to "112 & QR", "PROOF" to "PROOF").forEach { (tabId, label) ->
-                            val selected = activeTab == tabId
-                            Button(
-                                onClick = { onSelectTab(tabId) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(54.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (selected) SaakshiYellow else SaakshiSurface,
-                                    contentColor = if (selected) SaakshiBlack else SaakshiWhite,
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                            ) {
-                                Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
+    val script = app.scriptEngine
+    var line by remember { mutableStateOf(script.currentLine()) }
+    val status by app.voiceStatus.collectAsStateWithLifecycle()
+    val suggested by app.voiceLine.collectAsStateWithLifecycle()
+    val active by app.listening.collectAsStateWithLifecycle()
+    val fallback by app.audioGuide.voiceFallbackNotice.collectAsStateWithLifecycle()
+    val pacing by app.cprAudioPlayer.isRunning.collectAsStateWithLifecycle()
+    fun play(step: ScriptLine) {
+        app.beaconController.silence()
+        app.stopSpeechAi()
+        line = step
+        app.audioGuide.playScriptLine(step, lang)
+    }
+    Panel {
+        Kicker(lang.words("GUIDE • PROTOTYPE", "गाइड • प्रोटोटाइप", "గైడ్ • నమూనా"))
+        Note(lang.words("Awaiting medical review. Follow 112 first.", "चिकित्सकीय समीक्षा बाकी है। 112 की सलाह पहले मानें।", "వైద్య సమీక్ష ఇంకా లేదు. ముందుగా 112 సూచనలు పాటించండి."))
+        Text(line.textFor(lang), color = SaakshiWhite, style = MaterialTheme.typography.titleLarge)
+        if (pacing) {
+            val beat by app.cprAudioPlayer.beatCount.collectAsStateWithLifecycle()
+            Action("110 BPM · $beat · " + lang.words("Stop", "रोकें", "ఆపండి"), primary = true) { app.cprAudioPlayer.stop() }
+        } else {
+            if (line.kind == ScriptLineKind.QUESTION) {
+                Action(Observation.YES.label(lang)) { play(script.answerYes()) }
+                Action(Observation.NO.label(lang)) { play(script.answerNo()) }
+                Action(Observation.UNKNOWN.label(lang)) { script.jumpTo("breathing_unsure")?.let { play(it) } }
+            } else {
+                if (line.kind == ScriptLineKind.CPR) {
+                    Action(lang.words("CPR rhythm · Start beat", "CPR की ताल शुरू करें", "CPR బీట్ ప్రారంభించండి")) {
+                        app.stopSpeechAi()
+                        app.beaconController.silence()
+                        app.audioGuide.stopActivePlayback()
+                        app.cprAudioPlayer.start { app.guideLanguage.value }
                     }
                 }
-
-                if (activeTab == "HANDOFF") {
-                    TraumaHandoffPanel(
-                        snapshot = snapshot,
-                        profile = profile,
-                        language = language,
-                        onCall112 = onCall112,
-                        onPlaySummary = onPlaySummary,
-                        onSmsFamily = onSmsFamily,
-                    )
-                } else if (activeTab == "PROOF") {
-                    ProofOfRescuePanel(
-                        snapshot = snapshot,
-                        profile = profile,
-                        proofStore = proofStore,
-                        exportProofBundle = exportProofBundle,
-                        onHelperJoined = onHelperJoined,
-                        onScenePhotoBytes = onScenePhotoBytes,
-                        onStartTransport = onStartTransport,
-                        onSimulateArrival = onSimulateArrival,
-                        onCloseIncident = onCloseIncident,
-                    )
-                } else if (cprRunning || snapshot.subState == RescueSubState.CPR) {
-                    CprPacerPanel(
-                        beatCount = cprBeat,
-                        cycleNumber = cprCycle,
-                        includeBreaths = includeBreaths,
-                        onToggleBreaths = onToggleBreaths,
-                        onBackToGuide = onStopCpr,
-                    )
-                } else {
-                    // 36sp single instruction card
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text(
-                            text = currentLine.textFor(language),
-                            fontSize = 36.sp,
-                            lineHeight = 44.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SaakshiWhite,
-                        )
-
-                        if (voiceFallbackNotice != null) {
-                            Text(
-                                text = voiceFallbackNotice,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = SaakshiYellow,
-                            )
-                        }
-
-                        if (currentLine.kind == ScriptLineKind.QUESTION) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Button(
-                                    onClick = onYes,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(84.dp),
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = SaakshiSuccessGreen,
-                                        contentColor = SaakshiBlack,
-                                    ),
-                                ) {
-                                    Text("YES", fontSize = 32.sp, fontWeight = FontWeight.Black)
-                                }
-                                Button(
-                                    onClick = onNo,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(84.dp),
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = SaakshiYellow,
-                                        contentColor = SaakshiBlack,
-                                    ),
-                                ) {
-                                    Text("NO", fontSize = 32.sp, fontWeight = FontWeight.Black)
-                                }
-                            }
-                        } else {
-                            Button(
-                                onClick = onNext,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(84.dp),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = SaakshiYellow,
-                                    contentColor = SaakshiBlack,
-                                ),
-                            ) {
-                                Text("NEXT", fontSize = 32.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = onRepeat,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(60.dp),
-                                border = BorderStroke(2.dp, SaakshiWhite),
-                            ) {
-                                Text("REPEAT", fontSize = 20.sp, color = SaakshiWhite)
-                            }
-                            OutlinedButton(
-                                onClick = onStartCpr,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(60.dp),
-                                border = BorderStroke(2.dp, SaakshiYellow),
-                            ) {
-                                Text("CPR PACER", fontSize = 20.sp, color = SaakshiYellow)
-                            }
-                        }
-                    }
-                }
-
-                OutlinedButton(
-                    onClick = onCancel,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(2.dp, SaakshiWhite),
-                ) {
-                    Text(
-                        text = "I'M OKAY (STOP RESCUE)",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SaakshiWhite,
-                    )
+                Action(lang.words("Next step", "अगला कदम", "తదుపరి దశ")) { play(script.next()) }
+            }
+            Action(lang.words("Read aloud", "सुनें", "చదివి వినిపించండి")) { play(line) }
+            fallback?.let { Note(it) }
+            Action(if (active) lang.words("Stop listening", "सुनना बंद करें", "వినడం ఆపండి")
+                else lang.words("Ask offline · Microphone", "ऑफ़लाइन पूछें · माइक", "ఆఫ్‌లైన్‌లో అడగండి · మైక్")) {
+                if (active) app.stopSpeechAi() else app.askGuide()
+            }
+            if (status.isNotBlank()) Note(status)
+            suggested?.let { script.lineById(it) }?.let { response ->
+                Text(response.textFor(lang), color = SaakshiSuccessGreen)
+                Action(lang.words("Hear response", "उत्तर सुनें", "సమాధానం వినండి")) {
+                    script.jumpTo(response.id)?.let { play(it) }
                 }
             }
         }
@@ -675,524 +223,61 @@ private fun RescueGuideScreen(
 }
 
 @Composable
-private fun CprPacerPanel(
-    beatCount: Int,
-    cycleNumber: Int,
-    includeBreaths: Boolean,
-    onToggleBreaths: (Boolean) -> Unit,
-    onBackToGuide: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            text = "110 BPM • HANDS-ONLY CPR",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Black,
-            color = SaakshiYellow,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = if (beatCount > 0) "$beatCount / 30" else "READY",
-            fontSize = 72.sp,
-            lineHeight = 76.sp,
-            fontWeight = FontWeight.Black,
-            color = SaakshiWhite,
-        )
-        Text(
-            text = "Cycle $cycleNumber • Push hard & fast in center of chest.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = SaakshiWhite,
-            textAlign = TextAlign.Center,
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = "Include 2 rescue breaths at 30",
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiWhite,
-            )
-            Switch(checked = includeBreaths, onCheckedChange = onToggleBreaths)
+private fun PrivateRecord(app: SaakshiApp, snap: RescueSnapshot) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val profile = app.latestProfile
+    val controller = app.rescueController
+    val bundle = remember(snap.proofHeadHash) { controller.exportProofBundle() }
+    var helper by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    var showProof by remember { mutableStateOf(false) }
+    Panel {
+        Kicker("SELF-REPORTED • VERIFY WITH RIDER")
+        Text(profile.name, color = SaakshiWhite, style = MaterialTheme.typography.titleLarge)
+        Note("Blood group · ${profile.bloodGroup.label}\nAllergies · ${profile.allergies.ifBlank { "Unknown" }}")
+        Note("Personal record only. Sharing can disclose sensitive information. Police and hospital verification are separate.")
+        if (snap.helperName.isBlank()) {
+            OutlinedTextField(helper, { helper = it.take(40) }, Modifier.fillMaxWidth(),
+                label = { Text("Helper name (optional)") }, singleLine = true)
+            Action("Record that I’m helping") { controller.recordHelperJoined(helper) }
+        } else Note("Helper recorded · ${snap.helperName}")
+        when {
+            snap.hospitalArrival != null -> Note("Phone near ${snap.hospitalArrival.hospital.name}. Admission unconfirmed.")
+            snap.subState == RescueSubState.TRANSPORT -> Note("Tracking phone proximity during transport.")
+            else -> Action("Record start of transport") { controller.startTransport() }
         }
-        Button(
-            onClick = onBackToGuide,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(72.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text("BACK TO GUIDE", fontSize = 26.sp, fontWeight = FontWeight.Black)
+        snap.nearestHospital?.let {
+            Note("Nearby listing · ${it.hospital.name} (${it.distanceMeters.toInt()} m). Hyderabad map only. Capabilities unverified. © OpenStreetMap contributors.")
         }
-    }
-}
-
-@Composable
-private fun TraumaHandoffPanel(
-    snapshot: RescueSnapshot,
-    profile: RiderProfile,
-    language: AppLanguage,
-    onCall112: () -> Unit,
-    onPlaySummary: () -> Unit,
-    onSmsFamily: () -> Unit,
-) {
-    val context = LocalContext.current
-    val isLocked = remember { DialerLauncher.isDeviceLocked(context) }
-    val lat = snapshot.crashLat ?: snapshot.currentLat
-    val lon = snapshot.crashLon ?: snapshot.currentLon
-    val elapsedMins = if (snapshot.crashTimestampMs > 0L) {
-        ((System.currentTimeMillis() - snapshot.crashTimestampMs) / 60_000L).coerceAtLeast(0L)
-    } else 0L
-
-        val summaryText = remember(snapshot, profile, language) {
-        SummaryBuilder.buildSpokenSummary(
-            language = language,
-            profile = profile,
-            lat = lat,
-            lon = lon,
-            placeLabel = null,
-            minutesSinceCrash = elapsedMins,
-            severity = snapshot.severityReport,
-            aiSceneDescription = snapshot.aiSceneDescription,
-        )
-    }
-
-    val qrPayload = remember(snapshot.proofHeadHash, profile, lat, lon) {
-        SummaryBuilder.buildTraumaQrJson(
-            profile = profile,
-            crashTimestampMs = snapshot.crashTimestampMs,
-            lat = lat,
-            lon = lon,
-            severity = snapshot.severityReport,
-            proofHeadHash = snapshot.proofHeadHash,
-        )
-    }
-    val qrBitmap = remember(qrPayload) { TraumaQr.encodeBitmap(qrPayload, 440) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Button(
-            onClick = onCall112,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(76.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiRed,
-                contentColor = SaakshiWhite,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text("CALL 112 (PRE-DIALLED)", fontSize = 26.sp, fontWeight = FontWeight.Black)
-        }
-
-        if (isLocked) {
-            Text(
-                text = "Phone is locked: if dialer asks for PIN, tap Emergency on lock screen and dial 112.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiYellow,
-            )
-        }
-
-        Button(
-            onClick = onPlaySummary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiYellow,
-                contentColor = SaakshiBlack,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text("PLAY SUMMARY (MAX SPEAKER)", fontSize = 22.sp, fontWeight = FontWeight.Black)
-        }
-
-        Text(
-            text = summaryText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = SaakshiWhite,
-        )
-
-        OutlinedButton(
-            onClick = onSmsFamily,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            border = BorderStroke(2.dp, SaakshiYellow),
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Text("SMS FAMILY", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = SaakshiYellow)
-        }
-        Text(
-            text = snapshot.smsStatusText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = SaakshiSuccessGreen,
-            textAlign = TextAlign.Center,
-        )
-
-        Text(
-            text = "Show this at the hospital desk (PM-RAHAT cashless treatment)",
-            style = MaterialTheme.typography.titleMedium,
-            color = SaakshiYellow,
-            textAlign = TextAlign.Center,
-        )
-
-        if (qrBitmap != null) {
-            Surface(
-                color = SaakshiWhite,
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Image(
-                    bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = "Trauma QR code for hospital desk",
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .size(220.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProofOfRescuePanel(
-    snapshot: RescueSnapshot,
-    profile: RiderProfile,
-    proofStore: ProofStore,
-    exportProofBundle: () -> app.saakshi.core.ProofBundle,
-    onHelperJoined: (String, String?) -> Unit,
-    onScenePhotoBytes: (ByteArray) -> Unit,
-    onStartTransport: () -> Unit,
-    onSimulateArrival: () -> Unit,
-    onCloseIncident: () -> Unit,
-) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var helperNameInput by remember { mutableStateOf(snapshot.helperName) }
-    var showPhotoCapture by remember { mutableStateOf(false) }
-    var photoStatus by remember { mutableStateOf<String?>(null) }
-    var pdfStatus by remember { mutableStateOf<String?>(null) }
-    val hasCamera = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.CAMERA,
-    ) == PackageManager.PERMISSION_GRANTED
-
-    val bundle = remember(snapshot.logEntries.size, snapshot.proofHeadHash) { exportProofBundle() }
-    val compressedQr = remember(bundle) { ProofBundleCodec.compressForQr(bundle) }
-    val qrString = if (compressedQr.length <= ProofBundleCodec.SINGLE_QR_MAX_CHARS) {
-        compressedQr
-    } else {
-        "HEAD:${snapshot.proofHeadHash}"
-    }
-    val proofQrBitmap = remember(qrString) { TraumaQr.encodeBitmap(qrString, 420) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "PROOF OF RESCUE (${bundle.records.size} SIGNED)",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Black,
-            color = SaakshiYellow,
-            textAlign = TextAlign.Center,
-        )
-
-        OutlinedTextField(
-            value = helperNameInput,
-            onValueChange = { helperNameInput = it },
-            label = { Text("Helper name (for Rah-Veer record)", color = SaakshiYellow) },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = SaakshiWhite),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = SaakshiYellow,
-                unfocusedBorderColor = SaakshiBorder,
-                focusedContainerColor = SaakshiSurface,
-                unfocusedContainerColor = SaakshiSurface,
-            ),
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = { onHelperJoined(helperNameInput, snapshot.helperPhotoHash) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(62.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SaakshiYellow,
-                    contentColor = SaakshiBlack,
-                ),
-            ) {
-                Text("I'M HELPING", fontSize = 20.sp, fontWeight = FontWeight.Black)
-            }
-
-            if (hasCamera) {
-                OutlinedButton(
-                    onClick = { showPhotoCapture = !showPhotoCapture },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(62.dp),
-                    border = BorderStroke(2.dp, SaakshiYellow),
-                ) {
-                    Text(
-                        text = if (showPhotoCapture) "HIDE CAM" else "SCENE PHOTO",
-                        fontSize = 18.sp,
-                        color = SaakshiYellow,
-                    )
+        Note("${bundle.records.size} events · " + if (bundle.records.any { it.signature.isBlank() }) "Incomplete signatures" else "Device-signed record")
+        Action("Show verification QR") { showProof = !showProof }
+        if (showProof) {
+            key(bundle) {
+                var complete by remember { mutableStateOf(false) }
+                val qr by produceState<android.graphics.Bitmap?>(null) {
+                    value = withContext(Dispatchers.Default) {
+                        ProofBundleCodec.compressForQr(bundle).takeIf { it.length <= ProofBundleCodec.SINGLE_QR_MAX_CHARS }
+                            ?.let { TraumaQr.encodeBitmap(it, 800) }
+                    }
+                    complete = true
+                }
+                val image = qr
+                when {
+                    !complete -> Note("Checking QR…")
+                    image == null -> Note("Cannot verify this QR. Share the record file instead.")
+                    else -> Image(image.asImageBitmap(), "Verification QR", Modifier.fillMaxWidth().aspectRatio(1f))
                 }
             }
         }
-
-        if (showPhotoCapture && hasCamera) {
-            var captureHandle by remember { mutableStateOf<ImageCapture?>(null) }
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
-                factory = { ctx ->
-                    val previewView = PreviewView(ctx)
-                    val providerFuture = ProcessCameraProvider.getInstance(ctx)
-                    providerFuture.addListener(
-                        {
-                            runCatching {
-                                val provider = providerFuture.get()
-                                val preview = Preview.Builder().build().apply {
-                                    surfaceProvider = previewView.surfaceProvider
-                                }
-                                val imgCapture = ImageCapture.Builder().build()
-                                captureHandle = imgCapture
-                                provider.unbindAll()
-                                provider.bindToLifecycle(
-                                    lifecycleOwner,
-                                    CameraSelector.DEFAULT_BACK_CAMERA,
-                                    preview,
-                                    imgCapture,
-                                )
-                            }
-                        },
-                        ContextCompat.getMainExecutor(ctx),
-                    )
-                    previewView
-                },
-            )
-            Button(
-                onClick = {
-                    val imgCapture = captureHandle ?: return@Button
-                    val dir = File(context.filesDir, "photos").apply { mkdirs() }
-                    val file = File(dir, "scene_${System.currentTimeMillis()}.jpg")
-                    val opts = ImageCapture.OutputFileOptions.Builder(file).build()
-                    imgCapture.takePicture(
-                        opts,
-                        ContextCompat.getMainExecutor(context),
-                        object : ImageCapture.OnImageSavedCallback {
-                            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                                val bytes = file.readBytes()
-                                val sha = ProofChain.sha256Hex(bytes)
-                                onHelperJoined(helperNameInput, sha)
-                                onScenePhotoBytes(bytes)
-                                photoStatus = "Photo stored locally; SHA-256 ${sha.take(12)}.. added to chain."
-                                showPhotoCapture = false
-                            }
-
-                            override fun onError(exception: ImageCaptureException) {
-                                photoStatus = "Photo capture skipped (${exception.message})."
-                            }
-                        },
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SaakshiSuccessGreen,
-                    contentColor = SaakshiBlack,
-                ),
-            ) {
-                Text("SNAP & HASH SCENE PHOTO", fontSize = 18.sp, fontWeight = FontWeight.Black)
+        Action("Share incident record") {
+            if (!DialerLauncher.isDeviceLocked(context) && !app.proofStore.shareBundleFile(bundle)) error = "Cannot share this record."
+        }
+        Action("Share supporting PDF") {
+            if (!DialerLauncher.isDeviceLocked(context)) {
+                val pdf = RahVeerForm.generatePdf(context, profile, bundle, snap.severityReport, snap.hospitalArrival, snap.helperName)
+                if (pdf == null || !RahVeerForm.sharePdf(context, pdf)) error = "Cannot share this PDF."
             }
         }
-
-        if (photoStatus != null) {
-            Text(photoStatus!!, style = MaterialTheme.typography.bodyMedium, color = SaakshiSuccessGreen)
-        } else if (snapshot.helperPhotoHash != null) {
-            Text(
-                "Scene photo SHA-256: ${snapshot.helperPhotoHash.take(16)}..",
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiSuccessGreen,
-            )
-        }
-
-        snapshot.nearestHospital?.let { nearest ->
-            Text(
-                text = String.format(
-                    Locale.US,
-                    "Nearest hospital: %s (%.0f m)",
-                    nearest.hospital.name,
-                    nearest.distanceMeters,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiWhite,
-                textAlign = TextAlign.Center,
-            )
-        }
-
-        snapshot.hospitalArrival?.let { arrival ->
-            Surface(
-                color = SaakshiSurface,
-                border = BorderStroke(2.dp, SaakshiSuccessGreen),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                ) {
-                    Text(
-                        text = "ARRIVED: ${arrival.hospital.name} (${arrival.minutesSinceCrash} min)",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SaakshiSuccessGreen,
-                    )
-                    if (arrival.withinGoldenHour) {
-                        Text(
-                            text = "Arrived within the golden hour",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Black,
-                            color = SaakshiYellow,
-                        )
-                    }
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = onStartTransport,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SaakshiYellow,
-                    contentColor = SaakshiBlack,
-                ),
-            ) {
-                Text("TRANSPORT", fontSize = 18.sp, fontWeight = FontWeight.Black)
-            }
-            OutlinedButton(
-                onClick = onSimulateArrival,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp),
-                border = BorderStroke(2.dp, SaakshiSuccessGreen),
-            ) {
-                Text("DEMO ARRIVE", fontSize = 17.sp, color = SaakshiSuccessGreen)
-            }
-        }
-
-        if (proofQrBitmap != null) {
-            Text(
-                text = if (compressedQr.length <= ProofBundleCodec.SINGLE_QR_MAX_CHARS) {
-                    "Proof QR (full signed chain + key)"
-                } else {
-                    "Chain too large for one QR — showing head hash QR (share JSON file below)"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiYellow,
-                textAlign = TextAlign.Center,
-            )
-            Surface(color = SaakshiWhite, shape = RoundedCornerShape(12.dp)) {
-                Image(
-                    bitmap = proofQrBitmap.asImageBitmap(),
-                    contentDescription = "Signed Proof of Rescue QR",
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .size(210.dp),
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = {
-                    val pdf = RahVeerForm.generatePdf(
-                        context = context,
-                        profile = profile,
-                        bundle = bundle,
-                        severity = snapshot.severityReport,
-                        hospitalArrival = snapshot.hospitalArrival,
-                        helperName = helperNameInput.ifBlank { snapshot.helperName },
-                    )
-                    if (pdf != null) {
-                        pdfStatus = "Saved PDF: ${pdf.name}"
-                        RahVeerForm.sharePdf(context, pdf)
-                    } else {
-                        pdfStatus = "Failed to generate PDF."
-                    }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SaakshiYellow,
-                    contentColor = SaakshiBlack,
-                ),
-            ) {
-                Text("RAH-VEER PDF", fontSize = 18.sp, fontWeight = FontWeight.Black)
-            }
-
-            OutlinedButton(
-                onClick = { proofStore.shareBundleFile(bundle) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp),
-                border = BorderStroke(2.dp, SaakshiYellow),
-            ) {
-                Text("SHARE PROOF", fontSize = 18.sp, color = SaakshiYellow)
-            }
-        }
-
-        if (pdfStatus != null) {
-            Text(pdfStatus!!, style = MaterialTheme.typography.bodyMedium, color = SaakshiSuccessGreen)
-        }
-
-        Button(
-            onClick = onCloseIncident,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiSurface,
-                contentColor = SaakshiWhite,
-            ),
-        ) {
-            Text("CLOSE INCIDENT", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        }
+        if (error.isNotBlank()) Note(error)
     }
 }

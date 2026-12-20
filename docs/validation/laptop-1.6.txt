@@ -1,0 +1,34 @@
+> test
+> node --test ui.test.mjs observer.test.mjs && node verify.mjs --isolated
+
+✔ trainer never exports before consent, from a partial pair or after withdrawal (3.6668ms)
+✔ 12 simulated pairs balance method and interruption in both rounds (32.2986ms)
+✔ missing outcomes and a false report before reassignment stay visible after correction (1.6938ms)
+✔ observer compares only paired correct times and keeps timeout and missing counts (12.6692ms)
+✔ observer rejects duplicates, partial or contradictory results and wrong assignments (15.9987ms)
+✔ a late file read cannot repopulate results after clearing the observer (1.8524ms)
+✔ face-to-face language and flip preserve the conversation and never start a real call (9.3028ms)
+✔ only a witness can report a missing helper, even during confirmation (1.843ms)
+✔ only the latest card survives edits and late responses (6.9222ms)
+✔ failed confirmation allows retry without retyping the report (5.9327ms)
+✔ no-GPS correction requires the landmark and direction, and ignores an edited answer (6.097ms)
+✔ OCR accepts a legible second line and preserves manual edits (6.2116ms)
+✔ coordinate edits cancel stale results and navigation cancels further work (2.3886ms)
+✔ duplicate guesses cannot change the score or save a second challenge (1.8102ms)
+✔ history filters malformed rows, caps results and rounds median half-tenths up (22.6608ms)
+✔ paired pilot schedule assigns all 12 pairs in counterbalanced order (1.7819ms)
+✔ pilot validation rejects unsupported languages, malformed rows and incomplete completion (1.0777ms)
+✔ pilot survives reload and records a timeout even outside the pilot page (3.526ms)
+✔ pilot counts an early false report even after a corrected final answer, and retains abandoned attempts (1.4047ms)
+✔ pilot records correct answers separately for card and phone (1.3684ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.9326
+Laptop API and asset assertions passed: 260
+6/6 synthetic detector outcomes at 4 g. Impact correctly missed at 8 g.
+6/6 multilingual practice cards with and without GPS encoded and decoded exactly by ZXing.

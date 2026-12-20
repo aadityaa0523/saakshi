@@ -1,0 +1,10 @@
+# Keep the wrapper portable when a Windows checkout is packed for another platform.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+laptop/*.mjs text eol=lf
+laptop/web/*.js text eol=lf
+laptop/web/*.css text eol=lf
+laptop/web/*.html text eol=lf
+*.png binary
+*.jar binary

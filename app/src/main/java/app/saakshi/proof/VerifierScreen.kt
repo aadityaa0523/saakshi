@@ -3,6 +3,8 @@ package app.saakshi.proof
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
@@ -10,269 +12,114 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import app.saakshi.core.ProofBundle
-import app.saakshi.core.ProofBundleCodec
-import app.saakshi.core.ProofChain
-import app.saakshi.core.ProofVerificationResult
-import app.saakshi.ui.theme.SaakshiBlack
-import app.saakshi.ui.theme.SaakshiBorder
-import app.saakshi.ui.theme.SaakshiMutedText
-import app.saakshi.ui.theme.SaakshiRed
-import app.saakshi.ui.theme.SaakshiSuccessGreen
-import app.saakshi.ui.theme.SaakshiSurface
-import app.saakshi.ui.theme.SaakshiWhite
-import app.saakshi.ui.theme.SaakshiYellow
+import app.saakshi.core.*
+import app.saakshi.ui.screens.*
+import app.saakshi.ui.theme.*
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.*
 
-/**
- * Offline Proof of Rescue verifier screen using CameraX + bundled ML Kit QR scanner.
- * Recomputes SHA-256 hashes and verifies every ECDSA signature against the embedded public key.
- */
 @Composable
-fun VerifierScreen(
-    proofStore: ProofStore,
-    onBack: () -> Unit,
-) {
+fun VerifierScreen(proofStore: ProofStore, onBack: () -> Unit) {
     val context = LocalContext.current
-    val hasCamera = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.CAMERA,
-    ) == PackageManager.PERMISSION_GRANTED
-
-    var scanningActive by remember { mutableStateOf(hasCamera) }
-    var activeBundle by remember { mutableStateOf<ProofBundle?>(null) }
-    var verificationResult by remember { mutableStateOf<ProofVerificationResult?>(null) }
-    var statusNote by remember { mutableStateOf("Scan a Proof QR or load the latest proof on this device.") }
-
-    fun verifyBundle(bundle: ProofBundle, note: String) {
-        activeBundle = bundle
-        verificationResult = ProofChain.verifyBundle(bundle)
-        statusNote = note
+    val scope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var bundle by remember { mutableStateOf<ProofBundle?>(null) }
+    var verification by remember { mutableStateOf<ProofVerificationResult?>(null) }
+    var note by remember { mutableStateOf("Choose a saved record or scan a private verification QR.") }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        scanning = it
+        if (!it) note = "Camera access unavailable. You can still check your saved record."
     }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SaakshiBlack)
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = "PROOF VERIFIER (OFFLINE)",
-            style = MaterialTheme.typography.headlineLarge,
-            color = SaakshiYellow,
-        )
-        Text(
-            text = statusNote,
-            style = MaterialTheme.typography.bodyLarge,
-            color = SaakshiMutedText,
-        )
-
-        if (scanningActive && hasCamera) {
-            QrScannerBox(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(260.dp),
+    fun verify(label: String, load: () -> ProofBundle?) {
+        if (busy) return
+        busy = true
+        scanning = false
+        bundle = null
+        verification = null
+        scope.launch {
+            try {
+                val pair = withContext(Dispatchers.IO) {
+                    runCatching { load()?.let { it to ProofChain.verifyBundle(it) } }.getOrNull()
+                }
+                bundle = pair?.first
+                verification = pair?.second
+                note = if (pair != null) label else "No readable record. Use a private verification QR. The public 112 card is plain text."
+            } finally { busy = false }
+        }
+    }
+    PhonePage {
+        Kicker("PRIVATE  /  OFFLINE")
+        Text("Rescue records", style = MaterialTheme.typography.headlineLarge, color = SaakshiWhite)
+        Note(note)
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (scanning) {
+            QrScannerBox(Modifier.fillMaxWidth().height(260.dp),
+                onError = { scanning = false; note = "Camera unavailable. Close other camera apps and try again." },
                 onQrDetected = { raw ->
-                    runCatching {
-                        val decoded = ProofBundleCodec.decodeFromQrOrJson(raw)
-                        scanningActive = false
-                        verifyBundle(decoded, "Scanned QR proof (${decoded.records.size} records).")
-                    }.onFailure {
-                        statusNote = "QR scanned, but not a full Saakshi Proof bundle (${raw.take(24)}...)."
+                    if (!raw.trimStart().startsWith("SAAKSHI1:") && !raw.trimStart().startsWith("{")) {
+                        scanning = false
+                        verification = null
+                        bundle = null
+                        note = "This is not a private record. For the public 112 card use a regular QR reader. Scan the verification QR from Private record here."
+                    } else verify("Scanned record") { ProofBundleCodec.decodeFromQrOrJson(raw) }
+                })
+            Action("Stop scanning") { scanning = false }
+        } else if (!busy) {
+            Action("Check latest record", primary = true) { verify("Latest local record") { proofStore.loadLatestBundle() } }
+            Action("Scan verification QR") {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                    scanning = true
+                else request.launch(Manifest.permission.CAMERA)
+            }
+        }
+        verification?.let { result ->
+            Panel {
+                when (result) {
+                    is ProofVerificationResult.Verified -> {
+                        Kicker("SIGNATURES MATCH", SaakshiSuccessGreen)
+                        Note("${result.recordCount} records match the included key. Signer identity, event accuracy and eligibility are unverified.")
                     }
-                },
-            )
-        } else if (!hasCamera) {
-            Text(
-                text = "Camera permission not granted — grant Camera in Permissions to scan another phone's QR.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = SaakshiYellow,
-            )
-        }
-
-        // Verification banner: GREEN Verified vs RED TAMPERED
-        verificationResult?.let { res ->
-            val (bg, border, heading, details) = when (res) {
-                is ProofVerificationResult.Verified -> Quad(
-                    SaakshiSurface,
-                    SaakshiSuccessGreen,
-                    "Verified, unchanged",
-                    "${res.recordCount} signed records verified: unchanged since signing. (Which phone signed them is not checked here.)",
-                )
-                is ProofVerificationResult.Tampered -> Quad(
-                    SaakshiRed,
-                    SaakshiWhite,
-                    "TAMPERED at record #${res.recordIndex}",
-                    res.reason,
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = bg,
-                border = BorderStroke(3.dp, border),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = heading,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Black,
-                        color = if (res is ProofVerificationResult.Verified) SaakshiSuccessGreen else SaakshiWhite,
-                    )
-                    Text(
-                        text = details,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = SaakshiWhite,
-                    )
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = {
-                    val loaded = proofStore.loadLatestBundle()
-                    if (loaded != null) {
-                        verifyBundle(loaded, "Loaded latest local proof from device storage.")
-                    } else {
-                        statusNote = "No saved proof bundle found on this phone yet."
+                    is ProofVerificationResult.Tampered -> {
+                        Kicker("COULD NOT VERIFY")
+                        Note(result.reason)
                     }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(62.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SaakshiYellow,
-                    contentColor = SaakshiBlack,
-                ),
-            ) {
-                Text("LOAD LATEST", fontSize = 18.sp, fontWeight = FontWeight.Black)
-            }
-
-            if (hasCamera && !scanningActive) {
-                OutlinedButton(
-                    onClick = { scanningActive = true },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(62.dp),
-                    border = BorderStroke(2.dp, SaakshiYellow),
-                ) {
-                    Text("SCAN QR", fontSize = 18.sp, color = SaakshiYellow)
                 }
-            }
-        }
-
-        Button(
-            onClick = {
-                val base = activeBundle ?: proofStore.loadLatestBundle()
-                if (base == null) {
-                    statusNote = "Load or scan a proof first before running tamper demo."
-                } else {
-                    val tampered = ProofBundleCodec.createTamperedCopy(base)
-                    verifyBundle(tampered, "Tamper demo: flipped 1 byte in last record payload and re-verified.")
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SaakshiRed,
-                contentColor = SaakshiWhite,
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Text("TAMPER DEMO (FLIP 1 BYTE)", fontSize = 22.sp, fontWeight = FontWeight.Black)
-        }
-
-        activeBundle?.let { bundle ->
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = SaakshiSurface,
-                border = BorderStroke(1.dp, SaakshiBorder),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text("CHAIN RECORDS (${bundle.records.size})", color = SaakshiYellow, fontWeight = FontWeight.Bold)
-                    bundle.records.forEach { r ->
-                        Text(
-                            text = "#${r.seq} ${r.type.name} hash=${r.recordHash.take(10)}.. payload=${r.payload}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SaakshiWhite,
-                        )
+                bundle?.let { original ->
+                    original.records.takeLast(14).forEach { r ->
+                        Note("#${r.seq}  ${r.type.name.replace('_', ' ')}  ·  ${r.recordHash.take(10)}")
+                    }
+                    if (result is ProofVerificationResult.Verified) Action("Test an edited copy") {
+                        verify("Simulation · Changed one entry in memory. The original is safe.") {
+                            ProofBundleCodec.createTamperedCopy(original)
+                        }
                     }
                 }
             }
         }
-
-        OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            border = BorderStroke(1.dp, SaakshiBorder),
-        ) {
-            Text("BACK", color = SaakshiWhite)
-        }
+        Action("Back to ride", onClick = onBack)
     }
 }
-
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @OptIn(ExperimentalGetImage::class)
 @Composable
 private fun QrScannerBox(
     modifier: Modifier,
+    onError: () -> Unit,
     onQrDetected: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -285,8 +132,13 @@ private fun QrScannerBox(
         BarcodeScanning.getClient(opts)
     }
 
+    val active = remember { AtomicBoolean(true) }
+    val consumed = remember { AtomicBoolean(false) }
+    val cleanup = remember { mutableListOf<() -> Unit>() }
     DisposableEffect(Unit) {
         onDispose {
+            active.set(false)
+            cleanup.forEach { it() }
             runCatching { scanner.close() }
             runCatching { executor.shutdown() }
         }
@@ -299,6 +151,7 @@ private fun QrScannerBox(
             val providerFuture = ProcessCameraProvider.getInstance(ctx)
             providerFuture.addListener(
                 {
+                    if (!active.get()) return@addListener
                     runCatching {
                         val provider = providerFuture.get()
                         val preview = Preview.Builder().build().apply {
@@ -311,29 +164,36 @@ private fun QrScannerBox(
                             .build()
                         analysis.setAnalyzer(executor) { imageProxy ->
                             val mediaImage = imageProxy.image
-                            if (mediaImage != null) {
-                                val input = InputImage.fromMediaImage(
-                                    mediaImage,
-                                    imageProxy.imageInfo.rotationDegrees,
-                                )
-                                scanner.process(input)
-                                    .addOnSuccessListener { barcodes ->
-                                        val raw = barcodes.firstNotNullOfOrNull { it.rawValue }
-                                        if (raw != null) onQrDetected(raw)
-                                    }
-                                    .addOnCompleteListener { imageProxy.close() }
-                            } else {
+                            if (mediaImage == null || !active.get() || consumed.get()) {
                                 imageProxy.close()
+                                return@setAnalyzer
+                            }
+                            runCatching {
+                                val input = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+                                scanner.process(input)
+                                    .addOnSuccessListener { codes ->
+                                        val raw = codes.firstNotNullOfOrNull { it.rawValue }
+                                        if (raw != null && active.get() && consumed.compareAndSet(false, true))
+                                            onQrDetected(raw)
+                                    }
+                                    .addOnFailureListener { if (active.get()) onError() }
+                                    .addOnCompleteListener { imageProxy.close() }
+                            }.onFailure {
+                                imageProxy.close()
+                                ContextCompat.getMainExecutor(ctx).execute { if (active.get()) onError() }
                             }
                         }
-                        provider.unbindAll()
+                        cleanup.add {
+                            analysis.clearAnalyzer()
+                            provider.unbind(preview, analysis)
+                        }
                         provider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_BACK_CAMERA,
                             preview,
                             analysis,
                         )
-                    }
+                    }.onFailure { if (active.get()) onError() }
                 },
                 ContextCompat.getMainExecutor(ctx),
             )

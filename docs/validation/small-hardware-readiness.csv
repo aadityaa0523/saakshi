@@ -1,0 +1,7 @@
+case,manufacturer,model,api,abi,width_px,input,expected,candidates,outcome,elapsed_ms
+"bright-level","Google","sdk_gphone64_x86_64","34","x86_64","960","Lake Gate 7","Lake Gate 7","Lake Gate 7","MATCH","915"
+"bright-small","Google","sdk_gphone64_x86_64","34","x86_64","720","Willow Quay 8","Willow Quay 8","Willow Quay 8","MATCH","227"
+"dim","Google","sdk_gphone64_x86_64","34","x86_64","800","Pine Ferry 3","Pine Ferry 3","Pine Ferry 3","MATCH","271"
+"tilted","Google","sdk_gphone64_x86_64","34","x86_64","900","Cedar Loop 5","Cedar Loop 5","Cedar Loop 5","MATCH","300"
+"ambiguous-detail","Google","sdk_gphone64_x86_64","34","x86_64","840","Maple Row 6 8","Maple Row 6 8","Maple Row 6 8","MATCH","180"
+"negative-phone","Google","sdk_gphone64_x86_64","34","x86_64","760","Call 1234567890","","","REJECTED","234"

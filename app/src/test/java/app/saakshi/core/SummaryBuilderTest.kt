@@ -44,7 +44,8 @@ class SummaryBuilderTest {
     fun `family sms contains coordinates and Google Maps link`() {
         val sms = SummaryBuilder.buildFamilySms(profile, 17.4401, 78.3489, severity)
         assertTrue(sms.contains("https://maps.google.com/?q=17.44010,78.34890"))
-        assertTrue(sms.contains("O+"))
+        assertTrue(!sms.contains("O+") && !sms.contains("Penicillin"))
+        assertTrue(sms.contains("unconfirmed"))
     }
 
     @Test

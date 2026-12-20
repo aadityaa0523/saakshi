@@ -1,11 +1,8 @@
 package app.saakshi.rescue
 
 import android.content.Context
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
-import android.media.AudioManager
 import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +21,6 @@ import kotlin.math.sin
  * Pure burst/strobe timing rules so unit tests can verify duty cycles without Android audio hardware.
  */
 object BeaconTiming {
-    const val STROBE_HALF_PERIOD_MS = 250L // 2 Hz full red/white cycle (500 ms period)
     const val SIREN_BURST_MS = 3_000L
     const val SIREN_GAP_MS = 2_000L
 
@@ -35,36 +31,25 @@ object BeaconTiming {
     }
 }
 
-/**
- * Controls the M3 hazard beacon:
- * - 2 Hz red/white screen strobe phase
- * - CameraManager torch strobe
- * - AudioTrack two-tone siren on STREAM_ALARM at max volume in 3 s bursts with 2 s speech gaps
- */
+/** Two-tone alarm at the user's chosen volume. No flashing or changes to system settings. */
 class BeaconController(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var strobeJob: Job? = null
     private var sirenJob: Job? = null
     private var pauseTimerJob: Job? = null
 
     private val _isBeaconActive = MutableStateFlow(false)
     val isBeaconActive: StateFlow<Boolean> = _isBeaconActive.asStateFlow()
 
-    private val _isRedPhase = MutableStateFlow(true)
-    val isRedPhase: StateFlow<Boolean> = _isRedPhase.asStateFlow()
 
     private val _isSirenPaused = MutableStateFlow(false)
     val isSirenPaused: StateFlow<Boolean> = _isSirenPaused.asStateFlow()
 
-    private var savedAlarmVolume: Int? = null
 
     fun start() {
         if (_isBeaconActive.value) return
         _isBeaconActive.value = true
         _isSirenPaused.value = false
-        maximizeAlarmVolume()
-        startStrobeLoop()
         startSirenLoop()
     }
 
@@ -72,13 +57,14 @@ class BeaconController(private val context: Context) {
         if (!_isBeaconActive.value) return
         _isBeaconActive.value = false
         pauseTimerJob?.cancel()
-        strobeJob?.cancel()
         sirenJob?.cancel()
         pauseTimerJob = null
-        strobeJob = null
         sirenJob = null
-        setTorch(false)
-        restoreAlarmVolume()
+    }
+
+    fun silence() {
+        pauseTimerJob?.cancel()
+        _isSirenPaused.value = true
     }
 
     fun toggleSirenPaused() {
@@ -87,26 +73,12 @@ class BeaconController(private val context: Context) {
     }
 
     fun pauseSirenTemporarily(durationMs: Long = 8_000L) {
-        if (!_isBeaconActive.value) return
+        if (!_isBeaconActive.value || _isSirenPaused.value) return
         pauseTimerJob?.cancel()
         _isSirenPaused.value = true
         pauseTimerJob = scope.launch {
             delay(durationMs)
             _isSirenPaused.value = false
-        }
-    }
-
-    private fun startStrobeLoop() {
-        strobeJob?.cancel()
-        strobeJob = scope.launch {
-            var torchOn = true
-            while (isActive && _isBeaconActive.value) {
-                _isRedPhase.value = torchOn
-                setTorch(torchOn)
-                torchOn = !torchOn
-                delay(BeaconTiming.STROBE_HALF_PERIOD_MS)
-            }
-            setTorch(false)
         }
     }
 
@@ -172,37 +144,6 @@ class BeaconController(private val context: Context) {
                     gapMs += 100L
                 }
             }
-        }
-    }
-
-    private fun setTorch(enabled: Boolean) {
-        runCatching {
-            val cm = context.getSystemService(CameraManager::class.java) ?: return
-            val flashCameraId = cm.cameraIdList.firstOrNull { id ->
-                cm.getCameraCharacteristics(id)
-                    .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } ?: return
-            cm.setTorchMode(flashCameraId, enabled)
-        }
-    }
-
-    private fun maximizeAlarmVolume() {
-        runCatching {
-            val am = context.getSystemService(AudioManager::class.java) ?: return
-            if (savedAlarmVolume == null) {
-                savedAlarmVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
-            }
-            val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-            am.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
-        }
-    }
-
-    private fun restoreAlarmVolume() {
-        runCatching {
-            val prev = savedAlarmVolume ?: return
-            val am = context.getSystemService(AudioManager::class.java) ?: return
-            am.setStreamVolume(AudioManager.STREAM_ALARM, prev, 0)
-            savedAlarmVolume = null
         }
     }
 
