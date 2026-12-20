@@ -14,7 +14,7 @@ When a rider cannot answer, Saakshi helps two strangers use one Android phone to
 
 **Start here on Android 10+ (arm64).** Choose **Try a crash drill → Face to face**. This practice flow needs no account, permissions or network. For a shared training device, the smaller **Saakshi Drill** build contains only practice and requests zero permissions. Both builds are signed debug APKs for evaluation. Use fictional information throughout.
 
-[Physical phone results and Android 16 limitations](docs/validation/physical-devices.md) · [Drill startup measurements](docs/validation/bench-round2/method.md) · [All 21 emulator checks](docs/validation/bench-round2/drill-suite.txt)
+[Physical phone results](docs/validation/physical-devices.md) · [Android 16 emulator, 21/21](docs/validation/bench-round2/api36.txt) · [Drill startup measurements](docs/validation/bench-round2/method.md) · [All 21 emulator checks](docs/validation/bench-round2/drill-suite.txt)
 
 ### Same pin, two roads
 

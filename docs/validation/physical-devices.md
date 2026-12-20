@@ -1,6 +1,6 @@
 # Saakshi Drill on physical Android phones
 
-On 20 December 2026, we sent the **permission-free practice build** to Firebase Test Lab. Two phones completed all 21 checks. The Pixel 9 exposed a failure while Espresso was setting up the screen tests. Only the four image-processing tests passed there. The OnePlus run is still queued.
+On 20 December 2026, we sent the **permission-free practice build** to Firebase Test Lab. Two phones completed all 21 checks. The Pixel 9 exposed a failure while Espresso was setting up the screen tests. Only the four image-processing tests passed there. Firebase showed the OnePlus run as queued when last checked. It contributes no checks to the result.
 
 | Physical phone | Android | Checks passed | Duration reported by Firebase |
 | --- | --- | ---: | ---: |
@@ -21,7 +21,7 @@ The cloud runs used synthetic scenarios and bundled images. We did not test an i
 
 Firebase reported 17 failures in the 16 practice screen tests and one Drill launch test on the Pixel 9. In `aHelperCanDeclineRetryAndConfirmWithoutAnyRealCall`, Espresso reported `NoSuchMethodException: android.hardware.input.InputManager.getInstance []` through `Espresso.onIdle`. It failed before the intended UI behavior could be checked. A failure at this point cannot establish whether those screens work on that phone.
 
-[AndroidX Test release notes](https://developer.android.com/jetpack/androidx/releases/test) document Espresso 3.7.0’s switch from reflective input-manager access to a system service. The original physical results above remain unchanged. A physical Android 16 rerun with updated test dependencies is still needed.
+[AndroidX Test release notes](https://developer.android.com/jetpack/androidx/releases/test) document Espresso 3.7.0’s switch from reflective input-manager access to a system service. The [updated test packages](bench-round2/instrumentation-refresh.md) use Espresso 3.7.0 and AndroidX Test runner 1.7.0. With the original Drill app installed, all 21 tests passed on an Android 14 emulator in 154.141 seconds. Only the instrumentation dependencies changed. The [Android 16 emulator run](bench-round2/api36.txt) also passed 21/21 in 166.611 seconds with the same app and refreshed test package. A separate launch check with the original test package passed on this emulator too. This comparison cannot establish what caused the difference between the emulator and the Pixel 9. The original physical results above remain unchanged. A physical Android 16 rerun with updated test dependencies is still needed.
 
 ## Provenance
 

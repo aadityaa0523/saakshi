@@ -132,9 +132,9 @@ We’d test a paid refresher at ten thousand rupees for fifty people. That’s t
 
 *Ask for one introduction and a decision on the pilot. End at ten minutes. Let the mentor speak.*
 
-Before we sell anything, we’d invite 24 adults into 12 pairs at one Hyderabad hub. Each pair tries a printed bilingual card and Saakshi, in alternating order. We’ll count false reports of contact, completed handoffs within 90 seconds and every timeout.
+Before we sell anything, we’d invite 24 adults into 12 pairs at one Hyderabad hub. Each pair tries a printed bilingual card and Saakshi in random order. We’ll count false reports of contact, completed handoffs within 90 seconds and every timeout.
 
-If the card works just as well, we need to know. If anyone marks an unanswered call as reached in Saakshi, we redesign before expanding.
+We’ll continue only if fewer pairs report contact prematurely, even if they later correct themselves, wrong locations and timeouts don’t increase, and the median handoff takes at least 20% less time. We’ll compare times only for pairs that finish both rounds correctly.
 
 Remember the first person who told us, “I called”? We want Meena to know the answer to the question that comes next. “Did anyone answer?”
 
@@ -160,7 +160,7 @@ Could you introduce us to one fleet trainer, and tell us which result would conv
 
 **Could the app make things worse?** A wrong tap or a convincing OCR error can still mislead. We ask for confirmation, allow corrections and never infer dispatch. We need review with Deaf participants, native readers and safety professionals. Stop a pilot for harm or a privacy disclosure.
 
-**What have you actually tested?** 91 JVM checks passed. On one Android 14 emulator, 16 full-app tests passed. Drill repeated the same 16 and added one launch test at a narrower size. The QR check uses pixels. Physical iQOO, second-phone scans and participant outcomes are pending.
+**What have you actually tested?** All 93 JVM checks passed. On an Android 14 emulator, the full app passed 20 tests and Drill passed 21. In [Firebase Test Lab](validation/physical-devices.md), Drill passed all 21 on both a Pixel 5 and a Galaxy A14 5G. A Pixel 9 passed four and exposed a failure in the software that drives UI tests. The same app passed all 21 tests with a refreshed test runner on an Android 16 emulator. We still need a physical Android 16 retest, an iQOO device, a second camera and a supervised trial with people.
 
 ## Evidence to keep beside the demo
 

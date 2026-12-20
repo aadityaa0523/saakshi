@@ -1,7 +1,17 @@
-Android 16 emulator validation attempt
+Android 16 emulator instrumentation, 20 December 2026
 
-The project-local SDK contained an API 34 Google APIs x86_64 image and emulator 37.3.10. The API 36 Google APIs x86_64 image was not present.
+Official Google APIs x86_64 Android API 36 image revision 7 was downloaded from Google's system image repository. Its 1,895,447,397-byte archive matched the catalog SHA-1 c6bf44bdcd885bb902b4ba752d111a073ad7a817. The isolated emulator used Windows Hypervisor Platform, 2560 MB RAM, 320 x 640 display, and headless operation. This is emulator evidence, not a physical-phone test.
 
-Attempted installation with the installed SDK manager and existing SDK license. The manager delegates to the Android CLI. The semicolon-form identifier was split into separate package names and reported as not found; its exit code was 0 despite these errors. A second attempt using its documented slash-form package identifier failed with "Failed to connect to remote repository" even after network access was enabled.
+The original Saakshi Drill app APK (version 1.6.0, SHA-256 b6111ac05860c25f7655e72f7015e4174cd100563fb9bd9da42e3f678f11b924) and rebuilt Espresso 3.7.0 test APK (SHA-256 389fbb36ba936b8c20806e02856c52cd979678a05894c29ef82e083acfa7c279) installed successfully. Android reported API 36. Full instrumentation output:
 
-No API 36 image or AVD was prepared, and no Android 16 instrumentation tests were run. Therefore this attempt provides no evidence that the Espresso compatibility fix works. The existing API 34 AVD was not modified or interrupted.
+app.saakshi.HardwareReadinessTest:.
+app.saakshi.OpticalTransferTest:..
+app.saakshi.PhotoReadingTest:.
+app.saakshi.PracticeFlowTest:................
+app.saakshi.drill.DrillLaunchTest:.
+Time: 166.611
+OK (21 tests)
+
+A subsequent comparison with the original test APK ran DrillLaunchTest alone: OK (1 test), 8.264 seconds. This baseline also passed; it does not establish that the dependency update caused the full-suite success. The rebuilt test APK was reinstalled afterward. The original API 34 AVD was not modified.
+
+Earlier SDK manager installation attempts failed to locate the package or connect to the remote repository. Direct HTTPS download succeeded and the archive was verified before extraction.

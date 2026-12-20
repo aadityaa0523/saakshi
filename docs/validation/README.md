@@ -1,6 +1,6 @@
 # Android evidence
 
-**Latest Round 2 build** · [Read the Firebase physical phone results](physical-devices.md) · [Test the flyover disagreement and review the QR measurements](flyover.md) · [Verify APK hashes and test counts](round2-package.txt)
+**Latest Round 2 build** · [Read the Firebase physical phone results](physical-devices.md) · [Check all 21 Android 16 emulator tests](bench-round2/api36.txt) · [Test the flyover disagreement and review the QR measurements](flyover.md) · [Verify APK hashes and test counts](round2-package.txt)
 
 The sections below preserve earlier runs, screen sizes and package hashes for comparison.
 
