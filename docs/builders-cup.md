@@ -26,12 +26,12 @@ The public [registration and Round 2 form](https://iqoobuilderscup.reskilll.com/
 | Required link | Acceptance check |
 | --- | --- |
 | Prototype | An arm64 Android phone can install and open the APK. No sign-in or download is needed for practice. |
-| Demo video | Show the actual phone. Include a rejected false alarm, a possible crash, offline sign recognition and a second-phone scan. Never place a test call to 112. |
+| Demo video | Use a YouTube, Loom or Drive link to show the working prototype. The 102-second walkthrough records Android emulator screens. It shows call outcomes and a flyover disagreement. Never place a test call to 112. |
 | Team video | A distinct 60–120 second video with every member. Explain who you are and why you chose this problem. |
 | Code repository | GitHub or GitLab, public or accessible to organizers by the deadline. Check a fresh build against the same code as the APK. |
 | Pitch deck | Viewable slides or a hosted PDF. Label the prototype, measured outcomes and proposed pilots separately. |
 
-The form also allows an optional note of up to 1,000 characters on setup and limitations. Links should be viewable as requested by the form. No links have been submitted here. The deck and videos are separate, later work.
+The form also allows an optional note of up to 1,000 characters on setup and limitations. Links should be viewable as requested by the form. No links have been submitted here. The product demonstration and the team introduction are separate deliverables.
 
 The [terms, sections 4–6](https://iqoobuilderscup.reskilll.com/terms/) require original work within the event window, licensed and attributed third-party components, and a build presented on iQOO 16 at the final. The fetched Git history begins December 15. Preserve that history, credit all contributors and distinguish the initial prototype from Round 2 changes. Commit dates alone cannot establish eligibility. Confirm any ambiguity with the organizer. The final is a 30-hour event in Bengaluru on December 26–27, with a build freeze.
 
@@ -42,7 +42,7 @@ The [terms, sections 4–6](https://iqoobuilderscup.reskilll.com/terms/) require
 | Technical merit and feasibility | 35 | Run all six motion cases through the shared detector. Increase the threshold to 8 g to show the missed positive. Show offline OCR, explicit confirmation, missing GPS, grid checks and QR decode results. |
 | Innovation | 20 | Give a second helper the right code and wrong direction. Demonstrate why a witness must check both. Repeat with a landmark alone. The phone supplies offline sign recognition and a guide in three languages. |
 | Business viability | 20 | One delivery hub, a named budget owner, a costed pilot and an explicit decision rule below. |
-| Phone readiness | 15 | Install on a physical phone. Repeat with mobile data disabled and offline voices missing. Use the card with a second phone and denied permissions. |
+| Phone readiness | 15 | Review [physical Drill results](validation/physical-devices.md). Repeat on the full app with mobile data disabled and offline voices missing. Use the card with a second phone and denied permissions. |
 | Team video | 10 | Use 60–120 seconds. All three members appear. One explains why a stranger hesitates, one shows the phone’s decision and one proposes how to measure handoff errors. |
 
 Round 1 weights innovation, mobile relevance, feasibility and impact at 25 each. The final gives 30 to the working iQOO 16 build, 20 to AI and phone use, 10 to HackTracker performance and integrity, 15 to innovation and track fit, 15 to business viability and 10 to pitch. Any Android phone is allowed for the prototype. Finalists use the provided phone. Measure battery, thermal state, CPU, memory, GPU, frame behavior and model activity honestly. No inspection or manipulation of HackTracker is needed.
@@ -70,11 +70,13 @@ No partnership has been arranged. No one has been contacted.
 
 ## A pilot that can disprove the value proposition
 
+[Open the printable fleet trial proposal](../tools/fleet-pilot.html).
+
 A delivery fleet safety lead in Hyderabad is the proposed buyer. The rider and witness features remain free in this hypothesis. Offer instructor-led drills, staff training and aggregated completion reports. Exclude live rider tracking, contact lists and individual risk scores.
 
-- Recruit 24 consenting adults across English, Hindi and Telugu. Use two different fictional scenes, including a wrong-side-of-road ambiguity. Randomize the order of unaided and Saakshi tasks. Swap scenes between groups to reduce practice effects. Use role-play with a mock operator, no public lines or real contact lists.
-- Start timing when the scene is shown. Stop when the operator correctly repeats location, landmark and direction, and distinguishes known from unknown observations. If permitted, give a second evaluator de-identified transcripts with the condition hidden. Record mistakes, missed details, failed scans, wrong OCR confirmations and timeouts separately.
-- Compare paired median times and completion rates per language, including failures at a 90-second cutoff. A proposed continuation threshold is at least 20% lower median time with no increase in wrong-location reports and zero unintended external actions. Stop for any unsafe instruction or privacy disclosure. These are decision thresholds, not results.
+- Recruit 24 consenting adults in 12 pairs across English, Hindi and Telugu. Each pair tries a printed bilingual card and Saakshi in randomized order, with matched fictional scenes swapped between groups. Use a mock operator; never call public lines or use real contact lists.
+- Start timing when the scene is shown. Stop when the mock operator correctly repeats location, landmark and direction and distinguishes known from unknown observations; stop at 90 seconds otherwise. Record premature contact reports even if corrected later. Use the [observer exercise](../tools/field-drill.html) for coded observations, and the manual worksheet in the [trial proposal](../tools/fleet-pilot.html) for road, direction and level. A second reviewer may score shuffled coded observations without the method key; these are observer entries, not transcripts. The original observer knows the method. Keep the key separate.
+- Count a wrong location when the first repeat gives an incorrect road, direction or level; unknown or omitted details are incomplete, not automatically wrong. Count every timeout and every attempt, including failures, in each method's denominator. Compare false-contact, wrong-location and timeout counts out of all attempted pairs per method. Compare median times only among pairs completing both rounds correctly within 90 seconds. Continue only if fewer pairs report contact prematurely, wrong locations and timeouts do not increase, and the paired-completer median time falls by at least 20%. If there are no paired completers, timing is inconclusive. Stop for unsafe instruction, unintended external action or privacy disclosure. These are proposed thresholds, not results.
 - Test willingness to pay for a 50-rider induction session. A sample quote of ₹10,000 against a hypothetical ₹6,000 trainer, travel and support cost leaves ₹4,000 before overhead. Ask three safety leads for budget, procurement owner and a paid follow-up. Revise or reject the price if no one commits. Do not present these numbers as revenue, market size or validated demand.
 
 A successful drill would support a usability claim only. Crash sensitivity, care outcomes and time to clinical intervention require different studies.

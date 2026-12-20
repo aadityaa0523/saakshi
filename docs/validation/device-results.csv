@@ -1,0 +1,6 @@
+date_ist,package,version,kind,device_type,device,android,api,locale,orientation,outcome,passed,failed,total,duration_s,matrix_id,execution_id
+2026-12-20,app.saakshi.drill,1.6.0,robo,physical,Pixel 5,11,30,en_US,portrait,passed,,,,,matrix-xqq6o8k9a3dma,
+2026-12-20,app.saakshi.drill,1.6.0,instrumentation,physical,Pixel 5,11,30,en_US,portrait,passed,21,0,21,45,matrix-na6a2z03jtcma,bs.fb5aec071e4a9a36
+2026-12-20,app.saakshi.drill,1.6.0,instrumentation,physical,Galaxy A14 5G,15,35,en_US,portrait,passed,21,0,21,61,matrix-na6a2z03jtcma,bs.20ac3b283529e263
+2026-12-20,app.saakshi.drill,1.6.0,instrumentation,physical,Pixel 9,16,36,en_US,portrait,failed,4,17,21,17,matrix-na6a2z03jtcma,bs.bc4cbb653051beed
+2026-12-20,app.saakshi.drill,1.6.0,instrumentation,physical,OnePlus 11 5G,14,34,en_US,portrait,queued,,,,,matrix-na6a2z03jtcma,

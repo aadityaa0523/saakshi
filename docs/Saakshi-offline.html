@@ -29,13 +29,50 @@ dialog h2{color:var(--gold);margin-bottom:12px}dialog img{display:block;width:mi
 @media (max-height:745px),(max-width:360px){section{padding:12px;gap:7px;border-radius:17px}article{gap:7px}main{padding:6px 8px}p,#brief{font-size:.86rem}h2{font-size:1.24rem}.line,header span{font-size:.72rem}.languages button{font-size:.875rem}footer button{font-size:.85rem}}
 #level{width:100%;text-align:left;color:var(--gold);background:#202125;border:1px solid #51472b;display:flex;align-items:center;justify-content:space-between;gap:6px}
 #level:after{content:"›";font-size:1.4rem;line-height:1}#crossing .languages{margin:10px 0 17px}#crossing button{margin-top:6px}#crossing #choices{display:grid;gap:5px;margin:15px 0}#choices button{text-align:left;background:#32353c;padding:14px}#choices button:only-child{background:var(--gold);color:var(--ink)}#crossing p{color:#dadce1;white-space:pre-line}#levelBack{background:transparent;text-decoration:underline}#crossing small{font-weight:700;letter-spacing:.06em}
+
+/* An extra recall round for the disconnected rehearsal. */
+html,body,main,article,section,dialog,.actions,.languages,footer,.line{min-width:0}
+html{overflow-wrap:anywhere}
+body{width:100%;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{grid-template-columns:minmax(0,1fr)}
+section{grid-template-columns:minmax(0,1fr)}
+.actions button,.languages button,footer button{min-width:0;min-height:48px}
+#helper button:focus-visible{outline-color:#171a1d}
+button:focus-visible{outline:3px solid #76dbff;outline-offset:2px}
+button:lang(hi),button:lang(te){line-height:1.43}
+#brief{line-height:1.43}
+#extra{display:grid;grid-template-columns:1.12fr 1fr;gap:8px}
+#extra button{min-width:0;font-size:.91rem;text-align:left}
+#recall,#sample{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#123b36;color:#9af7d9;border:1px solid #246455}
+#recall:after,#sample:after{content:'→';font-size:1.3rem;line-height:1}
+#sample{margin-top:22px;padding:12px 18px}
+dialog{overscroll-behavior:contain;overflow-y:auto;padding:clamp(14px,4vw,24px)}
+#recallDialog::backdrop{background:#08090c}
+#recallDialog #readLang{margin:12px auto 20px}
+#checkTitle{outline:none;font-size:clamp(1.35rem,5vw,1.7rem)}
+#checkLabel,#progress{color:#ffcf2a;font-size:.83rem;letter-spacing:.02em;font-weight:750}
+#progress{font-variant-numeric:tabular-nums;flex-shrink:0}
+#sampleTag{color:#9af7d9;font-size:.9rem;margin-bottom:10px}
+#checkNote{color:#d3d5da;line-height:1.5;font-size:1rem}
+#responses,#reasons{display:grid;gap:9px;margin:16px 0 0}
+#responses button{margin:0;text-align:left;padding:14px 16px;font-weight:650;background:#34373f;font-size:1rem;line-height:1.38}
+#responses .mainAction{background:var(--gold);color:#111}
+#reasons:empty{display:none}
+#reasons div{padding:13px;border-radius:13px;background:#22252a}
+#reasons p{margin-top:5px;font-size:.96rem}
+#reasons .right strong{color:#92edcd}
+#reasons .wrong strong{color:#ffcd36}
+#leaveCheck{background:transparent;margin-top:8px;text-decoration:underline}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(416px,486px);gap:6vw}aside small{margin-top:22px}}
+@media(max-width:340px){.line{flex-wrap:wrap}#extra{grid-template-columns:1fr}.languages button{font-size:.84rem}footer{gap:4px}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
 <body>
 <main>
 <aside><h1>“I’ll call.”<br><span>Did anyone<br>reach 112?</span></h1>
 <p>One person reads each half. Tap <b>I can call</b>, then <b>No answer</b>. Ask someone else. What can the witness report now?</p>
-<p>Now try <b>Flyover check</b>. Choose the upper road, pass the phone and have someone pick the lower road. See what goes into the QR.</p>
+<p>Then try <b>Flyover check</b>. Pick opposite roads. Can the next person recall the call, the road and the direction? Tap <b>Check recall</b> to find out.</p><button id="sample" aria-haspopup="dialog">Try a sample handoff</button>
 <small>This is an offline practice exercise. It cannot place a call or request help. The full Android app adds sensors and on-device sign reading.</small></aside>
 <article>
 <header><strong>Saakshi</strong><span>OFFLINE PRACTICE</span></header>
@@ -45,8 +82,8 @@ dialog h2{color:var(--gold);margin-bottom:12px}dialog img{display:block;width:mi
 <section id="witness">
 <div class="line"><b></b><span></span></div><div class="languages"></div>
 <h2 id="response" aria-live="polite"></h2><p id="hint"></p><div class="actions"></div><p id="history"></p></section>
-<footer><button id="flip" aria-pressed="false">Flip helper</button><button id="reset">Reset</button><button id="show">Show QR</button></footer>
-<button id="level">Flyover check</button>
+<footer><button id="flip" aria-pressed="false">Flip helper</button><button id="reset">Reset</button><button id="show" aria-haspopup="dialog">Show QR</button></footer>
+<div id="extra"><button id="level" aria-haspopup="dialog">Flyover check</button><button id="recall">Check recall</button></div>
 </article>
 </main>
 <dialog id="crossing" aria-labelledby="levelTitle">
@@ -59,6 +96,15 @@ dialog h2{color:var(--gold);margin-bottom:12px}dialog img{display:block;width:mi
 <div class="languages"></div><img id="scan" alt="Practice QR. Full text below."><p id="summary"></p>
 <small>Fictional exercise. The QR contains the text above. A person's reply cannot confirm dispatch.</small>
 <button id="close">Back to drill</button></dialog>
+<dialog id="recallDialog" aria-labelledby="checkTitle">
+<div class="line"><span id="checkLabel"></span><span id="progress"></span></div>
+<div class="languages" id="readLang"></div>
+<p id="sampleTag" hidden></p>
+<h2 id="checkTitle" tabindex="-1" aria-live="polite"></h2>
+<p id="checkNote"></p>
+<div id="reasons"></div><div id="responses"></div>
+<button id="leaveCheck" type="button"></button>
+</dialog>
 <noscript>Enable JavaScript in your browser to try this practice exercise. It never places a call.</noscript>
 <script>
 'use strict';
@@ -110,7 +156,7 @@ $('level').onclick=()=>{
   drawRoad();$('crossing').showModal();
 };
 $('levelBack').onclick=()=>$('crossing').close();
-$('crossing').onclose=()=>{first='';render()};
+$('crossing').onclose=()=>{if(!$('crossing').open){first='';render()}};
 let phase='ASK',status='none',missed=0,left=0;
 function languageButtons(side) {
   const box=$(side).querySelector('.languages');
@@ -151,11 +197,18 @@ function render(){
   $('history').textContent=[missed?t[3]+' × '+missed:'',left?t[4]+' × '+left:''].filter(Boolean).join('   /   ');
   $('show').textContent=t[5];$('reset').textContent=t[7];$('flip').textContent=t[8];
   document.querySelector('footer').lang=languages.witness;
+  updateExtras();
   for(const item of h.choices){
     const side=['ASK_ANOTHER','LOST_TOUCH'].includes(item.id)?'witness':'helper';
     const b=document.createElement('button');
+    b.dataset.reply=item.id;
     b.textContent=state[languages[side]].choices.find(c=>c.id===item.id).label;
-    b.addEventListener('click',()=>advance(item.id,current));
+    b.addEventListener('click',()=>{
+      if(!b.isConnected)return;
+      const keyboard=b.matches(':focus-visible');
+      advance(item.id,current);
+      if(keyboard)(document.querySelector('.actions button')||$('show')).focus();
+    });
     $(side).querySelector('.actions').append(b);
   }
 }
@@ -163,6 +216,8 @@ function renderReport(){
   translate('report');const lang=languages.report;const r=pack.reports[lang][status][level];
   $('title').textContent=labels[lang][2];$('close').textContent=labels[lang][6];
   $('summary').textContent=r.text;$('scan').src=r.image;
+  $('scan').alt=lesson[lang].image;
+  $('report').querySelector('small').textContent=lesson[lang].reading;
 }
 $('show').onclick=()=>{languages.report=languages.witness;renderReport();$('report').showModal()};
 $('close').onclick=()=>$('report').close();
@@ -171,6 +226,161 @@ $('reset').onclick=()=>{
   phase='ASK';status='none';left=missed=0;level='UNCHECKED';first='';step='first';$('helper').classList.remove('turned');
   $('flip').setAttribute('aria-pressed','false');render();
 };
+/* Private, fictional recall exercise. Use only Kotlin-generated interaction data.
+ * No user details, calls, saved results or analytics. The language can change
+ * between questions without changing the expected answers or selected options.
+ */
+const lesson = {
+  en: {
+    start:'Check recall', label:'Practice only · Do not call', back:'Back to drill',
+    heading:'What can you pass on?', intro:'Give the phone to the next reader. Without looking back, tell them what happened at Lake Gate 7. They can answer in their own language.',
+    begin:'Ready to answer', example:'Try a sample handoff',
+    preview:'One person offers to call. The call goes unanswered. One witness picks the upper road, the other picks the road below. Traffic is going toward Bengaluru.',
+    items:[
+      ['What do we know about the call?', 'Contact unknown', 'No answer reported', 'A person reported speaking to 112'],
+      ['Which road do both entries agree on?', 'No agreement or no check', 'On the flyover', 'Below the flyover'],
+      ['Which direction is traffic going?', 'Toward Hyderabad', 'Toward Bengaluru', 'No direction given']
+    ],
+    labels:['Call','Road','Traffic'], match:'Correct', revise:'Check again',
+    result:'Your handoff', unit:'details recalled', you:'You picked', answer:'Report',
+    note:'The exercise checks what was reported. A reply cannot verify dispatch, and matching answers cannot prove the location.',
+    why:['A promise or a lost helper leaves contact unknown.', 'One attempt was reported unanswered.', 'A person reported contact. Dispatch remains unknown.'],
+    exampleTitle:'Sample handoff', next:'Hide story and start', retry:'Try again', qr:'Read practice report',
+    reading:'Practice only. The QR contains this fictional text. It cannot request help.',
+    image:'Practice QR. The same text follows.', skipped:'Road level was never checked.',close:'Close'
+  },
+  hi: {
+    start:'याद करके बताएँ',label:'अभ्यास • कॉल न करें',back:'अभ्यास पर लौटें',
+    heading:'आप क्या बता पाएँगे?',intro:'दूसरे व्यक्ति को फ़ोन दें। बिना स्क्रीन देखे बताएं कि Lake Gate 7 पर क्या हुआ। वे अपनी भाषा में जवाब दे सकते हैं।',
+    begin:'जवाब दें',example:'एक उदाहरण आज़माएँ',
+    preview:'एक व्यक्ति ने कॉल करने को कहा। किसी ने फ़ोन नहीं उठाया। एक गवाह ने ऊपर की सड़क चुनी और दूसरे ने नीचे की। यातायात बेंगलुरु की ओर है।',
+    items:[
+      ['कॉल के बारे में क्या पता है?', 'बात हुई या नहीं, पता नहीं', 'जवाब नहीं मिला', 'किसी ने 112 से बात होने की पुष्टि की'],
+      ['दोनों ने कौन सी सड़क चुनी?', 'जवाब अलग हैं या जाँच नहीं हुई', 'फ़्लाईओवर पर', 'फ़्लाईओवर के नीचे'],
+      ['यातायात किस ओर है?', 'हैदराबाद की ओर', 'बेंगलुरु की ओर', 'दिशा नहीं बताई गई']
+    ],
+    labels:['कॉल','सड़क','दिशा'],match:'सही',revise:'फिर जाँचें',
+    result:'आपके जवाब',unit:'बातें सही याद रहीं',you:'आपका जवाब',answer:'रिपोर्ट',
+    note:'यह अभ्यास दी गई जानकारी की जाँच करता है। इससे मदद भेजे जाने या दुर्घटना की जगह की पुष्टि नहीं होती।',
+    why:['सिर्फ़ वादे से या सहायक के चले जाने से पता नहीं चलता कि बात हुई।','कॉल का जवाब न मिलने की सूचना मिली।','बात होने की सूचना मिली। मदद भेजी गई या नहीं, पता नहीं।'],
+    exampleTitle:'उदाहरण',next:'कहानी छिपाकर शुरू करें',retry:'फिर कोशिश करें',qr:'अभ्यास रिपोर्ट देखें',
+    reading:'सिर्फ़ अभ्यास। QR में यही काल्पनिक जानकारी है। इससे मदद नहीं माँगी जा सकती।',image:'अभ्यास का QR। नीचे वही जानकारी है।',skipped:'सड़क के स्तर की जाँच नहीं हुई।',close:'बंद करें'
+  },
+  te: {
+    start:'గుర్తు చేసుకోండి',label:'సాధన • కాల్ చేయవద్దు',back:'సాధనకు తిరిగి వెళ్లండి',
+    heading:'మీరు ఏం చెప్పగలరు?',intro:'మరొకరికి ఫోన్ ఇవ్వండి. మళ్లీ చూడకుండా Lake Gate 7 వద్ద ఏం జరిగిందో చెప్పండి. వారు తమ భాషలో జవాబు ఇవ్వవచ్చు.',
+    begin:'సమాధానం ఇవ్వండి',example:'ఒక ఉదాహరణ చూడండి',
+    preview:'ఒకరు కాల్ చేస్తానన్నారు. కాల్‌కి జవాబు రాలేదు. ఒక సాక్షి పై రోడ్డును, మరొకరు కింది రోడ్డును ఎంచుకున్నారు. ట్రాఫిక్ బెంగళూరు వైపు వెళ్తోంది.',
+    items:[
+      ['కాల్ గురించి ఏం తెలుసు?', 'మాట్లాడారో లేదో తెలియదు', 'జవాబు రాలేదని చెప్పారు', '112తో మాట్లాడినట్లు చెప్పారు'],
+      ['ఇద్దరూ ఏ రోడ్డు ఎంచుకున్నారు?', 'అంగీకారం లేదు లేదా తనిఖీ జరగలేదు', 'ఫ్లైఓవర్ పైన', 'ఫ్లైఓవర్ కింద'],
+      ['ట్రాఫిక్ ఏ వైపు వెళ్తోంది?', 'హైదరాబాద్ వైపు', 'బెంగళూరు వైపు', 'దిశ చెప్పలేదు']
+    ],
+    labels:['కాల్','రోడ్డు','దిశ'],match:'సరి',revise:'మళ్లీ చూడండి',
+    result:'మీ సమాధానాలు',unit:'విషయాలు గుర్తున్నాయి',you:'మీ ఎంపిక',answer:'నివేదిక',
+    note:'ఈ సాధన చెప్పిన వివరాలను మాత్రమే తనిఖీ చేస్తుంది. సహాయం పంపారని లేదా స్థలం సరైనదని నిర్ధారించదు.',
+    why:['కాల్ చేస్తామన్నా లేదా సహాయకుడు వెళ్లిపోయినా మాట్లాడారో లేదో తెలియదు.','కాల్‌కి జవాబు రాలేదని చెప్పారు.','మాట్లాడినట్లు చెప్పారు. సహాయం పంపారో లేదో తెలియదు.'],
+    exampleTitle:'ఒక ఉదాహరణ',next:'కథ దాచి ప్రారంభించండి',retry:'మళ్లీ ప్రయత్నించండి',qr:'సాధన నివేదిక చదవండి',
+    reading:'సాధన మాత్రమే. QRలో ఇవే కల్పిత వివరాలు ఉన్నాయి. ఇది సహాయం కోరలేదు.',image:'సాధన QR. అవే వివరాలు కింద ఉన్నాయి.',skipped:'రోడ్డు స్థాయిని తనిఖీ చేయలేదు.',close:'మూసివేయండి'
+  }
+};
+function targetFor(state,road) {
+  return [
+    ({none:0,offer:0,failed:1,reached:2})[state],
+    ({UNCHECKED:0,UNKNOWN:0,CONFLICT:0,ON:1,BELOW:2})[road],
+    1 // Every fixture in the export is Lake Gate 7, toward Bengaluru.
+  ];
+}
+function updateExtras(){
+  const t=lesson[languages.witness];
+  $('recall').textContent=t.start;
+  $('recall').lang=languages.witness;
+  $('level').lang=languages.witness;
+  $('recall').setAttribute('aria-haspopup','dialog');
+  for (const side of ['helper','witness']) {
+    const box=$(side), lang=languages[side];
+    box.setAttribute('aria-label', labels[lang][side==='helper'?0:1]);
+    box.querySelector('.languages').setAttribute('role','group');
+    box.querySelector('.languages').setAttribute('aria-label',labels[lang][side==='helper'?0:1]);
+  }
+}
+const exam=$('recallDialog');
+let readback=null;
+function startRecall(sample=false){
+  readback={lang:languages.witness, sample, stage:sample?'story':'intro', picks:[], state:status, road:level};
+  if(sample){readback.state='failed';readback.road='CONFLICT'}
+  if(!exam.open)exam.showModal();
+  paintRecall();
+}
+function paintRecall(focus=true){
+  const x=readback, lang=x.lang, t=lesson[lang], choices=$('responses'), box=$('reasons');
+  const expected=targetFor(x.state,x.road);
+  const show=(id,value)=>{$(id).textContent=value;$(id).hidden=!value};
+  const title=(s)=>show('checkTitle',s);
+  const action=(value,fn,primary=false)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className=primary?'mainAction':'';b.textContent=value;
+    b.onclick=()=>{if(b.isConnected && readback===x)fn()};
+    choices.append(b);
+  };
+  const begin=()=>{x.picks=[];x.stage='quiz';paintRecall()};
+  exam.lang=lang;
+  for(const b of $('readLang').children)b.setAttribute('aria-pressed',String(b.lang===lang));
+  choices.replaceChildren();box.replaceChildren();
+  show('checkNote','');show('checkLabel',t.label);show('leaveCheck',t.back);
+  $('sampleTag').hidden=!x.sample;
+  $('sampleTag').textContent=t.exampleTitle;
+  $('progress').hidden=x.stage!=='quiz';
+  if(x.stage==='intro'||x.stage==='story'){
+    const story=x.stage==='story';
+    title(story?t.exampleTitle:t.heading);
+    show('checkNote',story?t.preview:t.intro);
+    action(story?t.next:t.begin,begin,true);
+    if(!story)action(t.example,()=>{x.sample=true;x.stage='story';x.state='failed';x.road='CONFLICT';paintRecall()});
+  } else if(x.stage==='quiz') {
+    const index=x.picks.length,row=t.items[index];
+    show('progress',(index+1)+' / 3');
+    title(row[0]);
+    for(let i=0;i<3;i++)action(row[i+1],()=>{
+      if(x.picks.length!==index || x.stage!=='quiz')return;
+      x.picks.push(i);
+      if(x.picks.length===3)x.stage='review';
+      paintRecall();
+    });
+  } else {
+    const score=expected.filter((v,i)=>x.picks[i]===v).length;
+    title(score+' / 3 '+t.unit);
+    const lines=[t.why[expected[0]],pack.reports[lang][x.state][x.road].line||t.skipped,t.items[2][2]];
+    expected.forEach((v,i)=>{
+      const ok=x.picks[i]===v;
+      const card=document.createElement('div');
+      card.className=ok?'right':'wrong';
+      const heading=document.createElement('strong');
+      heading.textContent=t.labels[i]+' · '+(ok?t.match:t.revise);
+      card.append(heading);
+      if(!ok){
+        const wrong=document.createElement('p');wrong.textContent=t.you+' — '+t.items[i][1+x.picks[i]];card.append(wrong);
+      }
+      const detail=document.createElement('p');
+      detail.textContent=lines[i];card.append(detail);box.append(card);
+    });
+    show('checkNote',t.note);
+    if(!x.sample)action(t.qr,()=>{exam.close();languages.report=lang;renderReport();$('report').showModal()},true);
+    action(t.retry,()=>{if(x.sample){x.stage='story';paintRecall()}else begin()},x.sample);
+  }
+  if(focus){exam.scrollTop=0;$('checkTitle').focus({preventScroll:true})}
+}
+for(const lang of Object.keys(names)){
+  const b=document.createElement('button');
+  b.lang=lang;b.textContent=names[lang];b.type='button';
+  b.onclick=()=>{readback.lang=lang;paintRecall(false)};
+  $('readLang').append(b);
+}
+$('leaveCheck').onclick=()=>exam.close();
+exam.onclose=()=>{if(!exam.open){readback=null;$('reasons').replaceChildren();$('responses').replaceChildren()}};
+$('recall').onclick=()=>startRecall(false);
+$('sample').onclick=()=>startRecall(true);
+
 for (const side of Object.keys(languages))languageButtons(side);
 render();
 </script>

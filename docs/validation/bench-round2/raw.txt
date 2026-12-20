@@ -1,0 +1,85 @@
+COLD 1
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.saakshi.drill/.DrillActivity
+TotalTime: 4484
+WaitTime: 4486
+Complete
+           TOTAL PSS:    88155            TOTAL RSS:   177396       TOTAL SWAP PSS:      340
+WARM 1
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.saakshi.drill/.DrillActivity
+WaitTime: 207
+Complete
+COLD 2
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.saakshi.drill/.DrillActivity
+TotalTime: 4056
+WaitTime: 4058
+Complete
+           TOTAL PSS:    89055            TOTAL RSS:   178248       TOTAL SWAP PSS:      349
+WARM 2
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.saakshi.drill/.DrillActivity
+WaitTime: 371
+Complete
+COLD 3
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.saakshi.drill/.DrillActivity
+TotalTime: 4359
+WaitTime: 4361
+Complete
+           TOTAL PSS:    88019            TOTAL RSS:   176636       TOTAL SWAP PSS:      378
+WARM 3
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.saakshi.drill/.DrillActivity
+WaitTime: 444
+Complete
+COLD 4
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.saakshi.drill/.DrillActivity
+TotalTime: 3261
+WaitTime: 3268
+Complete
+           TOTAL PSS:    88767            TOTAL RSS:   177608       TOTAL SWAP PSS:      386
+WARM 4
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.saakshi.drill/.DrillActivity
+WaitTime: 136
+Complete
+COLD 5
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.saakshi.drill/.DrillActivity
+TotalTime: 3083
+WaitTime: 3087
+Complete
+           TOTAL PSS:    89689            TOTAL RSS:   178712       TOTAL SWAP PSS:      397
+WARM 5
+Starting: Intent { cmp=app.saakshi.drill/.DrillActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.saakshi.drill/.DrillActivity
+WaitTime: 111
+Complete

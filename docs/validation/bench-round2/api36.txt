@@ -1,0 +1,7 @@
+Android 16 emulator validation attempt
+
+The project-local SDK contained an API 34 Google APIs x86_64 image and emulator 37.3.10. The API 36 Google APIs x86_64 image was not present.
+
+Attempted installation with the installed SDK manager and existing SDK license. The manager delegates to the Android CLI. The semicolon-form identifier was split into separate package names and reported as not found; its exit code was 0 despite these errors. A second attempt using its documented slash-form package identifier failed with "Failed to connect to remote repository" even after network access was enabled.
+
+No API 36 image or AVD was prepared, and no Android 16 instrumentation tests were run. Therefore this attempt provides no evidence that the Espresso compatibility fix works. The existing API 34 AVD was not modified or interrupted.

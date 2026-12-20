@@ -1,0 +1,13 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const home=new URL('../',import.meta.url);
+const page=await readFile(new URL('docs/Saakshi-offline.html',home),'utf8');
+const checks=await readFile(new URL('tools/recall-browser-test.js',home),'utf8');
+assert(!checks.includes('</script>'));
+const output=new URL('build/recall-test.html',home);
+await mkdir(new URL('build/',home),{recursive:true});
+const size=process.argv.includes('--large')?'<style>:root{font-size:24px}</style>':'';
+const test=page.replace('</head>',size+'</head>').replace('</body>',()=>'<script>\n'+checks+'\n</script></body>');
+assert(test!==page);
+await writeFile(output,test);
+console.log('Open build/recall-test.html in a browser. The title shows PASS or FAIL and viewport size.');

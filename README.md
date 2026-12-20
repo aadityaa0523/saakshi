@@ -10,7 +10,11 @@ When a rider cannot answer, Saakshi helps two strangers use one Android phone to
 
 **No phone handy?** Download [Saakshi-offline.html](docs/Saakshi-offline.html) and open the saved file in a browser. The entire drill works in that file, including the QR codes. It never calls or sends messages.
 
+**Can a third person repeat the handoff?** In the saved browser drill, choose **I can call → No answer**. Have two witnesses disagree in **Flyover check**. Tap **Check recall**, pass the phone and let the next reader choose English, Hindi or Telugu. The screen hides the answers until they finish. The review shows where a person assumed contact, guessed a road or reversed the direction. [See how this is tested](docs/validation/recall.md). This exercise is available in the offline HTML file. It does not change either Android build.
+
 **Start here on Android 10+ (arm64).** Choose **Try a crash drill → Face to face**. This practice flow needs no account, permissions or network. For a shared training device, the smaller **Saakshi Drill** build contains only practice and requests zero permissions. Both builds are signed debug APKs for evaluation. Use fictional information throughout.
+
+[Physical phone results and Android 16 limitations](docs/validation/physical-devices.md) · [Drill startup measurements](docs/validation/bench-round2/method.md) · [All 21 emulator checks](docs/validation/bench-round2/drill-suite.txt)
 
 ### Same pin, two roads
 
@@ -50,7 +54,7 @@ In our fictional Hyderabad drill, a Deaf witness reads Telugu. A passer-by reads
 
 **Try to break the handoff.** In the Android drill, return to the card and open **Show handoff QR → Test this QR offline**. A separate reader checks the entire text at two image widths. The [test report](docs/validation/README.md) shows how the reader responds when someone changes the direction. This is an image test. Physical camera checks remain open.
 
-**For a trainer.** In the laptop simulator open **Training log → Paired pilot**. Use the [printed comparison card](docs/practice-card.md) and the Android drill in the assigned order. The simulator tracks premature contact reports, corrections, timeouts and early stops separately from the practice history. The separate [offline missing-helper exercise](tools/field-drill.html) can compare up to 12 paired exports, flag duplicates and retain timeouts in the denominator. A trainer can [export shuffled observations for an independent reviewer](docs/validation/flyover.md#how-to-test-the-idea-with-people) and save the method key separately. No participant results are bundled.
+**For a trainer.** Read the [one-page fleet proposal](tools/fleet-pilot.html). In the laptop simulator open **Training log → Paired pilot**. Use the [printed comparison card](docs/practice-card.md) and the Android drill in the assigned order. The simulator tracks premature contact reports, corrections, timeouts and early stops separately from the practice history. The separate [offline missing-helper exercise](tools/field-drill.html) can compare up to 12 paired exports, flag duplicates and retain timeouts in the denominator. A trainer can [export shuffled observations for an independent reviewer](docs/validation/flyover.md#how-to-test-the-idea-with-people) and save the method key separately. No participant results are bundled.
 
 ## The caller can repeat the right location and still give the wrong approach
 
